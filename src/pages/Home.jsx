@@ -123,14 +123,18 @@ const creatorPlans = [
 // (tenant-service brands.request-pricing) -- and the rest is the creator's own rate, by their skill.
 const BRAND_VIDEO_BASE = { INR: 1999, USD: 20 };
 
+// The page our ads land on: its guides are the AI video ad ones (the first six show).
 const featuredGuideSlugs = [
+  "ai-video-ads-d2c-brands",
+  "ai-video-ads-agency-tutorial",
+  "ai-video-edtech",
+  "ai-video-news-agencies",
+  "ad-making-fundamentals-d2c",
   "ai-video-process-d2c-brands",
   "video-production-workflow",
   "video-editing-workflow",
   "video-production-checklist",
   "ultimate-guide-to-video-repurposing",
-  "ai-video-workflow-digital-publishers",
-  "ai-video-editing-newsrooms",
   "reddit-shorts-editing-workflow",
   "meaningful-short-video-ai",
   "storyboard-shorts-with-images",
@@ -441,8 +445,8 @@ export default function Home() {
 
       {featuredGuideCards.length > 0 && (
         <section className="landing-section writing-section" id="production-guides">
-          <p className="kicker">Knowledge base</p>
-          <h2>Production notes for teams that want the deeper workflow.</h2>
+          <p className="kicker">Guides</p>
+          <h2>How to plan, brief and make AI video ads that sell.</h2>
           <div className="guide-link-grid">
             {featuredGuideCards.map((post) => (
               <a className="guide-link-card creator-panel-muted" href={`/blog/${post.slug}`} key={post.slug}

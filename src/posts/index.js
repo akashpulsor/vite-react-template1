@@ -1,4 +1,8 @@
 import planShort from "./how-to-plan-a-youtube-short.md?raw";
+import aiVideoAdsD2cBrands from "./ai-video-ads-d2c-brands.md?raw";
+import aiVideoNewsAgencies from "./ai-video-news-agencies.md?raw";
+import aiVideoEdtech from "./ai-video-edtech.md?raw";
+import aiVideoAdsAgencyTutorial from "./ai-video-ads-agency-tutorial.md?raw";
 import hooks from "./youtube-shorts-hooks.md?raw";
 import shotList from "./what-is-a-shot-list.md?raw";
 import storyboardShort from "./storyboard-youtube-short.md?raw";
@@ -41,6 +45,10 @@ import { serviceComparisonPosts } from "./serviceComparisonPosts.js";
 import { videoOperationsPosts } from "./videoOperationsPosts.js";
 
 const rawPosts = [
+  aiVideoAdsD2cBrands,
+  aiVideoAdsAgencyTutorial,
+  aiVideoEdtech,
+  aiVideoNewsAgencies,
   creatorSalesOnDalaillama,
   onDemandCreatorService,
   d2cVideoAdsWithoutFreelancerHassle,
@@ -82,14 +90,14 @@ const rawPosts = [
 const markdownPosts = rawPosts.map(parsePost);
 
 export const posts = [
-  ...markdownPosts.slice(0, 14),
+  ...markdownPosts.slice(0, 18),
   ...newsroomWorkflowPosts,
   ...agencyWorkflowPosts,
   ...videoOperationsPosts,
   ...serviceComparisonPosts,
-  markdownPosts[14],
+  markdownPosts[18],
   ...programmaticShortsPosts,
-  ...markdownPosts.slice(15),
+  ...markdownPosts.slice(19),
 ];
 
 export function getPostBySlug(slug) {

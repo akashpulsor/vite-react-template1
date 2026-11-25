@@ -6,6 +6,21 @@ import { serviceComparisonGuides } from "../posts/serviceComparisonPosts.js";
 import { videoOperationsGuides } from "../posts/videoOperationsPosts.js";
 import { reelStudies } from "../reelStudies.js";
 
+const AI_VIDEO_AD_SLUGS = [
+  "ai-video-ads-d2c-brands",
+  "ai-video-ads-agency-tutorial",
+  "ai-video-edtech",
+  "ai-video-news-agencies",
+  "ad-making-fundamentals-d2c",
+  "ai-video-process-d2c-brands",
+  "d2c-video-ads-without-freelancer-hassle",
+  "ai-video-generation-process",
+  "reduce-ai-video-production-cost",
+  "scaling-ai-video-production",
+  "on-demand-creator-service",
+  "brand-perception-propaganda-theory",
+];
+
 const featuredGuideSlugs = [
   "ai-video-process-d2c-brands",
   "video-production-workflow",
@@ -22,6 +37,7 @@ const featuredGuideSlugs = [
 ];
 
 export default function Blog() {
+  const aiVideoAdPosts = AI_VIDEO_AD_SLUGS.map((slug) => posts.find((post) => post.slug === slug)).filter(Boolean);
   const featuredPosts = featuredGuideSlugs
     .map((slug) => posts.find((post) => post.slug === slug))
     .filter(Boolean);
@@ -34,8 +50,22 @@ export default function Blog() {
   return (
     <article className="page essay-page">
       <p className="back-link"><a href="/" data-ga-event="nav_click" data-ga-label="Blog back to home">Back to home</a></p>
-      <h1>Video Editing Guides</h1>
-      <p>Practical guides for turning long, raw, or rough footage into focused short-form videos with stronger hooks, cleaner captions, better pacing, and reliable review.</p>
+      <h1>AI Video Ads Guides</h1>
+      <p>Practical guides to AI video ads: what to make, how to brief it, how agencies produce it, and where AI gets it wrong. Below them, our video editing and repurposing guides.</p>
+      <section className="blog-featured-block" aria-label="AI video ads guides">
+        <h2>AI Video Ads</h2>
+        <p className="empty-note">For D2C brands, agencies, edtech and newsrooms making AI video ads and explainers.</p>
+        <div className="guide-link-grid">
+          {aiVideoAdPosts.map((post) => (
+            <a className="guide-link-card creator-panel-muted" href={`/blog/${post.slug}`} key={post.slug}
+               data-ga-event="blog_link_click" data-ga-label={post.title}>
+              <span>{post.title}</span>
+              <small>{post.description}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+      <h2>Video Editing and Repurposing Guides</h2>
       <section className="blog-featured-block" aria-label="Newsroom video operations guides">
         <h2>Newsroom Video Operations Guides</h2>
         <p className="empty-note">Practical guides for publishers, broadcasters, video desks, and editorial operations teams improving AI-assisted newsroom video workflows without weakening editorial review.</p>

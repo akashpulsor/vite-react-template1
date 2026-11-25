@@ -13,14 +13,14 @@ const SITE_URL = "https://dalaillama.in";
 const HOME_TITLE = "Dalaillama | AI Video Ads Made by Creators Who Fit Your Brand";
 const SHORT_VIDEO_EDITOR_TITLE = "Short Video Editor for Reels & YouTube Shorts | Dalaillama";
 const VIDEO_REPURPOSING_TITLE = "Video Repurposing Service for Shorts | Dalaillama";
-const BLOG_TITLE = "AI Newsroom Video Workflow Knowledge Base | Dalaillama";
+const BLOG_TITLE = "AI Video Ads Guides for Brands, Agencies and Creators | Dalaillama";
 const DEFAULT_DESCRIPTION =
   "AI video ads for your brand, made by creators who make ads for your industry. Brands get a priced brief straight away; creators get an AI video studio that makes the ad and brings them brands. Both start free.";
 const SHORT_VIDEO_EDITOR_DESCRIPTION =
   "A short video editor service for creators and teams. Send existing footage and get one ready-to-post vertical Short for Reels, Shorts, TikTok, or LinkedIn in 30 minutes.";
 const VIDEO_REPURPOSING_DESCRIPTION = videoRepurposingHub.description;
 const BLOG_DESCRIPTION =
-  "AI newsroom video workflow guides for publishers, broadcasters, media teams, agencies, and teams turning long video into approved short-form output.";
+  "Practical guides to AI video ads: what D2C brands should make every month, how agencies produce them, AI video for edtech and news explainers, plus video editing and repurposing guides.";
 const DEFAULT_SOCIAL_IMAGE = "/social-card.svg";
 
 function routeFromPath(pathname) {

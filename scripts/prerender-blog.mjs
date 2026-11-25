@@ -14,16 +14,32 @@ const CURRENT_LASTMOD = "2026-07-01";
 const HOME_TITLE = "Dalaillama | AI Video Ads Made by Creators Who Fit Your Brand";
 const SHORT_VIDEO_EDITOR_TITLE = "Short Video Editor for Reels & YouTube Shorts | Dalaillama";
 const VIDEO_REPURPOSING_TITLE = "Video Repurposing Service for Shorts | Dalaillama";
-const BLOG_TITLE = "AI Newsroom Video Workflow Knowledge Base | Dalaillama";
+const BLOG_TITLE = "AI Video Ads Guides for Brands, Agencies and Creators | Dalaillama";
 const DEFAULT_DESCRIPTION =
   "AI video ads for your brand, made by creators who make ads for your industry. Brands get a priced brief straight away; creators get an AI video studio that makes the ad and brings them brands. Both start free.";
 const SHORT_VIDEO_EDITOR_DESCRIPTION =
   "A short video editor service for creators and teams. Send existing footage and get one ready-to-post vertical Short for Reels, Shorts, TikTok, or LinkedIn in 30 minutes.";
 const VIDEO_REPURPOSING_DESCRIPTION = videoRepurposingHub.description;
 const BLOG_DESCRIPTION =
-  "AI newsroom video workflow guides for publishers, broadcasters, media teams, agencies, and teams turning long video into approved short-form output.";
+  "Practical guides to AI video ads: what D2C brands should make every month, how agencies produce them, AI video for edtech and news explainers, plus video editing and repurposing guides.";
 const DEFAULT_SOCIAL_IMAGE = "/social-card.svg";
+const AI_VIDEO_AD_SLUGS = [
+  "ai-video-ads-d2c-brands",
+  "ai-video-ads-agency-tutorial",
+  "ai-video-edtech",
+  "ai-video-news-agencies",
+  "ad-making-fundamentals-d2c",
+  "ai-video-process-d2c-brands",
+  "d2c-video-ads-without-freelancer-hassle",
+  "ai-video-generation-process",
+  "reduce-ai-video-production-cost",
+  "scaling-ai-video-production",
+  "on-demand-creator-service",
+  "brand-perception-propaganda-theory",
+];
+// The home page features the AI video ad guides first: it is the page our ads land on.
 const FEATURED_GUIDE_SLUGS = [
+  ...AI_VIDEO_AD_SLUGS.slice(0, 6),
   "video-production-workflow",
   "video-editing-workflow",
   "video-production-checklist",
@@ -352,14 +368,14 @@ async function loadPosts() {
   const serviceComparisonPosts = serviceModule.serviceComparisonPosts || [];
 
   return [
-    ...parsed.slice(0, 10),
+    ...parsed.slice(0, 14),
     ...newsroomWorkflowPosts,
     ...agencyWorkflowPosts,
     ...videoOperationsPosts,
     ...serviceComparisonPosts,
-    parsed[10],
+    parsed[14],
     ...programmaticPosts,
-    ...parsed.slice(11),
+    ...parsed.slice(15),
   ].filter(Boolean);
 }
 
@@ -475,7 +491,7 @@ function blogIndexSeo() {
     path: "/blog",
     type: "website",
     image: DEFAULT_SOCIAL_IMAGE,
-    imageAlt: "Dalaillama short video editing guides",
+    imageAlt: "Dalaillama AI video ads guides",
   };
 }
 
@@ -710,8 +726,8 @@ function renderHomeFallback(allPosts) {
         </div>
       </section>
       <section class="landing-section writing-section" id="production-guides">
-        <p class="kicker">Production guides</p>
-        <h2>See Shorts planned from concept to production.</h2>
+        <p class="kicker">Guides</p>
+        <h2>How to plan, brief and make AI video ads that sell.</h2>
         ${renderGuideCards(featuredPosts)}
       </section>
       <section class="landing-section writing-section">
@@ -731,12 +747,19 @@ function renderBlogIndex(allPosts) {
   const videoOperationsPosts = VIDEO_OPERATIONS_SLUGS.map((slug) => allPosts.find((post) => post.slug === slug)).filter(Boolean);
   const serviceComparisonPosts = SERVICE_COMPARISON_SLUGS.map((slug) => allPosts.find((post) => post.slug === slug)).filter(Boolean);
   const sourceToShortsPosts = allPosts.filter((post) => post.slug.startsWith("turn-"));
+  const aiVideoAdPosts = AI_VIDEO_AD_SLUGS.map((slug) => allPosts.find((post) => post.slug === slug)).filter(Boolean);
 
   return `
     <article class="page essay-page">
       <p class="back-link"><a href="/">Back to home</a></p>
-      <h1>Video Editing Guides</h1>
-      <p>Practical guides for turning long, raw, or rough footage into focused short-form videos with stronger hooks, cleaner captions, better pacing, and reliable review.</p>
+      <h1>AI Video Ads Guides</h1>
+      <p>Practical guides to AI video ads: what to make, how to brief it, how agencies produce it, and where AI gets it wrong. Below them, our video editing and repurposing guides.</p>
+      <section class="blog-featured-block" aria-label="AI video ads guides">
+        <h2>AI Video Ads</h2>
+        <p class="empty-note">For D2C brands, agencies, edtech and newsrooms making AI video ads and explainers.</p>
+        ${renderGuideCards(aiVideoAdPosts)}
+      </section>
+      <h2>Video Editing and Repurposing Guides</h2>
       <section class="blog-featured-block" aria-label="Newsroom video operations guides">
         <h2>Newsroom Video Operations Guides</h2>
         <p class="empty-note">Focused guides for publishers, broadcasters, video desks, and editorial operations teams improving AI-assisted newsroom video workflows without weakening editorial review.</p>
