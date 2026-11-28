@@ -304,6 +304,15 @@ a:hover {
   color: #ffffff;
 }
 
+/* Who runs the site: the registered legal entity and address, under the footer links. */
+.site-legal {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .landing-page {
   padding: 34px 0 0;
 }

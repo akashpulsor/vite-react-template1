@@ -82,6 +82,9 @@ export default function App() {
           <a href="https://brands.dalaillama.in/creators" data-ga-event="footer_link_click" data-ga-label="Creators">Creators</a>
           <a href="https://brands.dalaillama.in/privacy" data-ga-event="footer_link_click" data-ga-label="Privacy">Privacy</a>
           <a href="https://brands.dalaillama.in/terms" data-ga-event="footer_link_click" data-ga-label="Terms">Terms</a>
+          <a href="https://brands.dalaillama.in/refunds" data-ga-event="footer_link_click" data-ga-label="Refunds">Refunds</a>
+          <a href="mailto:admin@dalaillama.in" data-ga-event="footer_link_click" data-ga-label="Contact">Contact</a>
+          <p className="site-legal">© 2026 Dazaalai Technologies LLP (LLPIN ACP-0528) · 128/D 41 A Block, Yashoda Nagar, Kanpur Nagar 208011, Uttar Pradesh, India · admin@dalaillama.in</p>
         </footer>
       </div>
     </div>

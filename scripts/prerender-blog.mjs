@@ -704,6 +704,9 @@ function renderShell(content) {
           <a href="https://brands.dalaillama.in/creators">Creators</a>
           <a href="https://brands.dalaillama.in/privacy">Privacy</a>
           <a href="https://brands.dalaillama.in/terms">Terms</a>
+          <a href="https://brands.dalaillama.in/refunds">Refunds</a>
+          <a href="mailto:admin@dalaillama.in">Contact</a>
+          <p class="site-legal">© 2026 Dazaalai Technologies LLP (LLPIN ACP-0528) · 128/D 41 A Block, Yashoda Nagar, Kanpur Nagar 208011, Uttar Pradesh, India · admin@dalaillama.in</p>
         </footer>
       </div>
     </div>`;
