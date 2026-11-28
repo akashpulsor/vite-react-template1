@@ -67,7 +67,7 @@ export default function LeadForm({ selectedPackage = null, requirePackage = fals
   const packageLines = selectedPackage
     ? `Selected pack: ${selectedPackage.title}\nQuoted wallet deduction: ${selectedPackage.price} / ${selectedPackage.unit}\n\n`
     : "Selected pack: Not selected yet\n\n";
-  const mailto = `mailto:akash.tripathi@dalaillama.in?subject=${encodeURIComponent("Dalaillama campaign request")}&body=${encodeURIComponent(
+  const mailto = `mailto:outreach@dalaillama.in?subject=${encodeURIComponent("Dalaillama campaign request")}&body=${encodeURIComponent(
     `${packageLines}Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phoneNumber}\nCountry: ${form.country}\nLink: ${form.youtubeHandle}\n\n${form.message}`
   )}`;
 
