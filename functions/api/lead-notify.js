@@ -1,32 +1,33 @@
-// Mails a new landing-page lead to the person who answers it, over the same Hostinger
-// mailbox the backend sends outreach from. Runs after the lead is already in KV, so a
-// mail failure never loses a lead; it is only logged.
-import { WorkerMailer } from "worker-mailer";
-import { buildLeadEmail } from "./lead-email.js";
+// Hands a saved landing-page lead to tenant-service, which mails it to the owner over the
+// outreach@dalaillama.in Hostinger mailbox. The Worker can't send that mail itself: Hostinger's
+// SMTP sits behind Cloudflare, and Workers can't open sockets to Cloudflare addresses. Runs after
+// the lead is already in KV, so a failure here never loses a lead; it is only logged.
+import { toWebhookLead } from "./lead-email.js";
 
-export async function notifyLead(env, record) {
-  if (!env.LEAD_NOTIFY_TO || !env.SMTP_USERNAME || !env.SMTP_PASSWORD) {
-    console.warn("lead-notify: LEAD_NOTIFY_TO / SMTP_USERNAME / SMTP_PASSWORD not set; lead not mailed", record.id);
-    return;
+const DEFAULT_WEBHOOK_URL = "https://api.dalaillama.in/api/v1/webhooks/landing-leads";
+
+export async function notifyLead(env, record, fetchImpl = fetch) {
+  if (!env.LANDING_LEAD_WEBHOOK_SECRET) {
+    console.warn("lead-notify: LANDING_LEAD_WEBHOOK_SECRET not set; lead not mailed", record.id);
+    return false;
   }
   try {
-    await WorkerMailer.send(
-      {
-        host: env.SMTP_HOST || "smtp.hostinger.com",
-        port: Number(env.SMTP_PORT || 587),
-        secure: false,
-        startTls: true,
-        credentials: { username: env.SMTP_USERNAME, password: env.SMTP_PASSWORD },
-        authType: "plain",
+    const response = await fetchImpl(env.LANDING_LEAD_WEBHOOK_URL || DEFAULT_WEBHOOK_URL, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-webhook-secret": env.LANDING_LEAD_WEBHOOK_SECRET,
+        "x-webhook-timestamp": String(Math.floor(Date.now() / 1000)),
       },
-      {
-        from: { name: "Dalai Llama leads", email: env.SMTP_USERNAME },
-        to: env.LEAD_NOTIFY_TO,
-        reply: { name: record.name, email: record.email },
-        ...buildLeadEmail(record),
-      }
-    );
+      body: JSON.stringify(toWebhookLead(record)),
+    });
+    if (!response.ok) {
+      console.error("lead-notify: backend refused lead", record.id, response.status);
+      return false;
+    }
+    return true;
   } catch (error) {
-    console.error("lead-notify: mail failed", record.id, error instanceof Error ? error.message : String(error));
+    console.error("lead-notify: backend unreachable", record.id, error instanceof Error ? error.message : String(error));
+    return false;
   }
 }

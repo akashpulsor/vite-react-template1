@@ -16,8 +16,8 @@ run_worker_first = ["/api/*"]
 
 [vars]
 LEADS_ALLOWED_ORIGIN = "https://dalaillama.in"
-SMTP_USERNAME = "outreach@dalaillama.in"
-# Secrets (wrangler secret put): SMTP_PASSWORD, LEAD_NOTIFY_TO
+# Secret (wrangler secret put): LANDING_LEAD_WEBHOOK_SECRET, the same value as tenant-service's
+# showcase landingLeadWebhookSecret. Leads are mailed by tenant-service, not here.
 
 [[kv_namespaces]]
 binding = "LEADS_KV"

@@ -1,20 +1,19 @@
-// Plain-text mail for a new landing-page lead. Kept apart from lead-notify.js so it
-// loads outside the Workers runtime (worker-mailer needs cloudflare:sockets).
-export function buildLeadEmail(record) {
-  const lines = [
-    ["Name", record.name],
-    ["Email", record.email],
-    ["Phone", record.phoneNumber],
-    ["Country", record.country],
-    ["Product / link", record.youtubeHandle],
-    ["Package", record.selectedPackageTitle && `${record.selectedPackageTitle} (${record.selectedPackagePrice} ${record.selectedPackageCurrency})`],
-    ["Details", record.message],
-    ["Received", record.createdAt],
-    ["Came from", record.request?.referer],
-  ].filter(([, value]) => value);
-
+// Shapes a stored KV lead into the body tenant-service's /api/v1/webhooks/landing-leads expects.
+// The form's "Product idea or reference link" is stored as youtubeHandle; the backend calls it link.
+export function toWebhookLead(record) {
+  const pack = record.selectedPackageTitle
+    ? `${record.selectedPackageTitle} (${record.selectedPackagePrice} ${record.selectedPackageCurrency})`.trim()
+    : "";
   return {
-    subject: `New video request: ${record.name}${record.phoneNumber ? ` (${record.phoneNumber})` : ""}`,
-    text: `${lines.map(([label, value]) => `${label}: ${value}`).join("\n")}\n\nReply to this mail to answer ${record.name} directly.\nLead id: ${record.id}`,
+    id: record.id,
+    name: record.name,
+    email: record.email,
+    phoneNumber: record.phoneNumber,
+    country: record.country,
+    link: record.youtubeHandle,
+    message: record.message,
+    selectedPackage: pack,
+    referer: record.request?.referer || "",
+    createdAt: record.createdAt,
   };
 }

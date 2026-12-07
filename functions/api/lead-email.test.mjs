@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildLeadEmail } from "./lead-email.js";
+import { toWebhookLead } from "./lead-email.js";
+import { notifyLead } from "./lead-notify.js";
 
 const record = {
   id: "abc-123",
@@ -9,25 +10,32 @@ const record = {
   phoneNumber: "+91 98765 43210",
   country: "India",
   youtubeHandle: "https://brand.in/serum",
-  message: "30-second Reels ad for our new serum, Hindi + English.",
+  message: "30-second Reels ad for our new serum.",
   createdAt: "2026-12-08T10:00:00.000Z",
   request: { referer: "https://dalaillama.in/?gclid=x" },
 };
 
-test("subject names the brand and phone so the inbox shows who to call", () => {
-  assert.equal(buildLeadEmail(record).subject, "New video request: Riya Shah (+91 98765 43210)");
+test("the form's link field reaches the backend as link", () => {
+  const body = toWebhookLead(record);
+  assert.equal(body.link, "https://brand.in/serum");
+  assert.equal(body.referer, "https://dalaillama.in/?gclid=x");
+  assert.equal(body.selectedPackage, "");
 });
 
-test("body carries every field the brand filled in", () => {
-  const { text } = buildLeadEmail(record);
-  for (const value of [record.email, record.phoneNumber, record.country, record.youtubeHandle, record.message, record.id]) {
-    assert.ok(text.includes(value), `missing ${value}`);
-  }
+test("posts the lead with the shared secret and a current timestamp", async () => {
+  let call;
+  const ok = await notifyLead({ LANDING_LEAD_WEBHOOK_SECRET: "s3cret" }, record, async (url, init) => {
+    call = { url, init };
+    return { ok: true, status: 202 };
+  });
+  assert.equal(ok, true);
+  assert.equal(call.url, "https://api.dalaillama.in/api/v1/webhooks/landing-leads");
+  assert.equal(call.init.headers["x-webhook-secret"], "s3cret");
+  assert.ok(Math.abs(Number(call.init.headers["x-webhook-timestamp"]) - Date.now() / 1000) < 5);
+  assert.equal(JSON.parse(call.init.body).email, "riya@brand.in");
 });
 
-test("empty optional fields are left out instead of printed blank", () => {
-  const { text } = buildLeadEmail({ ...record, message: "", selectedPackageTitle: "", request: {} });
-  assert.ok(!text.includes("Details:"));
-  assert.ok(!text.includes("Package:"));
-  assert.ok(!text.includes("Came from:"));
+test("without the secret nothing is sent, and a refusal is reported, not thrown", async () => {
+  assert.equal(await notifyLead({}, record, async () => assert.fail("must not call")), false);
+  assert.equal(await notifyLead({ LANDING_LEAD_WEBHOOK_SECRET: "s" }, record, async () => ({ ok: false, status: 401 })), false);
 });
