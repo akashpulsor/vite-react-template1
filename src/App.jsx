@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
+import HireCreator from "./pages/HireCreator.jsx";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
@@ -22,6 +23,9 @@ const VIDEO_REPURPOSING_DESCRIPTION = videoRepurposingHub.description;
 const BLOG_DESCRIPTION =
   "Practical guides to AI video ads: what D2C brands should make every month, how agencies produce them, AI video for edtech and news explainers, plus video editing and repurposing guides.";
 const DEFAULT_SOCIAL_IMAGE = "/social-card.svg";
+const HIRE_TITLE = "Hire an AI Video Creator for Your Brand's Ads | Dalaillama";
+const HIRE_DESCRIPTION =
+  "Hire an AI video creator who makes ads for brands like yours: D2C product ads, edtech course promos and UGC-style Reels. A priced brief usually the same day, from ₹1,999 for a 60-second ad.";
 
 function routeFromPath(pathname) {
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
@@ -29,6 +33,7 @@ function routeFromPath(pathname) {
   if (pathname.startsWith("/video-repurposing/")) {
     return { page: "videoRepurposingChild", slug: pathname.replace("/video-repurposing/", "").replace(/\/$/, "") };
   }
+  if (pathname === "/hire-ai-video-creator" || pathname === "/hire-ai-video-creator/") return { page: "hire" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
     return { page: "post", slug: pathname.replace("/blog/", "").replace(/\/$/, "") };
@@ -55,16 +60,25 @@ export default function App() {
           <a className="wordmark" href="/" aria-label="Dalaillama home">
             <BrandLogo />
           </a>
-          <nav className="nav-links" aria-label="Primary navigation">
-            <a href="/" data-ga-event="nav_click" data-ga-label="Home">Home</a>
-            <a href="/#how" data-ga-event="nav_click" data-ga-label="For brands">For brands</a>
-            <a href="/#creators" data-ga-event="nav_click" data-ga-label="For creators">For creators</a>
-            <a href="/#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
-            <a href="/#pricing" data-ga-event="nav_click" data-ga-label="Pricing">Pricing</a>
-            <a href="/blog" data-ga-event="nav_click" data-ga-label="Guides">Guides</a>
-            <a href="https://brands.dalaillama.in/brands/sign-in" data-ga-event="nav_click" data-ga-label="Brand sign in">Brand sign in</a>
-            <a className="nav-cta" href="https://creator.dalaillama.in/" data-ga-event="nav_click" data-ga-label="Creator sign in">Creator sign in</a>
-          </nav>
+          {route.page === "hire" ? (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
+              <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
+              <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
+              <a className="nav-cta" href="tel:+918779916646" data-ga-event="call_click" data-ga-cta-location="nav" data-ga-label="Call">Call +91 87799 16646</a>
+            </nav>
+          ) : (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="/" data-ga-event="nav_click" data-ga-label="Home">Home</a>
+              <a href="/#how" data-ga-event="nav_click" data-ga-label="For brands">For brands</a>
+              <a href="/#creators" data-ga-event="nav_click" data-ga-label="For creators">For creators</a>
+              <a href="/#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
+              <a href="/#pricing" data-ga-event="nav_click" data-ga-label="Pricing">Pricing</a>
+              <a href="/blog" data-ga-event="nav_click" data-ga-label="Guides">Guides</a>
+              <a href="https://brands.dalaillama.in/brands/sign-in" data-ga-event="nav_click" data-ga-label="Brand sign in">Brand sign in</a>
+              <a className="nav-cta" href="https://creator.dalaillama.in/" data-ga-event="nav_click" data-ga-label="Creator sign in">Creator sign in</a>
+            </nav>
+          )}
         </header>
         <main>
           {route.page === "blog" && <Blog />}
@@ -73,6 +87,7 @@ export default function App() {
           {route.page === "videoRepurposing" && <VideoRepurposing />}
           {route.page === "videoRepurposingChild" && <VideoRepurposing slug={route.slug} />}
           {route.page === "home" && <Home />}
+          {route.page === "hire" && <HireCreator />}
         </main>
         <footer className="site-footer" aria-label="Dalaillama footer">
           <span>Dalaillama</span>
@@ -92,6 +107,16 @@ export default function App() {
 }
 
 function seoForRoute(route, post, videoRepurposingPage) {
+  if (route.page === "hire") {
+    return {
+      title: HIRE_TITLE,
+      description: HIRE_DESCRIPTION,
+      path: "/hire-ai-video-creator",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Hire an AI video creator on Dalaillama",
+    };
+  }
+
   if (route.page === "shortVideoEditor") {
     return {
       title: SHORT_VIDEO_EDITOR_TITLE,

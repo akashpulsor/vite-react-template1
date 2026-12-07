@@ -395,6 +395,31 @@ a:hover {
   text-shadow: 0 0 18px rgba(196, 181, 253, 0.28);
 }
 
+/* The hire page's proof points under the hero buttons: short facts, ticked. */
+.hire-proof {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  max-width: 560px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.hire-proof li::before {
+  content: "✓ ";
+  color: var(--creator-green);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .hire-proof {
+    grid-template-columns: 1fr;
+  }
+}
+
 .hero-note {
   max-width: 540px;
   margin-top: 20px !important;

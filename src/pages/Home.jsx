@@ -29,14 +29,14 @@ const brandProblems = [
   ["The brief gets lost", "Script notes, references and approvals scatter across DMs, email and spreadsheets."],
 ];
 
-const brandAnswers = [
+export const brandAnswers = [
   ["Matched to your industry", "Tell us what the video should do. We route it to an active creator who makes videos for brands like yours, or you pick one yourself."],
   ["Every film is client work", "Each film on a creator's page was made on Dalai Llama and delivered to a client who paid for it."],
   ["A priced brief, straight away", "Your request comes back as a brief with the price on it. Review it, change anything, pay the upfront share to start."],
   ["One place from brief to delivery", "The brief, the storyboard review and the final video live in one link, not in a thread."],
 ];
 
-const brandSteps = [
+export const brandSteps = [
   ["Describe the video", "What it should do, the product, who it's for, the length and languages. Add product photos or references if you have them."],
   ["Get a creator and a price", "A creator for your industry takes it and you get the brief with the price, usually the same day."],
   ["Review, pay, receive", "Approve the storyboard, then the finished ad: captions, voice and sound included."],
@@ -121,7 +121,7 @@ const creatorPlans = [
 
 // A 60-second video starts at this base price -- in India the price a request we match is charged
 // (tenant-service brands.request-pricing) -- and the rest is the creator's own rate, by their skill.
-const BRAND_VIDEO_BASE = { INR: 1999, USD: 20 };
+export const BRAND_VIDEO_BASE = { INR: 1999, USD: 20 };
 
 // The page our ads land on: its guides are the AI video ad ones (the first six show).
 const featuredGuideSlugs = [
@@ -289,39 +289,10 @@ export default function Home() {
     .filter(Boolean);
   const featuredGuideCards = featuredGuides.slice(0, FEATURED_GUIDE_CARD_LIMIT);
   const latestPostLinks = posts.slice(0, LATEST_POST_LINK_LIMIT);
-  const ideas = useJson(INSPIRATION_API, []).map(ideaItem);
-  const filmCards = useJson(LANDING_FILMS_API, []);
-  const heroCards = useJson(HERO_FILMS_API, []);
-  // Our own copies of creators' films, fetched up front so they preview like inspiration videos.
-  const sources = useSelfSources([...heroCards, ...filmCards]);
-  const films = filmCards.map((film) => filmItem(film, sources));
-  const heroFilms = heroCards.map((film) => filmItem(film, sources));
   const creators = useJson(CREATORS_API, []);
-  // The hero cycles through the films ops chose (newest first), else shows the top creator film,
-  // else an inspiration video. The grid shows every creator film; inspiration only fills it up to
-  // INSPIRATION_TOP_UP_TO while there are few creator films.
-  const firstIdea = ideas.find((idea) => idea.posterUrl);
-  const heroItems = heroFilms.length ? heroFilms : [films[0] || firstIdea].filter(Boolean);
-  const workItems = [...films, ...ideas.filter((idea) => idea.posterUrl).slice(0, Math.max(0, INSPIRATION_TOP_UP_TO - films.length))];
+  const { heroItems, workItems } = useLandingFilms();
   // A video playing in our player, and the request form, both open right here on the page.
-  const [playing, setPlaying] = useState(null);
-  const [inquiry, setInquiry] = useState(null);
-  // An ad links to /?request=1&utm_source=…: the short request form opens straight away, and the
-  // ad's utm tags are kept for the visit so any request sent carries them.
-  useEffect(() => {
-    const { utmSource } = adAttribution();
-    if (new URLSearchParams(window.location.search).get("request") === "1") {
-      setInquiry({ source: utmSource || "ad", short: true });
-    }
-  }, []);
-  const requestVideo = (prefill = {}) => { setPlaying(null); setInquiry(prefill); };
-  const play = async (item) => {
-    if (item.youtubeId) return setPlaying(item);
-    // Our own copy: a fresh link, since the one fetched for the preview lasts an hour.
-    const videoUrl = item.selfHosted ? await selfSourceUrl(item.id) : item.videoUrl;
-    if (videoUrl) return setPlaying({ ...item, videoUrl });
-    requestVideo(item.prefill);
-  };
+  const { requestVideo, play, modals } = useFilmPlayer();
 
   return (
     <article className="landing-page">
@@ -515,17 +486,62 @@ export default function Home() {
           </a>
         </div>
       </section>
+      {modals}
+    </article>
+  );
+}
+
+/** An inspiration video as a card. Its request for "one like this" points at our inspiration page. */
+/** Creators' films and inspiration videos for a landing page: the hero cycles through the films ops
+ * chose (newest first), else the top creator film, else an inspiration video. The grid shows every
+ * creator film; inspiration only fills it up to INSPIRATION_TOP_UP_TO while there are few. */
+export function useLandingFilms() {
+  const ideas = useJson(INSPIRATION_API, []).map(ideaItem);
+  const filmCards = useJson(LANDING_FILMS_API, []);
+  const heroCards = useJson(HERO_FILMS_API, []);
+  // Our own copies of creators' films, fetched up front so they preview like inspiration videos.
+  const sources = useSelfSources([...heroCards, ...filmCards]);
+  const films = filmCards.map((film) => filmItem(film, sources));
+  const heroFilms = heroCards.map((film) => filmItem(film, sources));
+  const firstIdea = ideas.find((idea) => idea.posterUrl);
+  const heroItems = heroFilms.length ? heroFilms : [films[0] || firstIdea].filter(Boolean);
+  const workItems = [...films, ...ideas.filter((idea) => idea.posterUrl).slice(0, Math.max(0, INSPIRATION_TOP_UP_TO - films.length))];
+  return { heroItems, workItems };
+}
+
+/** Our video player and the request form, opened on the page. An ad links to /?request=1&utm_source=…:
+ * the short request form opens straight away, and the ad's utm tags are kept for the visit so any
+ * request sent carries them. {@code modals} renders whichever is open. */
+export function useFilmPlayer() {
+  const [playing, setPlaying] = useState(null);
+  const [inquiry, setInquiry] = useState(null);
+  useEffect(() => {
+    const { utmSource } = adAttribution();
+    if (new URLSearchParams(window.location.search).get("request") === "1") {
+      setInquiry({ source: utmSource || "ad", short: true });
+    }
+  }, []);
+  const requestVideo = (prefill = {}) => { setPlaying(null); setInquiry(prefill); };
+  const play = async (item) => {
+    if (item.youtubeId) return setPlaying(item);
+    // Our own copy: a fresh link, since the one fetched for the preview lasts an hour.
+    const videoUrl = item.selfHosted ? await selfSourceUrl(item.id) : item.videoUrl;
+    if (videoUrl) return setPlaying({ ...item, videoUrl });
+    requestVideo(item.prefill);
+  };
+  const modals = (
+    <>
       {playing && (
         <PlayerModal video={{ videoUrl: playing.videoUrl, youtubeId: playing.youtubeId, posterUrl: playing.posterUrl, title: playing.title,
                               tag: playing.tag, byline: playing.makerName ? `by ${playing.makerName}` : null }}
                      onClose={() => setPlaying(null)} onRequest={() => requestVideo(playing.prefill)} />
       )}
       {inquiry && <InquiryModal prefill={inquiry} onClose={() => setInquiry(null)} />}
-    </article>
+    </>
   );
+  return { requestVideo, play, modals };
 }
 
-/** An inspiration video as a card. Its request for "one like this" points at our inspiration page. */
 function ideaItem(idea) {
   return {
     ...idea, tag: "Inspiration",
@@ -584,7 +600,7 @@ const HERO_STILL_MS = 12000;
 
 /** The hero's right side, cycling through {@code items}: each of our own files plays to its end,
  * then the next; a YouTube film or a poster moves on after HERO_STILL_MS. One item stays put. */
-function HeroReel({ items, onPlay }) {
+export function HeroReel({ items, onPlay }) {
   const [index, setIndex] = useState(0);
   const lite = useLiteVideo();
   const count = items.length;
@@ -676,7 +692,7 @@ function useJson(url, fallback) {
 
 /** "What we can create": creators' films first, then inspiration videos, each tagged, in one
  * masonry grid. */
-function WorkGrid({ ideas, onPlay, onRequest }) {
+export function WorkGrid({ ideas, onPlay, onRequest }) {
   const shown = ideas.filter((idea) => idea.posterUrl);
   if (shown.length === 0) return null;
   return (
