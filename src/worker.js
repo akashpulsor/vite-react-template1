@@ -4,6 +4,12 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // www.dalaillama.in has no site of its own; send it to the apex.
+    if (url.hostname === "www.dalaillama.in") {
+      url.hostname = "dalaillama.in";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === "/api/leads") {
       const context = { request, env, params: {}, waitUntil: ctx.waitUntil.bind(ctx) };
 

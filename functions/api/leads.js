@@ -1,3 +1,5 @@
+import { notifyLead } from "./lead-notify.js";
+
 const MAX_FIELD_LENGTHS = {
   name: 160,
   email: 180,
@@ -17,7 +19,7 @@ export async function onRequestOptions({ request, env }) {
   return jsonResponse({ ok: true }, 204, request, env);
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     if (!env.LEADS_KV) {
       return jsonResponse({ ok: false, message: "Lead storage is not configured." }, 500, request, env);
@@ -67,6 +69,10 @@ export async function onRequestPost({ request, env }) {
       },
     });
     await env.LEADS_KV.put(`lead-email:${lead.email.toLowerCase()}`, id);
+
+    const mail = notifyLead(env, record);
+    if (waitUntil) waitUntil(mail);
+    else await mail;
 
     return jsonResponse({ ok: true, id, message: "Lead saved." }, 201, request, env);
   } catch (error) {
