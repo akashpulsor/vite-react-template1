@@ -6,8 +6,8 @@ import { BRAND_VIDEO_BASE, HeroReel, WorkGrid, brandAnswers, brandSteps, useFilm
 // "Request quotes" conversion) fires here too; the call button is the other conversion.
 const PHONE_DISPLAY = "+91 87799 16646";
 const PHONE_LINK = "tel:+918779916646";
-// WhatsApp on the same number, with an opening line so the founder only has to press send.
-export const WHATSAPP_LINK = `https://wa.me/918779916646?text=${encodeURIComponent("Hi, I'd like an AI video ad for my brand.")}`;
+// WhatsApp goes to +91 98189 72040 (calls stay on 87799 16646), with an opening line so the founder only has to press send.
+export const WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like an AI video ad for my brand.")}`;
 const PRICE_FROM = `₹${BRAND_VIDEO_BASE.INR.toLocaleString("en-IN")}`;
 
 const proofPoints = [
