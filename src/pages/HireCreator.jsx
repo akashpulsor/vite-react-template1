@@ -6,6 +6,8 @@ import { BRAND_VIDEO_BASE, HeroReel, WorkGrid, brandAnswers, brandSteps, useFilm
 // "Request quotes" conversion) fires here too; the call button is the other conversion.
 const PHONE_DISPLAY = "+91 87799 16646";
 const PHONE_LINK = "tel:+918779916646";
+// WhatsApp on the same number, with an opening line so the founder only has to press send.
+export const WHATSAPP_LINK = `https://wa.me/918779916646?text=${encodeURIComponent("Hi, I'd like an AI video ad for my brand.")}`;
 const PRICE_FROM = `₹${BRAND_VIDEO_BASE.INR.toLocaleString("en-IN")}`;
 
 const proofPoints = [
@@ -46,6 +48,13 @@ export default function HireCreator() {
     </a>
   );
 
+  const whatsappButton = (location, className = "creator-secondary hero-button whatsapp-button") => (
+    <a className={className} href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer"
+       data-ga-event="whatsapp_click" data-ga-cta-location={location} data-ga-cta-text="WhatsApp" data-meta-event="Contact">
+      WhatsApp us
+    </a>
+  );
+
   return (
     <article className="landing-page">
       <section className="landing-hero" id="hero" aria-label="Hire an AI video creator">
@@ -61,6 +70,7 @@ export default function HireCreator() {
           </div>
           <div className="hero-actions">
             {requestButton("hire_hero")}
+            {whatsappButton("hire_hero")}
             {callButton("hire_hero")}
           </div>
           <ul className="hire-proof">
@@ -76,7 +86,7 @@ export default function HireCreator() {
         <div>
           <p className="kicker">How it works</p>
           <h2>From a few lines to a finished ad.</h2>
-          <div className="hero-actions">{requestButton("hire_how")}</div>
+          <div className="hero-actions">{requestButton("hire_how")}{whatsappButton("hire_how")}</div>
         </div>
         <div className="stage-list">
           {brandSteps.map(([title, body], index) => (
@@ -142,6 +152,7 @@ export default function HireCreator() {
         </div>
       </section>
       {modals}
+      {whatsappButton("hire_float", "whatsapp-float")}
     </article>
   );
 }

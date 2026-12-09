@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
-import HireCreator from "./pages/HireCreator.jsx";
+import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
@@ -65,6 +65,7 @@ export default function App() {
               <a href="#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
+              <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp</a>
               <a className="nav-cta" href="tel:+918779916646" data-ga-event="call_click" data-ga-cta-location="nav" data-ga-label="Call">Call +91 87799 16646</a>
             </nav>
           ) : (
