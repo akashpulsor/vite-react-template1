@@ -79,6 +79,22 @@ export function adAttribution() {
  * signing in. Dalai Llama matches a creator for the industry, who turns it into a priced brief;
  * from an inspiration video, that video is the reference.
  */
+/** The server's "field: reason" validation message as something a brand can act on. */
+export function friendlyError(serverMessage) {
+  const text = String(serverMessage || "");
+  const field = text.split(":")[0].trim();
+  const byField = {
+    email: "Please check your email address.",
+    phone: "Please check the WhatsApp number (digits, spaces and + only).",
+    contactName: "Please add your name.",
+    message: "Please tell us what the video should do.",
+    websiteUrl: "Please check the website, or leave it empty.",
+  };
+  if (byField[field]) return byField[field];
+  if (text && !/^[a-zA-Z.]+:/.test(text)) return text;
+  return "Couldn't send your request. Please try again, or call us on +91 87799 16646.";
+}
+
 export function InquiryModal({ prefill, onClose }) {
   useModal(onClose);
   // From an ad: only what we need to reply (name, email, WhatsApp) and what the video should do.
@@ -98,16 +114,23 @@ export function InquiryModal({ prefill, onClose }) {
     event.preventDefault();
     setState({ status: "sending", message: "", briefUrl: null });
     trackEvent("inquiry_submit_attempt", { event_category: "inquiry", from: prefill?.source || "landing" });
+    // The website field is optional, but the server only accepts a link with no spaces. Brands type
+    // names and Instagram handles there too; a 400 on that lost a real lead (2026-12-08). Anything
+    // that isn't a link goes into the message instead, so an optional field can never block a request.
     const site = form.websiteUrl.trim();
+    const siteUrl = site && !/^https?:\/\//i.test(site) ? `https://${site}` : site;
+    const siteIsLink = !siteUrl || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(siteUrl);
+    const note = site && !siteIsLink ? `\n\nWebsite / handle: ${site}` : "";
+    const message = (form.message.trim().slice(0, 1000 - note.length) + note).slice(0, 1000);
     const body = new FormData();
     const json = (value) => new Blob([JSON.stringify(value)], { type: "application/json" });
     body.append("contact", json({
       contactName: form.contactName.trim(), email: form.email.trim(), companyName: form.companyName.trim(),
-      websiteUrl: site && !/^https?:\/\//i.test(site) ? `https://${site}` : site,
+      websiteUrl: siteIsLink ? siteUrl.slice(0, 255) : "",
       phone: form.phone.trim() || null,
     }));
     body.append("data", json({
-      message: form.message.trim(), industry: form.industry || null, durationSeconds: Number(form.durationSeconds),
+      message, industry: form.industry || null, durationSeconds: Number(form.durationSeconds),
       budgetBand: form.budgetBand, timeline: form.timeline, languages: ["English"],
       campaignDirection: prefill?.reference || null,
       ...adAttribution(),
@@ -115,7 +138,7 @@ export function InquiryModal({ prefill, onClose }) {
     try {
       const response = await fetch(`${API}/brands/requests`, { method: "POST", body });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || "Couldn't send your request. Please try again.");
+      if (!response.ok) throw new Error(friendlyError(result.message));
       trackEvent("inquiry_submit_success", { event_category: "inquiry", from: source });
       trackMetaEvent("Lead", { content_name: "Video request", content_category: form.industry || "unspecified", source });
       setState({ status: "sent", message: "", briefUrl: result.briefUrl || null });
