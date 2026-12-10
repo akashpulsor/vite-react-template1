@@ -1,4 +1,5 @@
 import { onRequestGet, onRequestOptions, onRequestPost } from "../functions/api/leads.js";
+import { onFailedRequestPost } from "../functions/api/failed-requests.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -21,6 +22,10 @@ export default {
         status: 405,
         headers: { "content-type": "application/json; charset=utf-8" },
       });
+    }
+
+    if (url.pathname === "/api/failed-requests" && request.method === "POST") {
+      return onFailedRequestPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
     }
 
     if (url.pathname === "/api/country") {

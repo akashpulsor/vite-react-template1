@@ -95,6 +95,27 @@ export function friendlyError(serverMessage) {
   return "Couldn't send your request. Please try again, or call us on +91 87799 16646.";
 }
 
+/** What the brand typed into a request the backend refused or never got, in the shape our
+ * /api/failed-requests Worker keeps (in Cloudflare KV, then mailed) so we can reach them by hand. */
+export function failedRequestPayload(form, source, status, serverMessage, search = "") {
+  return {
+    contactName: form.contactName, email: form.email, phone: form.phone, companyName: form.companyName,
+    websiteUrl: form.websiteUrl, industry: form.industry, message: form.message,
+    durationSeconds: String(form.durationSeconds), budgetBand: form.budgetBand, timeline: form.timeline,
+    source, errorStatus: String(status || ""), errorMessage: String(serverMessage || ""),
+    gclid: new URLSearchParams(search).get("gclid") || "",
+  };
+}
+
+/** Fire and forget: keeping the lead must never stand in the way of the error the brand sees. */
+function keepFailedRequest(form, source, status, serverMessage) {
+  if (!form.email.trim() && !form.phone.trim()) return;
+  const payload = failedRequestPayload(form, source, status, serverMessage, window.location.search);
+  fetch("/api/failed-requests", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), keepalive: true,
+  }).catch(() => {});
+}
+
 export function InquiryModal({ prefill, onClose }) {
   useModal(onClose);
   // From an ad: only what we need to reply (name, email, WhatsApp) and what the video should do.
@@ -136,9 +157,18 @@ export function InquiryModal({ prefill, onClose }) {
       ...adAttribution(),
     }));
     try {
-      const response = await fetch(`${API}/brands/requests`, { method: "POST", body });
+      let response;
+      try {
+        response = await fetch(`${API}/brands/requests`, { method: "POST", body });
+      } catch (networkError) {
+        keepFailedRequest(form, source, "", "network: " + String(networkError?.message || networkError));
+        throw networkError;
+      }
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(friendlyError(result.message));
+      if (!response.ok) {
+        keepFailedRequest(form, source, response.status, result.message);
+        throw new Error(friendlyError(result.message));
+      }
       trackEvent("inquiry_submit_success", { event_category: "inquiry", from: source });
       trackMetaEvent("Lead", { content_name: "Video request", content_category: form.industry || "unspecified", source });
       setState({ status: "sent", message: "", briefUrl: result.briefUrl || null });
