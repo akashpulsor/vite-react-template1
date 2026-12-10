@@ -202,7 +202,7 @@ export function InquiryModal({ prefill, onClose }) {
             )}
           </div>
         ) : (
-          <form className="lead-form" onSubmit={submit}>
+          <form className="lead-form" onSubmit={submit} data-clarity-mask="true">
             <div className="form-grid">
               <label><span>Your name</span>
                 <input required maxLength={80} autoComplete="name" value={form.contactName} onChange={set("contactName")} />

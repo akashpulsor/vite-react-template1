@@ -72,7 +72,7 @@ export default function LeadForm({ selectedPackage = null, requirePackage = fals
   )}`;
 
   return (
-    <form id="hero_lead_form" className="lead-form" onSubmit={submit}>
+    <form id="hero_lead_form" className="lead-form" onSubmit={submit} data-clarity-mask="true">
       <label className="hp-field" aria-hidden="true">
         <span>Website</span>
         <input value={form.website} onChange={(event) => update("website", event.target.value)} tabIndex={-1} autoComplete="off" />
