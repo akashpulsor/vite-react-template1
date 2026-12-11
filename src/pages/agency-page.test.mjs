@@ -17,3 +17,12 @@ test("agency page requests use the shared form, so the Google Ads conversion sti
   assert.match(page, /data-ga-event="whatsapp_click"/);
   assert.match(page, /data-ga-event="call_click"/);
 });
+
+test("/wedding-invitation-video routes to the wedding page at Rs 1,999, posting to its own endpoint", () => {
+  const wedding = read("./WeddingInvite.jsx");
+  assert.match(app, /pathname === "\/wedding-invitation-video"[^\n]*page: "wedding"/);
+  assert.match(wedding, /WEDDING_PRICE = "₹1,999"/);
+  assert.match(wedding, /fetch\("\/api\/wedding-requests"/);
+  assert.match(wedding, /trackEvent\("inquiry_submit_success"/);
+  assert.match(read("../worker.js"), /\/api\/wedding-requests/);
+});

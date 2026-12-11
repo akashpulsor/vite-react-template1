@@ -1,5 +1,6 @@
 import { onRequestGet, onRequestOptions, onRequestPost } from "../functions/api/leads.js";
 import { onFailedRequestPost } from "../functions/api/failed-requests.js";
+import { onWeddingRequestPost } from "../functions/api/wedding-requests.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -26,6 +27,10 @@ export default {
 
     if (url.pathname === "/api/failed-requests" && request.method === "POST") {
       return onFailedRequestPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
+    }
+
+    if (url.pathname === "/api/wedding-requests" && request.method === "POST") {
+      return onWeddingRequestPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
     }
 
     if (url.pathname === "/api/country") {

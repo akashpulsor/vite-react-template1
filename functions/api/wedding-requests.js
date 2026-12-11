@@ -1,0 +1,79 @@
+// Wedding invitation video requests from /wedding-invitation-video (a consumer test, kept apart from
+// the brand request flow in tenant-service). Each request is saved in KV under wedding-request:* so
+// none is lost, then mailed to the owner through the landing-lead webhook when there is an email.
+// WhatsApp is the main contact, so a phone number is required and email is optional.
+import { notifyLead } from "./lead-notify.js";
+
+const LIMITS = {
+  name: 120, phone: 40, email: 180, coupleNames: 160, weddingDate: 40, city: 80,
+  language: 40, events: 200, message: 1000, website: 200, source: 60, gclid: 200,
+};
+
+/** Only text, trimmed and cut to its limit, so a bad payload can never bloat KV. */
+export function normalizeWeddingRequest(payload = {}) {
+  const out = {};
+  for (const [key, max] of Object.entries(LIMITS)) {
+    out[key] = String(payload[key] ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+  return out;
+}
+
+export function validateWeddingRequest(request) {
+  const errors = [];
+  if (!request.name) errors.push("Please add your name.");
+  if (request.phone.replace(/\D/g, "").length < 10) errors.push("Please add a WhatsApp number we can reach.");
+  if (request.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.push("That email doesn't look right.");
+  return errors;
+}
+
+/** The owner mail reuses the landing-lead shape; the name marks it as a wedding request. */
+export function toLeadRecord(id, createdAt, request, referer) {
+  const details = [
+    "WEDDING INVITATION VIDEO request (Rs 1,999). Reply on WhatsApp.",
+    request.coupleNames && `Couple: ${request.coupleNames}`,
+    request.weddingDate && `Wedding date: ${request.weddingDate}`,
+    request.city && `City: ${request.city}`,
+    request.language && `Language: ${request.language}`,
+    request.events && `Events: ${request.events}`,
+    request.message && `Notes: ${request.message}`,
+  ].filter(Boolean).join("\n");
+  return {
+    id,
+    name: `WEDDING - ${request.name}`.slice(0, 160),
+    email: request.email,
+    phoneNumber: request.phone,
+    country: "India",
+    youtubeHandle: "",
+    message: details.slice(0, 1400),
+    createdAt,
+    request: { referer },
+  };
+}
+
+export async function onWeddingRequestPost({ request, env, waitUntil }) {
+  const headers = { "content-type": "application/json; charset=utf-8" };
+  const reply = (body, status) => new Response(JSON.stringify(body), { status, headers });
+  try {
+    const wedding = normalizeWeddingRequest(await request.json());
+    if (wedding.website) return reply({ ok: true }, 202); // honeypot: bots fill the hidden field
+    const errors = validateWeddingRequest(wedding);
+    if (errors.length) return reply({ ok: false, message: errors[0] }, 400);
+
+    const createdAt = new Date().toISOString();
+    const id = crypto.randomUUID();
+    const referer = String(request.headers.get("referer") || "").slice(0, 500);
+    await env.LEADS_KV.put(`wedding-request:${createdAt}:${id}`, JSON.stringify({
+      id, ...wedding, createdAt, referer, country: request.cf?.country || "",
+    }), { metadata: { name: wedding.name, phone: wedding.phone, email: wedding.email, createdAt } });
+
+    if (wedding.email) {
+      const mail = notifyLead(env, toLeadRecord(id, createdAt, wedding, referer));
+      if (waitUntil) waitUntil(mail);
+      else await mail;
+    }
+    return reply({ ok: true, id }, 201);
+  } catch (error) {
+    console.error("wedding-request: could not save", error instanceof Error ? error.message : String(error));
+    return reply({ ok: false, message: "Could not send. Please WhatsApp us instead." }, 500);
+  }
+}

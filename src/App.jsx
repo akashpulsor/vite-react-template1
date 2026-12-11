@@ -3,6 +3,7 @@ import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
 import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
 import AiVideoAgency, { AGENCY_WHATSAPP_LINK } from "./pages/AiVideoAgency.jsx";
+import WeddingInvite, { WEDDING_WHATSAPP_LINK } from "./pages/WeddingInvite.jsx";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
@@ -32,6 +33,10 @@ const AGENCY_TITLE = "AI Video Ad Agency Alternative: Send a Brief, Get the Ad |
 const AGENCY_DESCRIPTION =
   "The AI-native alternative to an ad agency. Send a brief; a creator who knows your category writes the story and our standardised production makes the ad. A priced brief usually the same day, from ₹1,999.";
 
+const WEDDING_TITLE = "Wedding Invitation Video for WhatsApp, Made With Your Photos | Dalaillama";
+const WEDDING_DESCRIPTION =
+  "A personalised wedding invitation video for WhatsApp: your photos, names, family and venues, in Hindi, English or your language. ₹1,999.";
+
 function routeFromPath(pathname) {
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
   if (pathname === "/video-repurposing" || pathname === "/video-repurposing/") return { page: "videoRepurposing" };
@@ -40,6 +45,7 @@ function routeFromPath(pathname) {
   }
   if (pathname === "/hire-ai-video-creator" || pathname === "/hire-ai-video-creator/") return { page: "hire" };
   if (pathname === "/ai-video-ad-agency" || pathname === "/ai-video-ad-agency/") return { page: "agency" };
+  if (pathname === "/wedding-invitation-video" || pathname === "/wedding-invitation-video/") return { page: "wedding" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
     return { page: "post", slug: pathname.replace("/blog/", "").replace(/\/$/, "") };
@@ -66,7 +72,14 @@ export default function App() {
           <a className="wordmark" href="/" aria-label="Dalaillama home">
             <BrandLogo />
           </a>
-          {route.page === "hire" || route.page === "agency" ? (
+          {route.page === "wedding" ? (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#included" data-ga-event="nav_click" data-ga-label="What's included">What's included</a>
+              <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
+              <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
+              <a className="nav-cta" href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
+            </nav>
+          ) : route.page === "hire" || route.page === "agency" ? (
             <nav className="nav-links" aria-label="Primary navigation">
               <a href="#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
@@ -96,6 +109,7 @@ export default function App() {
           {route.page === "home" && <Home />}
           {route.page === "hire" && <HireCreator />}
           {route.page === "agency" && <AiVideoAgency />}
+          {route.page === "wedding" && <WeddingInvite />}
         </main>
         <footer className="site-footer" aria-label="Dalaillama footer">
           <span>Dalaillama</span>
@@ -122,6 +136,16 @@ function seoForRoute(route, post, videoRepurposingPage) {
       path: "/hire-ai-video-creator",
       image: DEFAULT_SOCIAL_IMAGE,
       imageAlt: "Hire an AI video creator on Dalaillama",
+    };
+  }
+
+  if (route.page === "wedding") {
+    return {
+      title: WEDDING_TITLE,
+      description: WEDDING_DESCRIPTION,
+      path: "/wedding-invitation-video",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Wedding invitation video for WhatsApp",
     };
   }
 
