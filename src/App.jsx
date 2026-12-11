@@ -33,9 +33,9 @@ const AGENCY_TITLE = "AI Video Ad Agency Alternative: Send a Brief, Get the Ad |
 const AGENCY_DESCRIPTION =
   "The AI-native alternative to an ad agency. Send a brief; a creator who knows your category writes the story and our standardised production makes the ad. A priced brief usually the same day, from ₹1,999.";
 
-const WEDDING_TITLE = "Wedding Invitation Video for WhatsApp, Made With Your Photos | Dalaillama";
+const WEDDING_TITLE = "Digital Wedding Invitation at Your Own Link, Made With Your Photos | Dalaillama";
 const WEDDING_DESCRIPTION =
-  "A personalised wedding invitation video for WhatsApp: your photos, names, family and venues, in Hindi, English or your language. ₹1,999.";
+  "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.";
 
 function routeFromPath(pathname) {
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
@@ -145,7 +145,7 @@ function seoForRoute(route, post, videoRepurposingPage) {
       description: WEDDING_DESCRIPTION,
       path: "/wedding-invitation-video",
       image: DEFAULT_SOCIAL_IMAGE,
-      imageAlt: "Wedding invitation video for WhatsApp",
+      imageAlt: "Digital wedding invitation for WhatsApp",
     };
   }
 

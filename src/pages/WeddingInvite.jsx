@@ -2,35 +2,38 @@ import { useState } from "react";
 import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
 
-// A consumer test: personalised wedding invitation videos for WhatsApp at a fixed Rs 1,999, sold
-// through Google Search ads to see how many requests come in. Requests go to /api/wedding-requests
+// A consumer test: a personalised digital wedding invitation, made by a Dalaillama creator and
+// published at the couple's own named link, at a fixed Rs 1,999, sold through Google Search ads
+// to see how many requests come in. Requests go to /api/wedding-requests
 // (KV + owner mail), not to the brand request flow. The success event reuses
 // "inquiry_submit_success" so Google Ads counts it as a conversion for this campaign too.
 export const WEDDING_PRICE = "₹1,999";
-export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation video.")}`;
+export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
 
 const proofPoints = [
-  `${WEDDING_PRICE} for your invitation video`,
+  `${WEDDING_PRICE} for your invitation`,
   "Your photos, names and family details",
-  "Vertical video, ready to send on WhatsApp",
+  "Your own link with your names, ready for WhatsApp",
   "Hindi, English and regional languages",
 ];
 
 const included = [
-  ["Made from your photos", "Send 3 to 5 photos of the couple. The video is built around you, not a stock couple."],
+  ["Your own link", "Your invitation is published at a link with your names in it, like dalaillama.in/priya-weds-rahul. Send that one link to every guest."],
+  ["Made from your photos", "Send 3 to 5 photos of the couple. The invitation is built around you, not a stock couple."],
   ["Your family, in the right order", "Names of the couple, parents and grandparents, the blessing line and the opening your family uses."],
   ["Every event and venue", "Dates, times and venues for the wedding day, with the events you want listed."],
-  ["Your language and music", "Hindi, English or a regional language, with music that suits the mood."],
+  ["Your language", "Hindi, English or a regional language, in the words your family uses."],
 ];
 
 const steps = [
   ["Send the details", "Fill the short form below, or message us on WhatsApp."],
   ["Share photos on WhatsApp", "We confirm the names, dates and style with you, and you send the photos."],
-  ["Approve and share", "You see the video, ask for changes, then send it to your guests."],
+  ["Approve and share", "A creator makes your invitation. You check it, ask for changes, then send your link to your guests."],
 ];
 
 const faqs = [
-  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation video. If you want separate videos for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
+  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
+  ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
   ["Do I pay before seeing anything?", "No. Sending a request is free. We confirm your details on WhatsApp first."],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
   ["Which languages?", "Hindi, English, and regional languages like Marathi, Gujarati, Punjabi, Bengali, Tamil and Telugu."],
@@ -57,7 +60,7 @@ function RequestForm() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.ok === false) throw new Error(result.message || "Could not send. Please WhatsApp us instead.");
       trackEvent("inquiry_submit_success", { event_category: "inquiry", from: "wedding_page" });
-      trackMetaEvent("Lead", { content_name: "Wedding invitation video" });
+      trackMetaEvent("Lead", { content_name: "Wedding invitation" });
       setState({ status: "sent", message: "Thank you! We'll message you on WhatsApp shortly." });
       setForm(emptyForm);
     } catch (error) {
@@ -89,9 +92,9 @@ function RequestForm() {
         </select>
       </label>
       <label>Email (optional)<input type="email" value={form.email} onChange={update("email")} autoComplete="email" /></label>
-      <label>Anything else? (optional)<textarea value={form.message} onChange={update("message")} rows={3} placeholder="Events, style, colours, a reference video..." /></label>
+      <label>Anything else? (optional)<textarea value={form.message} onChange={update("message")} rows={3} placeholder="Events, style, colours, a card you like..." /></label>
       <button type="submit" className="creator-primary hero-button" disabled={state.status === "saving"}>
-        {state.status === "saving" ? "Sending..." : "Request my invitation video"}
+        {state.status === "saving" ? "Sending..." : "Request my invitation"}
       </button>
       {state.status === "error" && <p className="form-note form-error" role="alert">{state.message}</p>}
     </form>
@@ -101,8 +104,8 @@ function RequestForm() {
 export default function WeddingInvite() {
   const formButton = (location) => (
     <a className="creator-primary hero-button" href="#request"
-       data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Request my video">
-      Request my video
+       data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Request my invitation">
+      Request my invitation
     </a>
   );
   const whatsappButton = (location, className = "creator-secondary hero-button whatsapp-button") => (
@@ -114,14 +117,14 @@ export default function WeddingInvite() {
 
   return (
     <article className="landing-page">
-      <section className="landing-section" id="hero" aria-label="Wedding invitation video">
+      <section className="landing-section" id="hero" aria-label="Wedding invitation">
         <div className="hero-copy">
-          <p className="kicker">Wedding invitation video for WhatsApp</p>
-          <h1>Your wedding invitation, as a video made just for you.</h1>
+          <p className="kicker">Digital wedding invitation for WhatsApp</p>
+          <h1>Your wedding invitation, at your own link.</h1>
           <div className="hero-body">
             <p>
-              Your photos, your names, your family and your venues, in a video your guests will actually watch.
-              Hindi, English or your language. {WEDDING_PRICE}.
+              Your photos, your names, your family and your venues, on an invitation page made just for you,
+              at a link with your names in it. Hindi, English or your language. {WEDDING_PRICE}.
             </p>
           </div>
           <div className="hero-actions">
@@ -135,7 +138,7 @@ export default function WeddingInvite() {
       </section>
 
       <section className="landing-section essay-section" id="included">
-        <p className="kicker">What's in your video</p>
+        <p className="kicker">What's in your invitation</p>
         <h2>Personal, not a template with your name pasted in.</h2>
         <div className="crew-grid crew-grid-two crew-grid-pairs">
           {included.map(([title, body]) => (

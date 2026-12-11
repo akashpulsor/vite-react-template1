@@ -1,4 +1,4 @@
-// Wedding invitation video requests from /wedding-invitation-video (a consumer test, kept apart from
+// Wedding invitation requests from /wedding-invitation-video (a consumer test, kept apart from
 // the brand request flow in tenant-service). Each request is saved in KV under wedding-request:* so
 // none is lost, then mailed to the owner through the landing-lead webhook when there is an email.
 // WhatsApp is the main contact, so a phone number is required and email is optional.
@@ -29,7 +29,7 @@ export function validateWeddingRequest(request) {
 /** The owner mail reuses the landing-lead shape; the name marks it as a wedding request. */
 export function toLeadRecord(id, createdAt, request, referer) {
   const details = [
-    "WEDDING INVITATION VIDEO request (Rs 1,999). Reply on WhatsApp.",
+    "WEDDING INVITATION request (Rs 1,999). Reply on WhatsApp.",
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
     request.city && `City: ${request.city}`,
