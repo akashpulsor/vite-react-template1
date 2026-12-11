@@ -1,6 +1,7 @@
 import { onRequestGet, onRequestOptions, onRequestPost } from "../functions/api/leads.js";
 import { onFailedRequestPost } from "../functions/api/failed-requests.js";
 import { onWeddingRequestPost } from "../functions/api/wedding-requests.js";
+import { onInviteCheck, onInvitePublish, onInviteVisit, onPublishPage } from "../functions/api/invite-links.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -31,6 +32,20 @@ export default {
 
     if (url.pathname === "/api/wedding-requests" && request.method === "POST") {
       return onWeddingRequestPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
+    }
+
+    if (url.pathname === "/api/invite-links/check" && request.method === "POST") {
+      return onInviteCheck({ request, env });
+    }
+
+    if (url.pathname === "/api/invite-links" && request.method === "POST") {
+      return onInvitePublish({ request, env });
+    }
+
+    // Wedding invitation links: /w/publish is the maker's page, /w/<slug> sends guests on.
+    const invite = url.pathname.match(/^\/w\/([^/]+)\/?$/);
+    if (invite && request.method === "GET") {
+      return invite[1] === "publish" ? onPublishPage() : onInviteVisit({ env, slug: invite[1] });
     }
 
     if (url.pathname === "/api/country") {

@@ -18,7 +18,7 @@ const proofPoints = [
 ];
 
 const included = [
-  ["Your own link", "Your invitation is published at a link with your names in it, like dalaillama.in/priya-weds-rahul. Send that one link to every guest."],
+  ["Your own link", "Your invitation is published at a link with your names in it, like dalaillama.in/w/priya-weds-rahul. Send that one link to every guest."],
   ["Made from your photos", "Send 3 to 5 photos of the couple. The invitation is built around you, not a stock couple."],
   ["Your family, in the right order", "Names of the couple, parents and grandparents, the blessing line and the opening your family uses."],
   ["Every event and venue", "Dates, times and venues for the wedding day, with the events you want listed."],

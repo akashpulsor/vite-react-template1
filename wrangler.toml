@@ -12,12 +12,13 @@ directory = "./dist"
 binding = "ASSETS"
 html_handling = "drop-trailing-slash"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/w/*"]
 
 [vars]
 LEADS_ALLOWED_ORIGIN = "https://dalaillama.in"
 # Secret (wrangler secret put): LANDING_LEAD_WEBHOOK_SECRET, the same value as tenant-service's
 # showcase landingLeadWebhookSecret. Leads are mailed by tenant-service, not here.
+# Secret INVITE_MAKER_KEYS: "name:key,name:key", the makers who may publish /w/<slug> links.
 
 [[kv_namespaces]]
 binding = "LEADS_KV"
