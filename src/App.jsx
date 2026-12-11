@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
 import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
+import AiVideoAgency, { AGENCY_WHATSAPP_LINK } from "./pages/AiVideoAgency.jsx";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
@@ -27,6 +28,10 @@ const HIRE_TITLE = "Hire an AI Video Creator for Your Brand's Ads | Dalaillama";
 const HIRE_DESCRIPTION =
   "Hire an AI video creator who makes ads for brands like yours: D2C product ads, edtech course promos and UGC-style Reels. A priced brief usually the same day, from ₹1,999 for a 60-second ad.";
 
+const AGENCY_TITLE = "AI Video Ad Agency Alternative: Send a Brief, Get the Ad | Dalaillama";
+const AGENCY_DESCRIPTION =
+  "The AI-native alternative to an ad agency. Send a brief; a creator who knows your category writes the story and our standardised production makes the ad. A priced brief usually the same day, from ₹1,999.";
+
 function routeFromPath(pathname) {
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
   if (pathname === "/video-repurposing" || pathname === "/video-repurposing/") return { page: "videoRepurposing" };
@@ -34,6 +39,7 @@ function routeFromPath(pathname) {
     return { page: "videoRepurposingChild", slug: pathname.replace("/video-repurposing/", "").replace(/\/$/, "") };
   }
   if (pathname === "/hire-ai-video-creator" || pathname === "/hire-ai-video-creator/") return { page: "hire" };
+  if (pathname === "/ai-video-ad-agency" || pathname === "/ai-video-ad-agency/") return { page: "agency" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
     return { page: "post", slug: pathname.replace("/blog/", "").replace(/\/$/, "") };
@@ -60,12 +66,12 @@ export default function App() {
           <a className="wordmark" href="/" aria-label="Dalaillama home">
             <BrandLogo />
           </a>
-          {route.page === "hire" ? (
+          {route.page === "hire" || route.page === "agency" ? (
             <nav className="nav-links" aria-label="Primary navigation">
               <a href="#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
-              <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp</a>
+              <a href={route.page === "agency" ? AGENCY_WHATSAPP_LINK : WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp</a>
               <a className="nav-cta" href="tel:+918779916646" data-ga-event="call_click" data-ga-cta-location="nav" data-ga-label="Call">Call +91 87799 16646</a>
             </nav>
           ) : (
@@ -89,6 +95,7 @@ export default function App() {
           {route.page === "videoRepurposingChild" && <VideoRepurposing slug={route.slug} />}
           {route.page === "home" && <Home />}
           {route.page === "hire" && <HireCreator />}
+          {route.page === "agency" && <AiVideoAgency />}
         </main>
         <footer className="site-footer" aria-label="Dalaillama footer">
           <span>Dalaillama</span>
@@ -115,6 +122,16 @@ function seoForRoute(route, post, videoRepurposingPage) {
       path: "/hire-ai-video-creator",
       image: DEFAULT_SOCIAL_IMAGE,
       imageAlt: "Hire an AI video creator on Dalaillama",
+    };
+  }
+
+  if (route.page === "agency") {
+    return {
+      title: AGENCY_TITLE,
+      description: AGENCY_DESCRIPTION,
+      path: "/ai-video-ad-agency",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Dalaillama, the AI video ad agency alternative",
     };
   }
 

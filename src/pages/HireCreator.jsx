@@ -4,8 +4,8 @@ import { BRAND_VIDEO_BASE, HeroReel, WorkGrid, brandAnswers, brandSteps, useFilm
 // on Dalai Llama, so nothing here recruits creators (no creator pricing, no "you make videos?").
 // Requests go through the same form as the home page, so "inquiry_submit_success" (the Google Ads
 // "Request quotes" conversion) fires here too; the call button is the other conversion.
-const PHONE_DISPLAY = "+91 87799 16646";
-const PHONE_LINK = "tel:+918779916646";
+export const PHONE_DISPLAY = "+91 87799 16646";
+export const PHONE_LINK = "tel:+918779916646";
 // WhatsApp goes to +91 98189 72040 (calls stay on 87799 16646), with an opening line so the founder only has to press send.
 export const WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like an AI video ad for my brand.")}`;
 const PRICE_FROM = `₹${BRAND_VIDEO_BASE.INR.toLocaleString("en-IN")}`;

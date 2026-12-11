@@ -2118,6 +2118,13 @@ a:hover {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
+/* Four cards that read as pairs (agency comparison): two columns, never a lone card on a row. */
+@media (min-width: 721px) {
+  .crew-grid-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---- "What we can create" masonry and the creator catalogue ---- */
 
 .work-grid {
