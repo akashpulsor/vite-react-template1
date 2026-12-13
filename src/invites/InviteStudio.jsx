@@ -871,9 +871,9 @@ function RsvpTab({ inv }) {
 
 // ---- editor -----------------------------------------------------------------------------------
 
-function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWallet, back }) {
+function Editor({ id, fresh = false, account, templates, pricing, wallet, refreshWallet, openWallet, back }) {
   const [inv, setInv] = useState(null);
-  const [tab, setTab] = useState("design");
+  const [tab, setTab] = useState(fresh ? "couple" : "design");
   const [showPreview, setShowPreview] = useState(false);
   const step = MAIN_STEPS.indexOf(tab);
   const next = step >= 0 && step < MAIN_STEPS.length - 1 ? TABS.find(([k]) => k === MAIN_STEPS[step + 1]) : null;
@@ -889,7 +889,7 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
   const { busy, error, run } = useAsync();
   const reload = useCallback(() => api.get(id).then(setInv), [id]);
   useEffect(() => {
-    api.get(id).then((x) => { setInv(x); if (!x.brideName && !x.groomName) setTab("couple"); });
+    api.get(id).then(setInv);
   }, [id]);
   const save = (patch) => run(async () => setInv(await api.update(id, patch)));
   const template = templates.find((t) => t.code === inv?.templateCode);
@@ -940,7 +940,6 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
 // ---- home -------------------------------------------------------------------------------------
 
 function NewInvitation({ templates, onCreated, cancel }) {
-  const [demo, setDemo] = useState(null);
   const { busy, error, run } = useAsync();
   const create = (t, palette) => run(async () => {
     const inv = await api.create(t.code, palette || Object.keys(t.spec?.palettes || {})[0], ["hi", "en"]);
@@ -950,9 +949,10 @@ function NewInvitation({ templates, onCreated, cancel }) {
     <div>
       <div className="st-toolbar"><button className="st-link" onClick={cancel}>← Back</button></div>
       <Err text={error} />
-      <DesignGallery templates={templates} onPick={setDemo} title="Pick a design"
-        intro="Tap a design to see it working. You can switch designs and colours any time, even after publishing." />
-      {demo && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={create} busy={busy} />}
+      {busy ? <div className="inv-spinner" aria-label="Opening your card" /> : (
+        <DesignGallery templates={templates} onPick={(code) => create(templates.find((t) => t.code === code))} title="Pick a design"
+          intro="Tap a design to start: you'll fill in your names and functions next. You can switch designs and colours any time, even after publishing." />
+      )}
     </div>
   );
 }
@@ -983,7 +983,7 @@ export default function InviteStudio({ inSite = false }) {
     if (!pending) return;
     localStorage.removeItem(PENDING_KEY);
     api.create(pending.code, pending.palette, ["hi", "en"])
-      .then((inv) => { refreshList(); setView({ name: "edit", id: inv.id }); })
+      .then((inv) => { refreshList(); setView({ name: "edit", id: inv.id, fresh: true }); })
       .catch(() => {});
   }, [account, refreshList]);
 
@@ -1027,8 +1027,8 @@ export default function InviteStudio({ inSite = false }) {
             </ul>
           </div>
         )}
-        {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
-        {view.name === "edit" && <Editor id={view.id} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
+        {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id, fresh: true }); }} />}
+        {view.name === "edit" && <Editor key={view.id} id={view.id} fresh={view.fresh} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
       </main>
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
     </div>
