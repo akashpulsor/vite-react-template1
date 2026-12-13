@@ -230,7 +230,7 @@ function WalletPanel({ wallet, onClose, onChanged }) {
 
 // ---- editor tabs ------------------------------------------------------------------------------
 
-function DesignTab({ inv, templates, save }) {
+function DesignTab({ inv, templates, save, onPicked }) {
   const current = templates.find((t) => t.code === inv.templateCode);
   const palettes = Object.entries(current?.spec?.palettes || {});
   const toggleLang = (code) => {
@@ -251,7 +251,7 @@ function DesignTab({ inv, templates, save }) {
       <h3>Languages <small className="st-muted">(up to 5; the page uses the first one you pick)</small></h3>
       <div className="st-chips">{LANGUAGES.map(([code, label]) => <button key={code} type="button" className={inv.languages.includes(code) ? "on" : ""} onClick={() => toggleLang(code)}>{label}</button>)}</div>
       <h3>Design</h3>
-      <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} selected={t.code === inv.templateCode} onPick={() => save({ templateCode: t.code, palette: Object.keys(t.spec?.palettes || {})[0] })} />)}</div>
+      <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} selected={t.code === inv.templateCode} onPick={() => { save({ templateCode: t.code, palette: Object.keys(t.spec?.palettes || {})[0] }); onPicked?.(); }} />)}</div>
     </div>
   );
 }
@@ -474,11 +474,46 @@ function VenuePicker({ f, set }) {
 }
 
 const emptyEvent = { type: "WEDDING", title: "", date: "", time: "19:00", venueName: "", venueAddress: "", mapUrl: "", dressCode: "", note: "" };
+/** Ready-made tag lines per function; the couple can also write their own. Saved as the event's note. */
+const TAGLINES = {
+  HALDI: ["Let the colours of love begin", "A splash of haldi, a lot of love"],
+  MEHNDI: ["Henna, laughter and love", "Every pattern tells our story"],
+  SANGEET: ["An evening of music and dance", "Let's dance into forever"],
+  WEDDING: ["Two hearts, one soul", "Together with our families", "Shubh Vivah"],
+  RECEPTION: ["Celebrate with us", "An evening of love, food and dance"],
+  OTHER: ["Join us to celebrate"],
+};
+const OWN = "__own__";
+const MAX_PHOTOS = 10;
+
+function TaglinePicker({ type, value, onChange }) {
+  const options = TAGLINES[type] || TAGLINES.OTHER;
+  const [own, setOwn] = useState(Boolean(value) && !options.includes(value));
+  return (
+    <label>Tag line <small className="st-muted">(optional)</small>
+      <select value={own ? OWN : value} onChange={(e) => {
+        const v = e.target.value;
+        setOwn(v === OWN);
+        onChange(v === OWN ? "" : v);
+      }}>
+        <option value="">No tag line</option>
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        <option value={OWN}>Write my own…</option>
+      </select>
+      {own && <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={120} placeholder="Your own line" autoFocus />}
+    </label>
+  );
+}
 const fmtWhen = (iso) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
 function EventsTab({ inv, reload, run, busy }) {
   const [f, setF] = useState(emptyEvent);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const move = (i, by) => {
+    const ids = inv.events.map((x) => x.id);
+    [ids[i], ids[i + by]] = [ids[i + by], ids[i]];
+    run(async () => { await api.reorderEvents(inv.id, ids); reload(); });
+  };
   const add = (e) => {
     e.preventDefault();
     const label = EVENT_TYPES.find(([v]) => v === f.type)?.[1];
@@ -493,30 +528,35 @@ function EventsTab({ inv, reload, run, busy }) {
   return (
     <div>
       <ul className="st-list">
-        {inv.events.map((e) => (
+        {inv.events.map((e, i) => (
           <li key={e.id}>
-            <div><span className="st-tag">{e.type.toLowerCase()}</span> <b>{e.title}</b><br /><small>{fmtWhen(e.startsAt)}{e.venueName ? ` · ${e.venueName}` : ""}</small></div>
-            <button className="st-icon" onClick={() => run(async () => { await api.deleteEvent(inv.id, e.id); reload(); })} aria-label="Delete">×</button>
+            <div><span className="st-tag">{e.type.toLowerCase()}</span> <b>{e.title}</b>{e.note && <> · <i>{e.note}</i></>}<br /><small>{fmtWhen(e.startsAt)}{e.venueName ? ` · ${e.venueName}` : ""}</small></div>
+            <span className="st-row-actions">
+              <button className="st-icon" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>
+              <button className="st-icon" disabled={busy || i === inv.events.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>
+              <button className="st-icon" onClick={() => run(async () => { await api.deleteEvent(inv.id, e.id); reload(); })} aria-label="Delete">×</button>
+            </span>
           </li>
         ))}
+        {inv.events.length > 1 && <li className="st-muted st-small">Guests see the functions in this order. Use ↑ ↓ to change it.</li>}
         {!inv.events.length && <li className="st-muted">No functions yet. Add Haldi, Mehndi, Sangeet, the wedding and the reception, each with its own date.</li>}
       </ul>
       <form onSubmit={add} className="st-card">
         <h3>Add a function</h3>
         <div className="st-row">
           <label>Type<select value={f.type} onChange={set("type")}>{EVENT_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-          <label>Title<input value={f.title} onChange={set("title")} placeholder="Shubh Vivah" maxLength={80} /></label>
+          <label>Event name<input value={f.title} onChange={set("title")} placeholder={EVENT_TYPES.find(([v]) => v === f.type)?.[1]} maxLength={80} /></label>
         </div>
         <div className="st-row">
           <label>Date<input type="date" value={f.date} onChange={set("date")} required /></label>
           <label>Time (IST)<input type="time" value={f.time} onChange={set("time")} required /></label>
         </div>
+        <TaglinePicker key={f.type} type={f.type} value={f.note} onChange={(note) => setF({ ...f, note })} />
         <label>Venue<input value={f.venueName} onChange={set("venueName")} maxLength={120} /></label>
         <label>Address<input value={f.venueAddress} onChange={set("venueAddress")} maxLength={300} /></label>
         <VenuePicker f={f} set={set} />
         <div className="st-row">
           <label>Dress code<input value={f.dressCode} onChange={set("dressCode")} maxLength={120} placeholder="Shades of yellow" /></label>
-          <label>Note<input value={f.note} onChange={set("note")} maxLength={500} /></label>
         </div>
         <button className="st-primary" disabled={busy}>Add function</button>
       </form>
@@ -527,11 +567,13 @@ function EventsTab({ inv, reload, run, busy }) {
 function PhotosTab({ inv, reload, run, busy, save }) {
   const [kind, setKind] = useState("COUPLE");
   const [consent, setConsent] = useState(false);
+  const photos = inv.media.filter((m) => m.kind !== "VIDEO");
+  const uploaded = inv.media.filter((m) => m.kind === "COUPLE" || m.kind === "MEMORY").length;
+  const room = Math.max(0, MAX_PHOTOS - uploaded);
   const upload = (files) => run(async () => {
-    for (const file of files) await api.upload(inv.id, kind, file, null, consent);
+    for (const file of files.slice(0, room)) await api.upload(inv.id, kind, file, null, consent);
     reload();
   });
-  const photos = inv.media.filter((m) => m.kind !== "VIDEO");
   return (
     <div>
       <div className="st-card">
@@ -541,9 +583,10 @@ function PhotosTab({ inv, reload, run, busy, save }) {
         {kind === "COUPLE" && (
           <label className="st-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> These are our faces, and we agree to use them for AI portraits.</label>
         )}
+        <p className="st-muted st-small">Your journey together: up to {MAX_PHOTOS} of your own photos. {uploaded} of {MAX_PHOTOS} added.</p>
         <label className="st-drop">
-          <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => upload([...e.target.files])} disabled={busy} />
-          {busy ? "Uploading…" : "Choose photos (JPG, PNG or WebP, up to 10 MB each)"}
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { upload([...e.target.files]); e.target.value = ""; }} disabled={busy || !room} />
+          {busy ? "Uploading…" : room ? `Choose photos (up to ${room} more; JPG, PNG or WebP, 10 MB each)` : `All ${MAX_PHOTOS} photos added. Delete one to add another.`}
         </label>
       </div>
       <div className="st-photos">
@@ -844,7 +887,9 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
   };
   const { busy, error, run } = useAsync();
   const reload = useCallback(() => api.get(id).then(setInv), [id]);
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => {
+    api.get(id).then((x) => { setInv(x); if (!x.brideName && !x.groomName) setTab("couple"); });
+  }, [id]);
   const save = (patch) => run(async () => setInv(await api.update(id, patch)));
   const template = templates.find((t) => t.code === inv?.templateCode);
 
@@ -870,7 +915,7 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
         <Err text={error} />
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
         <div className="st-tab-body">
-          {tab === "design" && <DesignTab {...props} templates={templates} />}
+          {tab === "design" && <DesignTab {...props} templates={templates} onPicked={() => goTo("couple")} />}
           {tab === "compose" && <ComposeTab {...props} templates={templates} />}
           {tab === "couple" && <CoupleTab key={inv.id} {...props} />}
           {tab === "events" && <EventsTab {...props} />}

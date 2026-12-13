@@ -65,6 +65,7 @@ export const api = {
 
   addEvent: (id, body) => call(inv(id, "/events"), { method: "POST", body }),
   updateEvent: (id, eventId, body) => call(inv(id, `/events/${eventId}`), { method: "PUT", body }),
+  reorderEvents: (id, eventIds) => call(inv(id, "/events/order"), { method: "PUT", body: { eventIds } }),
   deleteEvent: (id, eventId) => call(inv(id, `/events/${eventId}`), { method: "DELETE" }),
 
   createGroup: (id, body) => call(inv(id, "/groups"), { method: "POST", body }),

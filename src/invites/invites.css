@@ -491,3 +491,6 @@
 /* Signed in on the site: no second brand bar, just the account actions on the right. */
 .st-in-site .st-brand { display: none; }
 .st-in-site .st-header { justify-content: flex-end; background: transparent; border: 0; padding: 6px 0 0; margin-top: 4px; backdrop-filter: none; }
+
+/* Event row: move up / down / delete, side by side */
+.st-row-actions{display:flex;gap:4px;flex-shrink:0}
