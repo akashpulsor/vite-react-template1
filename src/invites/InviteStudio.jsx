@@ -9,7 +9,7 @@ import "./invites.css";
 
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
-const TABS = [["design", "Design"], ["compose", "Compose look"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["guests", "Guests"], ["portraits", "AI portraits"], ["video", "Video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Creator & team"]];
+const TABS = [["design", "Design"], ["compose", "Compose look"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["guests", "Guests"], ["portraits", "AI portraits"], ["video", "Video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Need help?"]];
 
 /** Font pairs for the composed look: [display, body], all Google Fonts with Devanagari or a fallback. */
 const FONT_PAIRS = [
@@ -338,8 +338,8 @@ function TeamTab({ inv, account, run, busy, reload }) {
       </div>
       {owner && (
         <div className="st-card">
-          <h3>Ask a creator to make it</h3>
-          <p className="st-muted">Add your creator's email. They sign in with it and can edit this card. Only you can publish and pay.</p>
+          <h3>Stuck? Ask a creator</h3>
+          <p className="st-muted">Most couples finish on their own in a few minutes. If you'd rather someone does it, add a creator's email: they sign in with it and can edit this card. Only you publish and pay.</p>
           <form className="st-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api.addMember(inv.id, helper.email, helper.name); setHelper({ email: "", name: "" }); reload(); }); }}>
             <input type="email" placeholder="Creator's email" value={helper.email} onChange={(e) => setHelper({ ...helper, email: e.target.value })} required />
             <input placeholder="Name (optional)" value={helper.name} onChange={(e) => setHelper({ ...helper, name: e.target.value })} maxLength={120} />
@@ -857,7 +857,7 @@ export default function InviteStudio() {
           <div>
             <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
             {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
-            <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Creator & team". They pay and publish.</p>
+            <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Need help?". They pay and publish.</p>
             <ul className="st-inv-list">
               {list.map((i) => {
                 const t = templates.find((x) => x.code === i.templateCode);
