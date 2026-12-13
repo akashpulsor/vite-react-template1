@@ -621,6 +621,8 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
     const to = digits.length === 10 ? "91" + digits : digits; // Indian numbers saved without the country code
     return `https://wa.me/${to}?text=${shareText(guest)}`;
   };
+  // Opens their own mail app with the guest's personal link written in (nothing is sent from our servers).
+  const mailLink = (guest) => `mailto:${encodeURIComponent(guest.email)}?subject=${encodeURIComponent(`Invitation: ${inv.brideName || ""} & ${inv.groomName || ""}`)}&body=${shareText(guest)}`;
   const sent = (guest) => { if (!guest.sentAt) api.markSent(inv.id, guest.id).then(load).catch(() => {}); };
   const next = guests.find((x) => x.personalUrl && !x.sentAt);
   const download = () => run(async () => {
@@ -666,6 +668,12 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
         <div className="st-card st-upsell"><b>Personal cards come with the guest tool ({rupees(299900)} plan)</b>
           <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now.</p></div>
       )}
+      {!(inv.status === "PUBLISHED" && inv.plan === "GUESTS") && guests.length > 0 && (
+        <div className="st-card">
+          <p><b>Each guest's own link is made when you publish with the guest plan.</b> It opens their card with their name and only their functions, and you send it by WhatsApp or email from here.</p>
+          <p className="st-muted st-small">{inv.status === "PUBLISHED" ? "This card is on the one-link plan: everyone shares one link. Upgrade on Publish to get a link per guest." : "Until then, tap \"See their card\" on a guest to see exactly what they'll get."}</p>
+        </div>
+      )}
       {inv.status === "PUBLISHED" && inv.plan === "GUESTS" && guests.length > 0 && (
         <div className="st-card st-send">
           <div className="st-stats">
@@ -690,6 +698,7 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
             <div className="st-actions">
               {x.personalUrl && <small className="st-muted">{x.openedAt ? "opened" : x.sentAt ? "sent" : ""}</small>}
               {x.personalUrl && <a className="st-wa" href={waLink(x)} target="_blank" rel="noopener noreferrer" onClick={() => sent(x)}>WhatsApp</a>}
+              {x.personalUrl && x.email && <a className="st-link" href={mailLink(x)} onClick={() => sent(x)}>Email</a>}
               {x.personalUrl && <button className="st-link" onClick={() => navigator.clipboard?.writeText(x.personalUrl)}>Copy link</button>}
               <button className="st-link" onClick={() => seeAs({ name: x.name, partySize: x.partySize, eventIds: inv.groups.find((g) => g.id === x.groupId)?.eventIds || [] })}>See their card</button>
               <button className="st-icon" onClick={() => run(async () => { await api.deleteGuest(inv.id, x.id); load(); reload(); })} aria-label="Delete">×</button>
