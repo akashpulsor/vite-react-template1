@@ -458,3 +458,4 @@
 .st-phone-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 14px; }
 .st-phone-ask span { flex: 1 1 240px; }
 .st-phone-ask input { flex: 1 1 160px; max-width: 220px; }
+.st-signin-go { display: block; text-align: center; text-decoration: none; }

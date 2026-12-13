@@ -64,7 +64,7 @@ export default function App() {
   const route = routeFromPath(window.location.pathname);
   // A guest's invitation page is the couple's own design, so it gets no site chrome. The studio
   // sits inside the normal site, except when the creator app embeds it (creator session).
-  const creatorEmbed = /[#&]cs=/.test(window.location.hash) || !!window.sessionStorage?.getItem("inv_creator_session");
+  const creatorEmbed = /[#&](cs|ss)=/.test(window.location.hash) || !!window.sessionStorage?.getItem("inv_creator_session") || window.self !== window.top;
   if (route.page === "invite" || (route.page === "inviteStudio" && creatorEmbed)) return <FullScreen route={route} />;
   return <Site route={route} />;
 }
@@ -120,7 +120,7 @@ function Site({ route }) {
               <a href="/#pricing" data-ga-event="nav_click" data-ga-label="Pricing">Pricing</a>
               <a href="/blog" data-ga-event="nav_click" data-ga-label="Guides">Guides</a>
               <a href="https://brands.dalaillama.in/brands/sign-in" data-ga-event="nav_click" data-ga-label="Brand sign in">Brand sign in</a>
-              <a className="nav-cta" href="https://creator.dalaillama.in/" data-ga-event="nav_click" data-ga-label="Creator sign in">Creator sign in</a>
+              <a className="nav-cta" href="https://creator.dalaillama.in/?from=creator" data-ga-event="nav_click" data-ga-label="Creator sign in">Creator sign in</a>
             </nav>
           )}
         </header>

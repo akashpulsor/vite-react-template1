@@ -4,7 +4,6 @@ import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
-import { endKeycloakSession, finishLogin, isReturning, startLogin } from "./keycloak.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -39,49 +38,22 @@ const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p
 
 // ---- sign in ----------------------------------------------------------------------------------
 
-/** Sign in or create an account on Keycloak's page (the same login as creators). */
-function SignIn({ chosen, onBack, error }) {
-  const [busy, setBusy] = useState(false);
-  const go = (register) => { setBusy(true); startLogin({ register }).catch(() => setBusy(false)); };
+// Sign-in lives in the creator app (one Keycloak login): ?from=wedding opens it in wedding mode,
+// on the couple's invitation. A design picked here waits in this site's storage, which the studio
+// embedded there shares (same site), so it opens as their first card.
+const SIGN_IN_URL = "https://creator.dalaillama.in/wedding-cards?from=wedding";
+
+function SignIn({ chosen, onBack }) {
   return (
     <div className="st-signin">
       <div className="st-signin-card">
         <Ornament motif={chosen?.spec?.motif || "ganesha"} colour="#d4af37" size={72} />
         <h1>{chosen?.name ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
         <p className="st-muted">{chosen?.name ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
-        <button className="st-primary" disabled={busy} onClick={() => go(false)}>{busy ? "Opening…" : "Sign in"}</button>
-        <button className="st-secondary" disabled={busy} onClick={() => go(true)}>Create an account</button>
-        <p className="st-muted st-small">New here? Create an account with your email and a password. It takes a minute.</p>
-        <Err text={error} />
+        <a className="st-primary st-signin-go" href={SIGN_IN_URL}>Sign in</a>
+        <a className="st-secondary st-signin-go" href={SIGN_IN_URL}>Create an account</a>
+        <p className="st-muted st-small">New here? Choose <b>Register</b> on the next page and sign up with your email and a password. It takes a minute.</p>
         {onBack && <button type="button" className="st-link" onClick={onBack}>← Back to the designs</button>}
-      </div>
-    </div>
-  );
-}
-
-/** Invitations already wait under their email (a card a maker handed over, or an older sign-in),
- * but Keycloak hasn't confirmed the email is theirs: a code mailed to it proves it. */
-function JoinWaiting({ accessToken, message, onSignedIn }) {
-  const [sent, setSent] = useState(false);
-  const [code, setCode] = useState("");
-  const { busy, error, run } = useAsync();
-  const send = () => run(async () => { await api.keycloakEmailCode(accessToken); setSent(true); });
-  const join = (e) => { e.preventDefault(); run(async () => { const s = await api.keycloakSession(accessToken, code); session.set(s.token); onSignedIn(s.account); }); };
-  return (
-    <div className="st-signin">
-      <div className="st-signin-card">
-        <h1>Your invitations are waiting</h1>
-        <p className="st-muted">{message}</p>
-        {!sent ? (
-          <button className="st-primary" disabled={busy} onClick={send}>{busy ? "Sending…" : "Email me the code"}</button>
-        ) : (
-          <form onSubmit={join}>
-            <label>Code<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={6} /></label>
-            <button className="st-primary" disabled={busy}>{busy ? "Checking…" : "Open my invitations"}</button>
-          </form>
-        )}
-        <Err text={error} />
-        <button type="button" className="st-link" onClick={() => startLogin()}>Sign in again</button>
       </div>
     </div>
   );
@@ -924,9 +896,7 @@ function NewInvitation({ templates, onCreated, cancel }) {
 
 export default function InviteStudio({ inSite = false }) {
   const [account, setAccount] = useState(null);
-  const [checking, setChecking] = useState(() => !!session.get() || isReturning());
-  const [signInError, setSignInError] = useState("");
-  const [waiting, setWaiting] = useState(null);
+  const [checking, setChecking] = useState(!!session.get());
   const [templates, setTemplates] = useState([]);
   const [list, setList] = useState([]);
   const [view, setView] = useState({ name: "home" });
@@ -938,16 +908,7 @@ export default function InviteStudio({ inSite = false }) {
     if (!inSite) document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
     api.pricing().then(setPricing).catch(() => {});
-    if (isReturning()) {
-      // Back from Keycloak: open a studio session with the access token.
-      finishLogin()
-        .then((token) => api.keycloakSession(token).then((s) => { session.set(s.token); setAccount(s.account); }).catch((e) => {
-          if (e.code === "NEEDS_EMAIL_CODE") setWaiting({ accessToken: token, message: e.message });
-          else throw e;
-        }))
-        .catch((e) => setSignInError(e.message))
-        .finally(() => setChecking(false));
-    } else if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
+    if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
   }, []);
   const refreshWallet = useCallback(() => api.wallet().then(setWallet).catch(() => {}), []);
   const refreshList = useCallback(() => api.list().then(setList).catch(() => {}), []);
@@ -964,8 +925,6 @@ export default function InviteStudio({ inSite = false }) {
   }, [account, refreshList]);
 
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account && waiting) return <div className={inSite ? "st-in-site" : ""}><JoinWaiting {...waiting} onSignedIn={(a) => { setWaiting(null); setAccount(a); }} /></div>;
-  if (!account && signInError) return <div className={inSite ? "st-in-site" : ""}><SignIn error={signInError} /></div>;
   if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} /></div>;
 
   return (
@@ -975,7 +934,8 @@ export default function InviteStudio({ inSite = false }) {
         <div className="st-actions">
           {/* A creator never pays: the couple's card and AI are charged to the couple. */}
           {wallet && !account.creatorUserId && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
-          {!session.isCreator() && <button className="st-link" onClick={() => api.logout().catch(() => {}).finally(() => { session.clear(); if (!endKeycloakSession()) setAccount(null); })}>Sign out</button>}
+          {/* Inside the creator app, its own sign-out applies. */}
+          {!session.isEmbedded() && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
         </div>
       </header>
       <main className="st-main">
