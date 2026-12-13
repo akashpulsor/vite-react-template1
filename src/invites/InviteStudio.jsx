@@ -606,7 +606,7 @@ function PhotosTab({ inv, reload, run, busy, save }) {
   );
 }
 
-function GuestsTab({ inv, reload, run, busy }) {
+function GuestsTab({ inv, reload, run, busy, seeAs }) {
   const [guests, setGuests] = useState([]);
   const [group, setGroup] = useState({ name: "", eventIds: [] });
   const [g, setG] = useState({ name: "", phone: "", groupId: "", partySize: 1 });
@@ -691,6 +691,7 @@ function GuestsTab({ inv, reload, run, busy }) {
               {x.personalUrl && <small className="st-muted">{x.openedAt ? "opened" : x.sentAt ? "sent" : ""}</small>}
               {x.personalUrl && <a className="st-wa" href={waLink(x)} target="_blank" rel="noopener noreferrer" onClick={() => sent(x)}>WhatsApp</a>}
               {x.personalUrl && <button className="st-link" onClick={() => navigator.clipboard?.writeText(x.personalUrl)}>Copy link</button>}
+              <button className="st-link" onClick={() => seeAs({ name: x.name, partySize: x.partySize, eventIds: inv.groups.find((g) => g.id === x.groupId)?.eventIds || [] })}>See their card</button>
               <button className="st-icon" onClick={() => run(async () => { await api.deleteGuest(inv.id, x.id); load(); reload(); })} aria-label="Delete">×</button>
             </div>
           </li>
@@ -875,6 +876,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState(fresh ? "couple" : "design");
   const [showPreview, setShowPreview] = useState(false);
+  const [asGuest, setAsGuest] = useState(null);
   const step = MAIN_STEPS.indexOf(tab);
   const next = step >= 0 && step < MAIN_STEPS.length - 1 ? TABS.find(([k]) => k === MAIN_STEPS[step + 1]) : null;
   const goTo = (k) => {
@@ -899,11 +901,14 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
     template,
     cover: inv.media.find((m) => m.id === inv.coverMediaId) || null,
     photos: inv.media.filter((m) => m.kind !== "VIDEO"),
-    guest: null,
-  }), [inv, template]);
+    // "See their card": the guest's name and only the functions their group is invited to.
+    events: asGuest?.eventIds?.length ? inv.events.filter((e) => asGuest.eventIds.includes(e.id)) : inv.events,
+    guest: asGuest ? { name: asGuest.name, partySize: asGuest.partySize, rsvps: [] } : null,
+  }), [inv, template, asGuest]);
 
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
-  const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet };
+  const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
+  const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet, seeAs };
   return (
     <div className="st-editor">
       <div className="st-pane">
@@ -931,7 +936,8 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
         {next && <button className="st-secondary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
-        <div className="st-phone"><InviteView invite={preview} preview /></div>
+        {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
+        <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={preview} preview /></div>
       </div>
     </div>
   );

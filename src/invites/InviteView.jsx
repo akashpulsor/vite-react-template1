@@ -251,6 +251,8 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
   return (
     <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
       <Particles motion={spec.motion} colour={colours.accent} />
+      {/* A guest's own link greets them by name. */}
+      {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
       <Countdown events={events} w={w} />
       {look.order.filter((k) => !look.hidden.includes(k)).map((k) => {
