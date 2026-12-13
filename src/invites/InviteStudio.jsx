@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
@@ -156,6 +156,7 @@ function PublicStudio({ templates, inSite }) {
     return <SignIn chosen={chosen} onBack={() => setChosen(null)} />;
   }
   const use = (t, palette) => {
+    sharedBy.remember(); // again at the moment they choose, in case the first load missed it
     localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
     setChosen(t);
   };
@@ -438,8 +439,17 @@ function CoupleTab({ inv, save, busy }) {
   const [f, setF] = useState({ brideName: inv.brideName || "", groomName: inv.groomName || "", brideFamily: inv.brideFamily || [], groomFamily: inv.groomFamily || [], story: inv.story || "", hashtag: inv.hashtag || "", weddingCity: inv.weddingCity || "" });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const clean = (rows) => rows.filter((r) => r.relation.trim() && r.name.trim());
+  // Saved whenever they leave a field (and on Save), so "Next" or another tab never loses what they typed.
+  const payload = () => ({ ...f, brideFamily: clean(f.brideFamily), groomFamily: clean(f.groomFamily) });
+  const saved = useRef(JSON.stringify(payload()));
+  const saveIfChanged = () => {
+    const next = JSON.stringify(payload());
+    if (next === saved.current) return;
+    saved.current = next;
+    save(payload());
+  };
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save({ ...f, brideFamily: clean(f.brideFamily), groomFamily: clean(f.groomFamily) }); }}>
+    <form onSubmit={(e) => { e.preventDefault(); saved.current = JSON.stringify(payload()); save(payload()); }} onBlur={saveIfChanged}>
       <div className="st-row">
         <label>Bride's name<input value={f.brideName} onChange={set("brideName")} maxLength={80} /></label>
         <label>Groom's name<input value={f.groomName} onChange={set("groomName")} maxLength={80} /></label>
