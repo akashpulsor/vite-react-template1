@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
 import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
@@ -10,6 +10,10 @@ import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
 import VideoRepurposing from "./pages/VideoRepurposing.jsx";
 import BrandLogo from "./components/BrandLogo.jsx";
 import { getPostBySlug } from "./posts/index.js";
+
+// Invitation studio and guest pages: full-screen, loaded only on their own routes.
+const InviteStudio = lazy(() => import("./invites/InviteStudio.jsx"));
+const InvitePage = lazy(() => import("./invites/InvitePage.jsx"));
 import { getVideoRepurposingPage, videoRepurposingHub } from "./videoRepurposingPages.js";
 
 const SITE_URL = "https://dalaillama.in";
@@ -38,6 +42,9 @@ const WEDDING_DESCRIPTION =
   "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.";
 
 function routeFromPath(pathname) {
+  if (pathname === "/invite-studio" || pathname === "/invite-studio/") return { page: "inviteStudio" };
+  const invite = pathname.match(/^\/w\/([a-z0-9-]+)\/?$/i);
+  if (invite) return { page: "invite", slug: invite[1].toLowerCase() };
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
   if (pathname === "/video-repurposing" || pathname === "/video-repurposing/") return { page: "videoRepurposing" };
   if (pathname.startsWith("/video-repurposing/")) {
@@ -55,6 +62,20 @@ function routeFromPath(pathname) {
 
 export default function App() {
   const route = routeFromPath(window.location.pathname);
+  if (route.page === "inviteStudio" || route.page === "invite") return <FullScreen route={route} />;
+  return <Site route={route} />;
+}
+
+function FullScreen({ route }) {
+  useEffect(() => { trackPageView(route.page === "invite" ? "/w/:link" : window.location.pathname); }, [route.page]);
+  return (
+    <Suspense fallback={<div className="inv-message" style={{ minHeight: "100vh" }} />}>
+      {route.page === "inviteStudio" ? <InviteStudio /> : <InvitePage handle={route.slug} />}
+    </Suspense>
+  );
+}
+
+function Site({ route }) {
   const post = route.page === "post" ? getPostBySlug(route.slug) : null;
   const videoRepurposingPage = route.page === "videoRepurposingChild" ? getVideoRepurposingPage(route.slug) : null;
 

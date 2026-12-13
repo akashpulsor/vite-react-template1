@@ -117,3 +117,15 @@ test("worker routes /w/* before the static site", async () => {
   const worker = readFileSync(new URL("../../src/worker.js", import.meta.url), "utf8");
   assert.match(worker, /onInviteVisit/);
 });
+
+test("a link no maker published is handed to the studio's page; maker links still redirect", async () => {
+  const e = env();
+  await onInvitePublish({ request: post({ slug: "priya-weds-rahul", target: "https://x.com/i" }), env: e });
+  const app = new Response("<html>app</html>", { status: 200 });
+  const studio = await onInviteVisit({ env: e, slug: "neha-weds-arjun", fallback: () => app });
+  assert.equal(studio, app);
+  const maker = await onInviteVisit({ env: e, slug: "priya-weds-rahul", fallback: () => app });
+  assert.equal(maker.status, 302);
+  e.LEADS_KV.store.set("invite:old-couple", JSON.stringify({ target: "https://x.com", maker: "rohilla", status: "ended" }));
+  assert.equal((await onInviteVisit({ env: e, slug: "old-couple", fallback: () => app })).status, 410);
+});

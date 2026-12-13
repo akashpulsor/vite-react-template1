@@ -156,8 +156,10 @@ export async function onInvitePublish({ request, env }) {
 }
 
 /** GET /w/<slug>: send guests to the invitation, or say it has ended. */
-export async function onInviteVisit({ env, slug }) {
+export async function onInviteVisit({ env, slug, fallback }) {
   const record = JSON.parse((await env.LEADS_KV.get(key(toSlug(slug)))) || "null");
+  // Not a maker-published link: the invitation studio's page renders it (or says not found).
+  if (!record && fallback) return fallback();
   if (record?.status === "live" && !targetProblem(record.target)) {
     return new Response(null, {
       status: 302,
