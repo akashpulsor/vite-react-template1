@@ -22,7 +22,8 @@ const WORDS = {
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-const firstName = (n = "") => n.trim().split(/\s+/)[0] || "";
+// A new card has no names yet (null): the card shows "Bride" and "Groom" until they type theirs.
+const firstName = (n) => (n || "").trim().split(/\s+/)[0] || "";
 
 function useFonts(fonts) {
   useEffect(() => {
@@ -238,7 +239,8 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
   const fonts = look.fonts || spec.fonts;
   useFonts(fonts);
 
-  const events = [...(invite.events || [])].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+  // In the couple's running order, as the server sends it (by date until they reorder).
+  const events = invite.events || [];
   const photos = invite.photos || [];
   const cover = invite.cover?.url || photos[0]?.url || null;
   const style = {
