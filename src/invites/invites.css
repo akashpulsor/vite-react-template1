@@ -292,9 +292,7 @@
 }
 
 /* The landing site's global styles (dark theme) must not leak in. */
-.st-style { color: #241a1f; }
 .inv-page a:hover { color: var(--inv-accent); }
-.st-app a:hover, .st-signin a:hover { color: #7a1f4a; }
 .st-app .st-wa:hover, .st-header a:hover { color: #fff; }
 .inv-message a:hover { color: #fff; }
 
@@ -374,3 +372,83 @@
 .st-plans small { color: #6d5d65; line-height: 1.4; }
 .st-upsell { background: #fff9ef; border-color: #f0dfb8; }
 @media (max-width: 640px) { .st-plans { grid-template-columns: 1fr; } }
+
+/* ---- Studio in the dalaillama.in look: dark panels, purple actions, Inter (matches styles.css) ----
+   The invitation designs themselves (.inv-*, the phone preview) keep their own colours. */
+.st-app, .st-signin, .st-demo, .st-modal-card { --st-text: #f8fafc; --st-muted: #a3a9b8; --st-line: rgba(229, 231, 235, 0.11);
+  --st-panel: rgba(9, 10, 15, 0.92); --st-field: rgba(255, 255, 255, 0.04); --st-purple: #6d28d9; --st-purple-hi: #a78bfa; }
+.st-app, .st-signin { background: #000104; color: var(--st-text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.st-in-site .st-app, .st-app.st-in-site, .st-in-site .st-signin { background: transparent; min-height: auto; }
+.st-header { background: rgba(7, 8, 12, 0.85); border-bottom: 1px solid var(--st-line); backdrop-filter: blur(10px); }
+.st-in-site .st-header { position: static; border: 1px solid var(--st-line); border-radius: 8px; margin-top: 14px; }
+.st-brand { color: #fff; }
+.st-brand span { color: var(--st-purple-hi); }
+.st-main { padding: 20px 0; }
+.st-app:not(.st-in-site) .st-main { padding: 20px; }
+.st-muted, .st-prices, .st-style small, .st-plans small, .st-handle span, .st-demo-points { color: var(--st-muted); }
+.st-error { color: #fda4af; }
+.st-ok { color: #4ade80; }
+.st-app input, .st-app select, .st-app textarea, .st-signin input, .st-modal-card input {
+  background: var(--st-field); color: var(--st-text); border: 1px solid rgba(226, 232, 240, 0.18); border-radius: 8px; }
+.st-app input:focus, .st-app select:focus, .st-app textarea:focus, .st-signin input:focus { outline: 2px solid var(--st-purple-hi); outline-offset: 1px; border-color: transparent; }
+.st-app select option { background: #0b0c12; color: #fff; }
+.st-app input[type=color] { padding: 0; }
+.st-primary, .st-secondary, .st-wallet { border-radius: 8px; }
+.st-primary { background: var(--st-purple); color: #fff; border: 1px solid rgba(196, 181, 253, 0.52); box-shadow: 0 14px 32px rgba(91, 33, 182, 0.38); }
+.st-primary:hover:not(:disabled) { background: #7c3aed; }
+.st-secondary { background: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid rgba(226, 232, 240, 0.22); }
+.st-secondary:hover:not(:disabled) { border-color: rgba(216, 180, 254, 0.42); background: rgba(124, 58, 237, 0.16); }
+.st-wallet { background: rgba(124, 58, 237, 0.18); color: #e9d5ff; border: 1px solid rgba(196, 181, 253, 0.4); }
+.st-link, .st-app a:hover, .st-signin a:hover { color: var(--st-purple-hi); }
+.st-icon { color: var(--st-muted); }
+.st-icon:hover { color: #fda4af; }
+.st-card, .st-modal-card, .st-family, .st-table { background: var(--st-panel); border: 1px solid var(--st-line); border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.34); color: var(--st-text); }
+.st-card h3, .st-toolbar h2 { color: #fff; font-weight: 800; }
+.st-list li, .st-jobs li, .st-history li, .st-table th, .st-table td { border-color: var(--st-line); }
+.st-tag { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+.st-published, .st-done { background: rgba(56, 214, 122, 0.15); color: #4ade80; }
+.st-failed { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
+.st-chips button { background: var(--st-field); color: #e2e8f0; border: 1px solid rgba(226, 232, 240, 0.18); }
+.st-chips button.on { background: var(--st-purple); color: #fff; border-color: var(--st-purple-hi); }
+.st-tabs { border-color: var(--st-line); }
+.st-tabs button { color: var(--st-muted); }
+.st-tabs button.on { color: #fff; border-bottom-color: var(--st-purple-hi); }
+.st-tpl.on { border-color: var(--st-purple-hi); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.55); }
+.st-badge { background: var(--st-purple); color: #fff; }
+.st-style, .st-plans button { background: var(--st-field); color: var(--st-text); border-color: var(--st-line); border-radius: 8px; }
+.st-style.on, .st-plans button.on { border-color: var(--st-purple-hi); background: rgba(124, 58, 237, 0.14); }
+.st-plans .st-price, .st-url { color: #c4b5fd; }
+.st-drop { border-color: rgba(226, 232, 240, 0.22); color: var(--st-purple-hi); }
+.st-photos figure { background: var(--st-panel); }
+.st-photos figure.cover { border-color: var(--st-purple-hi); }
+.st-handle { background: var(--st-field); border-color: rgba(226, 232, 240, 0.18); border-radius: 8px; }
+.st-phone { border-color: #1f2230; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(167, 139, 250, 0.25); }
+.st-send { background: rgba(56, 214, 122, 0.07); border-color: rgba(56, 214, 122, 0.3); }
+.st-upsell, .st-locked { background: rgba(124, 58, 237, 0.1); border-color: rgba(167, 139, 250, 0.38); }
+.st-modal { background: rgba(0, 1, 4, 0.75); }
+.st-close { color: #fff; }
+.st-history .neg { color: #fda4af; }
+/* sign in: a dark card like the site's panels, in the page when inside the site */
+.st-signin { background: radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.25), #000104 60%); }
+.st-in-site .st-signin { padding: 40px 0; }
+.st-signin-card { background: var(--st-panel); color: var(--st-text); border: 1px solid var(--st-line); border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 62px rgba(0, 0, 0, 0.64); }
+.st-signin-card h1, .st-gallery-head h1, .st-demo-side h2 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 850; letter-spacing: -0.02em; color: #fff; }
+.st-gallery-head h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.02; }
+.st-gallery-head p { color: var(--st-muted); }
+/* design demo overlay */
+.st-demo { background: #000104; color: var(--st-text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.st-demo-side { border-color: var(--st-line); background: rgba(7, 8, 12, 0.94); }
+.st-demo-mood { color: var(--st-purple-hi); }
+.st-demo-stage { background: radial-gradient(circle at 50% 20%, rgba(124, 58, 237, 0.22), #000104 70%); }
+@media (max-width: 960px) {
+  .st-preview.show { background: #000104; }
+}
+@media (max-width: 860px) {
+  .st-demo-bar { background: rgba(7, 8, 12, 0.96); border-top: 1px solid var(--st-line); }
+  .st-demo-bar .st-primary { background: var(--st-purple); color: #fff; }
+}
+@media (max-width: 600px) {
+  .st-in-site .st-main, .st-app.st-in-site .st-main { padding: 12px 0; }
+}

@@ -894,7 +894,7 @@ function NewInvitation({ templates, onCreated, cancel }) {
   );
 }
 
-export default function InviteStudio() {
+export default function InviteStudio({ inSite = false }) {
   const [account, setAccount] = useState(null);
   const [checking, setChecking] = useState(!!session.get());
   const [templates, setTemplates] = useState([]);
@@ -905,7 +905,7 @@ export default function InviteStudio() {
   const [pricing, setPricing] = useState(null);
 
   useEffect(() => {
-    document.title = "Invitation studio | Dalaillama";
+    if (!inSite) document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
     api.pricing().then(setPricing).catch(() => {});
     if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
@@ -925,10 +925,10 @@ export default function InviteStudio() {
   }, [account, refreshList]);
 
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account) return <PublicStudio templates={templates} onSignedIn={setAccount} />;
+  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} onSignedIn={setAccount} /></div>;
 
   return (
-    <div className="st-app">
+    <div className={`st-app${inSite ? " st-in-site" : ""}`}>
       <header className="st-header">
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <div className="st-actions">

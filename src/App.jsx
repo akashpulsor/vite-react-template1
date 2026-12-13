@@ -62,7 +62,10 @@ function routeFromPath(pathname) {
 
 export default function App() {
   const route = routeFromPath(window.location.pathname);
-  if (route.page === "inviteStudio" || route.page === "invite") return <FullScreen route={route} />;
+  // A guest's invitation page is the couple's own design, so it gets no site chrome. The studio
+  // sits inside the normal site, except when the creator app embeds it (creator session).
+  const creatorEmbed = /[#&]cs=/.test(window.location.hash) || !!window.sessionStorage?.getItem("inv_creator_session");
+  if (route.page === "invite" || (route.page === "inviteStudio" && creatorEmbed)) return <FullScreen route={route} />;
   return <Site route={route} />;
 }
 
@@ -131,6 +134,9 @@ function Site({ route }) {
           {route.page === "hire" && <HireCreator />}
           {route.page === "agency" && <AiVideoAgency />}
           {route.page === "wedding" && <WeddingInvite />}
+          {route.page === "inviteStudio" && (
+            <Suspense fallback={<div className="inv-spinner" aria-label="Loading" />}><InviteStudio inSite /></Suspense>
+          )}
         </main>
         <footer className="site-footer" aria-label="Dalaillama footer">
           <span>Dalaillama</span>
@@ -150,6 +156,16 @@ function Site({ route }) {
 }
 
 function seoForRoute(route, post, videoRepurposingPage) {
+  if (route.page === "inviteStudio") {
+    return {
+      title: "Make your wedding invitation online | Dalaillama Invitations",
+      description: "Pick a design, add your names, functions, maps and photos, pay once and share your own wedding invitation link on WhatsApp.",
+      path: "/invite-studio",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Wedding invitation designs on Dalaillama",
+    };
+  }
+
   if (route.page === "hire") {
     return {
       title: HIRE_TITLE,
