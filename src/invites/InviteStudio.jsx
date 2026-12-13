@@ -666,13 +666,7 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
       {inv.status !== "PUBLISHED" && guests.length > 0 && <p className="st-muted">Each guest gets a personal link once you publish.</p>}
       {inv.plan !== "GUESTS" && (
         <div className="st-card st-upsell"><b>Personal cards come with the guest tool ({rupees(299900)} plan)</b>
-          <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now.</p></div>
-      )}
-      {!(inv.status === "PUBLISHED" && inv.plan === "GUESTS") && guests.length > 0 && (
-        <div className="st-card">
-          <p><b>Each guest's own link is made when you publish with the guest plan.</b> It opens their card with their name and only their functions, and you send it by WhatsApp or email from here.</p>
-          <p className="st-muted st-small">{inv.status === "PUBLISHED" ? "This card is on the one-link plan: everyone shares one link. Upgrade on Publish to get a link per guest." : "Until then, tap \"See their card\" on a guest to see exactly what they'll get."}</p>
-        </div>
+          <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now, and tap "See their card" to see what each guest will get.</p></div>
       )}
       {inv.status === "PUBLISHED" && inv.plan === "GUESTS" && guests.length > 0 && (
         <div className="st-card st-send">
