@@ -45,7 +45,7 @@ export default {
     // Wedding invitation links: /w/publish is the maker's page, /w/<slug> sends guests on.
     const invite = url.pathname.match(/^\/w\/([^/]+)\/?$/);
     if (invite && request.method === "GET") {
-      return invite[1] === "publish" ? onPublishPage() : onInviteVisit({ env, slug: invite[1], fallback: () => env.ASSETS.fetch(request) });
+      return invite[1] === "publish" ? onPublishPage() : onInviteVisit({ env, slug: invite[1], fallback: () => env.ASSETS.fetch(new Request(new URL("/invite-studio", request.url), request)) });
     }
 
     if (url.pathname === "/api/country") {

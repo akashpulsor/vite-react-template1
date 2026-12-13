@@ -283,6 +283,17 @@ await writeFile(
   buildPage(template, homeSeo(), renderShell(renderHomeFallback(posts)))
 );
 
+// The invitation studio and guest cards (/w/<name>) are app screens: serve them a blank loading page,
+// not the landing home page, which otherwise flashes up until the app takes over.
+await mkdir(path.join(distDir, "invite-studio"), { recursive: true });
+await writeFile(
+  path.join(distDir, "invite-studio", "index.html"),
+  setMeta(
+    buildPage(template, inviteAppSeo(), `<div style="min-height:100vh;display:grid;place-items:center;background:#fbf7f2"><div style="width:30px;height:30px;border-radius:50%;border:3px solid #e6d9cf;border-top-color:#8b2c4b;animation:inv-boot .8s linear infinite"></div><style>@keyframes inv-boot{to{transform:rotate(360deg)}}</style></div>`),
+    "name", "robots", "noindex"
+  )
+);
+
 await mkdir(path.join(distDir, "short-video-editor"), { recursive: true });
 await writeFile(
   path.join(distDir, "short-video-editor", "index.html"),
@@ -447,6 +458,17 @@ function parseValue(value) {
       .filter(Boolean);
   }
   return value.replace(/^"|"$/g, "");
+}
+
+function inviteAppSeo() {
+  return {
+    title: "Wedding invitation | Dalaillama",
+    description: "A digital wedding invitation at its own link.",
+    path: "/invite-studio",
+    type: "website",
+    image: DEFAULT_SOCIAL_IMAGE,
+    imageAlt: "Dalaillama wedding invitations",
+  };
 }
 
 function homeSeo() {
