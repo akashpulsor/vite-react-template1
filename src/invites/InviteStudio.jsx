@@ -21,19 +21,6 @@ function useAsync() {
   return { busy, error, setError, run };
 }
 
-const INCLUDED = { portraits: 3, videos: 1 };
-const usedUp = (jobs) => jobs.filter((j) => j.status !== "FAILED").length;
-
-/** AI extras unlock once the invitation is paid for (published). */
-function Locked({ what }) {
-  return (
-    <div className="st-card st-locked">
-      <h3>🔒 {what} unlock when you publish</h3>
-      <p className="st-muted">Publishing ({rupees(199900)}) includes {INCLUDED.portraits} AI portrait packs and {INCLUDED.videos} video invitation. Build and preview everything else for free first.</p>
-    </div>
-  );
-}
-
 const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p> : null);
 
 // ---- sign in ----------------------------------------------------------------------------------
@@ -113,7 +100,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
           <li>Your photos, plus AI portraits in 20 styles</li>
           <li>Personal links: each guest sees only their functions and RSVPs</li>
         </ul>
-        <p className="st-muted">Free to design and preview. {rupees(199900 + (t.pricePaise || 0))} when you publish, everything included.</p>
+        <p className="st-muted">Free to design and preview. {rupees(199900 + (t.pricePaise || 0))} for your AI card when you publish. AI portraits and videos from your own photos are paid as you make them, from your wallet.</p>
         <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Use this design</button>
         <div className="st-demo-nav">
           <button className="st-secondary" onClick={() => step(-1)}>← Previous</button>
@@ -478,13 +465,10 @@ function PortraitsTab({ inv, wallet, run, busy, reload }) {
     return () => clearTimeout(t);
   }, [jobs, load, reload]);
   const faces = inv.media.filter((m) => m.kind === "COUPLE");
-  const left = Math.max(0, INCLUDED.portraits - usedUp(jobs));
-  const price = (left > 0 ? 0 : wallet?.pricesPaise?.PORTRAIT_PACK || 0) + (styles.find((s) => s.code === style)?.pricePaise || 0);
-  const priceLabel = price === 0 ? `included · ${left} of ${INCLUDED.portraits} left` : rupees(price);
+  const price = (wallet?.pricesPaise?.PORTRAIT_PACK || 0) + (styles.find((s) => s.code === style)?.pricePaise || 0);
   const pick = (id) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-2));
   return (
     <div>
-      {!inv.publishedAt && <Locked what="AI portraits" />}
       <p className="st-muted">Pick a style and one or two clear photos of your faces. You get 4 portraits in that style, made from your own features, ready to add to the invitation.</p>
       <div className="st-tpl-grid st-tpl-small">
         {styles.map((s) => (
@@ -499,8 +483,8 @@ function PortraitsTab({ inv, wallet, run, busy, reload }) {
         {faces.map((m) => <figure key={m.id} className={picked.includes(m.id) ? "cover" : ""} onClick={() => pick(m.id)}><img src={m.url} alt="" /></figure>)}
       </div>
       <label className="st-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> These faces are ours, or we have the consent of everyone in them.</label>
-      <button className="st-primary" disabled={busy || !inv.publishedAt || !style || !picked.length || !consent} onClick={() => run(async () => { await api.orderPortraits(inv.id, style, picked, newKey()); load(); })}>
-        Make 4 portraits · {priceLabel}
+      <button className="st-primary" disabled={busy || !style || !picked.length || !consent} onClick={() => run(async () => { await api.orderPortraits(inv.id, style, picked, newKey()); load(); })}>
+        Make 4 portraits · {rupees(price)} from wallet
       </button>
       <ul className="st-jobs">
         {jobs.map((j) => (
@@ -519,17 +503,15 @@ function VideoTab({ inv, wallet, run, busy }) {
   const [jobs, setJobs] = useState([]);
   const load = useCallback(() => api.videos(inv.id).then(setJobs).catch(() => {}), [inv.id]);
   useEffect(() => { api.templates("VIDEO").then(setTemplates); load(); }, [load]);
-  const left = Math.max(0, INCLUDED.videos - usedUp(jobs));
-  const base = left > 0 ? 0 : wallet?.pricesPaise?.VIDEO || 0;
+  const base = wallet?.pricesPaise?.VIDEO || 0;
   return (
     <div>
-      {!inv.publishedAt && <Locked what="Video invitations" />}
       <p className="st-muted">A short video invitation made from your photos and details, to send on WhatsApp and post as a Reel. Ready within 24 hours.</p>
       <div className="st-tpl-grid st-tpl-small">
         {templates.map((t) => (
           <div key={t.code} className="st-style">
             <strong>{t.name}</strong><small>{t.description}</small>
-            <button className="st-secondary" disabled={busy || !inv.publishedAt} onClick={() => run(async () => { await api.orderVideo(inv.id, t.code, newKey()); load(); })}>Order · {base + t.pricePaise === 0 ? "included" : rupees(base + t.pricePaise)}</button>
+            <button className="st-secondary" disabled={busy} onClick={() => run(async () => { await api.orderVideo(inv.id, t.code, newKey()); load(); })}>Order · {rupees(base + t.pricePaise)} from wallet</button>
           </div>
         ))}
       </div>
@@ -582,7 +564,7 @@ function PublishTab({ inv, wallet, template, run, busy, reload, onWallet }) {
         <div><p className="st-error">{check.problem === "TAKEN" ? "Taken." : check.problem === "RESERVED" ? "That word is reserved." : "Use letters, numbers and single hyphens (3 to 48)."} Try:</p>
           <div className="st-chips">{check.suggestions.map((s) => <button key={s} type="button" onClick={() => setHandle(s)}>{s}</button>)}</div></div>
       ))}
-      <p>Publishing costs <b>{rupees(price)}</b>{template?.pricePaise ? ` (includes ${rupees(template.pricePaise)} for ${template.name})` : ""}. It includes your link, guest list and RSVPs, {INCLUDED.portraits} AI portrait packs and a video invitation. The link stays live until 60 days after your last function.</p>
+      <p>Publishing costs <b>{rupees(price)}</b>{template?.pricePaise ? ` (includes ${rupees(template.pricePaise)} for ${template.name})` : ""}. It includes your link, guest list, personal guest links and RSVPs. AI portraits and AI videos are paid separately from your wallet. The link stays live until 60 days after your last function.</p>
       {short ? (
         <button className="st-primary" onClick={onWallet}>Add {rupees(price - wallet.balancePaise)} to your wallet</button>
       ) : (
