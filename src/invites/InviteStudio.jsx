@@ -137,7 +137,7 @@ function DesignTab({ inv, templates, save }) {
           </button>
         ))}
       </div>
-      <h3>Languages <small className="st-muted">(up to 5; the first sets the page's words)</small></h3>
+      <h3>Languages <small className="st-muted">(up to 5; the page uses the first one you pick)</small></h3>
       <div className="st-chips">{LANGUAGES.map(([code, label]) => <button key={code} type="button" className={inv.languages.includes(code) ? "on" : ""} onClick={() => toggleLang(code)}>{label}</button>)}</div>
       <h3>Design</h3>
       <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} selected={t.code === inv.templateCode} onPick={() => save({ templateCode: t.code, palette: Object.keys(t.spec?.palettes || {})[0] })} />)}</div>
