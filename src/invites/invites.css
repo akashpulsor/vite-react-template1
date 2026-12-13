@@ -494,3 +494,17 @@
 
 /* Event row: move up / down / delete, side by side */
 .st-row-actions{display:flex;gap:4px;flex-shrink:0}
+
+/* Creator: share the designs with a client */
+.st-share{margin:12px 0}
+.st-share h3{margin:0 0 4px}
+.st-share-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.st-share-row input{flex:1 1 220px;min-width:0}
+.st-share-row a{text-decoration:none;display:inline-flex;align-items:center}
+
+/* Delete a draft from the list, confirmed in place */
+.st-del{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+.st-del button{border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.st-del-ask{background:rgba(0,0,0,.25);color:inherit}
+.st-del-yes{background:#e11d48;color:#fff}
+.st-del-no{background:rgba(255,255,255,.85);color:#111}

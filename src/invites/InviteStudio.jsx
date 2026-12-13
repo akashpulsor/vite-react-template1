@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
-import { api, newKey, rupees, session } from "./inviteApi.js";
+import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
 import { INVITE_SIGN_IN_URL } from "./links.js";
 import "./invites.css";
@@ -939,10 +939,50 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
 
 // ---- home -------------------------------------------------------------------------------------
 
+/** A creator sends this link to a client: they browse every design, pick one and sign in; the card is
+ * theirs (they pay and publish) and the creator helps build it, like a review link. */
+function ShareDesigns({ accountId }) {
+  const link = designLinkFor(accountId);
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => {});
+  const wa = `https://wa.me/?text=${encodeURIComponent(`Pick the design you like for your wedding invitation: ${link}`)}`;
+  return (
+    <div className="st-card st-share">
+      <h3>Share designs with your client</h3>
+      <p className="st-muted st-small">They pick a design and sign in; the card is theirs and shows up here for you to build. They pay and publish.</p>
+      <div className="st-share-row">
+        <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Design link" />
+        <button type="button" className="st-primary" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
+        <a className="st-secondary" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </div>
+    </div>
+  );
+}
+
+/** Delete a draft from the list: tap Delete, then confirm in place (no pop-up). */
+function DeleteDraft({ id, onDeleted }) {
+  const [asking, setAsking] = useState(false);
+  const { busy, run } = useAsync();
+  const stop = (e) => e.stopPropagation();
+  return (
+    <span className="st-del" onClick={stop}>
+      {asking ? (
+        <>
+          <button type="button" className="st-del-yes" disabled={busy} onClick={() => run(async () => { await api.remove(id); onDeleted(); })}>Yes, delete</button>
+          <button type="button" className="st-del-no" onClick={() => setAsking(false)}>Keep</button>
+        </>
+      ) : (
+        <button type="button" className="st-del-ask" onClick={() => setAsking(true)} aria-label="Delete draft">Delete</button>
+      )}
+    </span>
+  );
+}
+
 function NewInvitation({ templates, onCreated, cancel }) {
   const { busy, error, run } = useAsync();
   const create = (t, palette) => run(async () => {
     const inv = await api.create(t.code, palette || Object.keys(t.spec?.palettes || {})[0], ["hi", "en"]);
+    sharedBy.clear();
     onCreated(inv.id);
   });
   return (
@@ -968,6 +1008,7 @@ export default function InviteStudio({ inSite = false }) {
   const [pricing, setPricing] = useState(null);
 
   useEffect(() => {
+    sharedBy.remember();
     if (!inSite) document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
     api.pricing().then(setPricing).catch(() => {});
@@ -983,7 +1024,7 @@ export default function InviteStudio({ inSite = false }) {
     if (!pending) return;
     localStorage.removeItem(PENDING_KEY);
     api.create(pending.code, pending.palette, ["hi", "en"])
-      .then((inv) => { refreshList(); setView({ name: "edit", id: inv.id, fresh: true }); })
+      .then((inv) => { sharedBy.clear(); refreshList(); setView({ name: "edit", id: inv.id, fresh: true }); })
       .catch(() => {});
   }, [account, refreshList]);
 
@@ -1012,7 +1053,7 @@ export default function InviteStudio({ inSite = false }) {
           <div>
             <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
             {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
-            {account.creatorUserId && <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Need help?". They pay and publish.</p>}
+            {account.creatorUserId && <ShareDesigns accountId={account.id} />}
             <ul className="st-inv-list">
               {list.map((i) => {
                 const t = templates.find((x) => x.code === i.templateCode);
@@ -1021,6 +1062,7 @@ export default function InviteStudio({ inSite = false }) {
                   <li key={i.id} onClick={() => setView({ name: "edit", id: i.id })} style={{ background: c.deep, color: c.paper }}>
                     <Ornament motif={t?.spec?.motif} colour={c.accent} size={48} />
                     <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{[t?.name, i.status.toLowerCase(), i.handle && `/w/${i.handle}`, i.ownerAccountId !== account.id && "you're their creator"].filter(Boolean).join(" · ")}</small></div>
+                    {i.status === "DRAFT" && i.ownerAccountId === account.id && <DeleteDraft id={i.id} onDeleted={refreshList} />}
                   </li>
                 );
               })}

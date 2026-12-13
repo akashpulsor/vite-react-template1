@@ -46,6 +46,20 @@ async function call(path, { method = "GET", body, form, auth = true } = {}) {
 const inv = (id, rest = "") => `/studio/invitations/${id}${rest}`;
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 
+/** The creator whose shared design link this couple opened (?via=<their account>): kept on this
+ * device until the couple's first card is made, so that creator becomes its helper. */
+const VIA_KEY = "inv_via";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const sharedBy = {
+  get: () => localStorage.getItem(VIA_KEY) || undefined,
+  remember: (search = window.location.search) => {
+    const via = new URLSearchParams(search).get("via");
+    if (via && UUID_RE.test(via)) localStorage.setItem(VIA_KEY, via);
+  },
+  clear: () => localStorage.removeItem(VIA_KEY),
+};
+export const designLinkFor = (accountId) => `https://dalaillama.in/invite-studio?via=${accountId}`;
+
 export const api = {
   requestCode: (email, phone, name) => call("/auth/code", { method: "POST", body: { email, phone, name }, auth: false }),
   verify: (email, code) => call("/auth/verify", { method: "POST", body: { email, code }, auth: false }),
@@ -58,7 +72,7 @@ export const api = {
   rsvp: (handle, body) => call(`/w/${encodeURIComponent(handle)}/rsvp`, { method: "POST", body, auth: false }),
 
   list: () => call("/studio/invitations"),
-  create: (templateCode, palette, languages) => call("/studio/invitations", { method: "POST", body: { templateCode, palette, languages } }),
+  create: (templateCode, palette, languages) => call("/studio/invitations", { method: "POST", body: { templateCode, palette, languages, via: sharedBy.get() } }),
   get: (id) => call(inv(id)),
   update: (id, body) => call(inv(id), { method: "PUT", body }),
   remove: (id) => call(inv(id), { method: "DELETE" }),
