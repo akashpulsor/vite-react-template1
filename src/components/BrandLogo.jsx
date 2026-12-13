@@ -1,4 +1,5 @@
-export default function BrandLogo() {
+/** tagline: the small line under the name ("Creator Studio" unless a page says otherwise). */
+export default function BrandLogo({ tagline = "Creator Studio" }) {
   return (
     <span className="brand-logo">
       <span className="brand-mark" aria-hidden="true">
@@ -12,7 +13,7 @@ export default function BrandLogo() {
       </span>
       <span className="brand-copy">
         <strong>Dalaillama</strong>
-        <small>Creator Studio</small>
+        <small>{tagline}</small>
       </span>
     </span>
   );

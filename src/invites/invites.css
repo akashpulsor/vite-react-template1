@@ -488,3 +488,6 @@
   .st-app .st-primary, .st-app .st-secondary { min-height: 44px; }
   .st-toolbar { gap: 8px; }
 }
+/* Signed in on the site: no second brand bar, just the account actions on the right. */
+.st-in-site .st-brand { display: none; }
+.st-in-site .st-header { justify-content: flex-end; background: transparent; border: 0; padding: 6px 0 0; margin-top: 4px; backdrop-filter: none; }

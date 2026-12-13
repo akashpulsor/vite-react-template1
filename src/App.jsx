@@ -4,6 +4,7 @@ import Home from "./pages/Home.jsx";
 import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
 import AiVideoAgency, { AGENCY_WHATSAPP_LINK } from "./pages/AiVideoAgency.jsx";
 import WeddingInvite, { WEDDING_WHATSAPP_LINK } from "./pages/WeddingInvite.jsx";
+import { INVITE_SIGN_IN_URL } from "./invites/links.js";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
@@ -92,11 +93,19 @@ function Site({ route }) {
   return (
     <div className="creator-app">
       <div className="site-shell">
-        <header className="topbar creator-panel-muted">
+        <header className={`topbar creator-panel-muted${route.page === "inviteStudio" ? " topbar-compact" : ""}`}>
           <a className="wordmark" href="/" aria-label="Dalaillama home">
-            <BrandLogo />
+            <BrandLogo tagline={route.page === "inviteStudio" || route.page === "wedding" ? "Wedding invitations" : undefined} />
           </a>
-          {route.page === "wedding" ? (
+          {route.page === "inviteStudio" ? (
+            // Couples making their card: one row, two actions. Nothing about brands or creators.
+            <nav className="nav-links nav-compact" aria-label="Primary navigation">
+              <a href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
+              {!window.localStorage?.getItem("inv_session") && (
+                <a className="nav-cta" href={INVITE_SIGN_IN_URL} data-ga-event="nav_click" data-ga-label="Wedding sign in">Sign in</a>
+              )}
+            </nav>
+          ) : route.page === "wedding" ? (
             <nav className="nav-links" aria-label="Primary navigation">
               <a href="#included" data-ga-event="nav_click" data-ga-label="What's included">What's included</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>

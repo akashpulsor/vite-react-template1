@@ -2436,3 +2436,12 @@ button.pricing-card-link {
     grid-template-columns: 1fr;
   }
 }
+
+/* Wedding studio header: logo left, two actions right, one row on every screen. */
+.topbar-compact .nav-compact { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+@media (max-width: 720px) {
+  .topbar.topbar-compact { flex-direction: row; align-items: center; justify-content: space-between; }
+  .topbar-compact .nav-compact { width: auto; gap: 10px; }
+  .topbar-compact .nav-compact a { white-space: nowrap; font-size: 0.85rem; }
+  .topbar-compact .nav-compact a.nav-cta { padding: 8px 14px; }
+}

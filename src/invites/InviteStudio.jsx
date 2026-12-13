@@ -4,6 +4,7 @@ import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
+import { INVITE_SIGN_IN_URL } from "./links.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -44,7 +45,7 @@ const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p
 // Sign-in lives in the creator app (one Keycloak login): ?from=wedding opens it in wedding mode,
 // on the couple's invitation. A design picked here waits in this site's storage, which the studio
 // embedded there shares (same site), so it opens as their first card.
-const SIGN_IN_URL = "https://creator.dalaillama.in/wedding-cards?from=wedding";
+const SIGN_IN_URL = INVITE_SIGN_IN_URL;
 
 function SignIn({ chosen, onBack }) {
   return (
@@ -147,7 +148,7 @@ function DesignGallery({ templates, onPick, title, intro }) {
   );
 }
 
-function PublicStudio({ templates }) {
+function PublicStudio({ templates, inSite }) {
   const initial = new URLSearchParams(window.location.search).get("design");
   const [demo, setDemo] = useState(initial);
   const [chosen, setChosen] = useState(null);
@@ -160,10 +161,11 @@ function PublicStudio({ templates }) {
   };
   return (
     <div className="st-app">
-      <header className="st-header">
+      {/* Inside the site, its header carries Sign in; a second bar would only repeat it. */}
+      {!inSite && <header className="st-header">
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <button className="st-wallet" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button>
-      </header>
+      </header>}
       <main className="st-main">
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
@@ -940,7 +942,7 @@ export default function InviteStudio({ inSite = false }) {
   }, [account, refreshList]);
 
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} /></div>;
+  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} inSite={inSite} /></div>;
 
   // The card needs no wallet: it shows once there is money in it (AI portraits top up from their tab).
   // A creator never pays: the couple's card and AI are charged to the couple.
