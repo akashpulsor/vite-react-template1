@@ -762,6 +762,18 @@ function PortraitsTab({ inv, wallet, run, busy, reload, openWallet }) {
   );
 }
 
+/** Creator app only: hand this card's details to the creator app's quote form (it sits around us). */
+const CREATOR_APP_ORIGIN = "https://creator.dalaillama.in";
+function quoteWeddingVideo(inv) {
+  const first = inv.events.find((e) => e.type === "WEDDING") || inv.events[0];
+  const card = {
+    bride: inv.brideName || "", groom: inv.groomName || "", city: inv.weddingCity || "",
+    date: first ? new Date(first.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : "",
+    functions: inv.events.map((e) => e.title).join(", "),
+  };
+  window.parent.postMessage({ type: "dl:quote-wedding-video", card }, CREATOR_APP_ORIGIN);
+}
+
 function VideoTab({ inv, wallet, run, busy }) {
   const [templates, setTemplates] = useState([]);
   const [jobs, setJobs] = useState([]);
@@ -771,6 +783,13 @@ function VideoTab({ inv, wallet, run, busy }) {
   return (
     <div>
       <p className="st-muted">A short video invitation made from your photos and details, to send on WhatsApp and post as a Reel. Ready within 24 hours.</p>
+      {session.isCreator() && window.self !== window.top && (
+        <div className="st-card st-share">
+          <h3>Complete AI wedding film for this couple</h3>
+          <p className="st-muted st-small">Quote one full video made from their photos: their names, date and functions are filled in for you. You get a pay link to send them.</p>
+          <button type="button" className="st-primary" onClick={() => quoteWeddingVideo(inv)}>Quote &amp; send pay link</button>
+        </div>
+      )}
       <div className="st-tpl-grid st-tpl-small">
         {templates.map((t) => (
           <div key={t.code} className="st-style">
