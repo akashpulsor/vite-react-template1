@@ -1,5 +1,5 @@
 // Client for the invitation studio API (pre-production-service, /v1/public/invites/**).
-// Couples are not platform users: the session token from the mailed code is their only credential.
+// Couples sign in with Keycloak (keycloak.js); the studio session it opens is the credential here.
 export const API_BASE = (import.meta.env?.VITE_INVITES_API || "https://api.dalaillama.in") + "/v1/public/invites";
 const SESSION_KEY = "inv_session";
 const CREATOR_KEY = "inv_creator_session";
@@ -40,6 +40,17 @@ async function call(path, { method = "GET", body, form, auth = true } = {}) {
   return data;
 }
 
+async function bearer(path, accessToken, body) {
+  const res = await fetch(API_BASE + path, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data?.code || "ERROR", data?.message || "Sign-in failed. Please try again.");
+  return data;
+}
+
 const inv = (id, rest = "") => `/studio/invitations/${id}${rest}`;
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 
@@ -47,6 +58,10 @@ export const api = {
   requestCode: (email, phone, name) => call("/auth/code", { method: "POST", body: { email, phone, name }, auth: false }),
   verify: (email, code) => call("/auth/verify", { method: "POST", body: { email, code }, auth: false }),
   me: () => call("/auth/me"),
+  updateMe: (name, phone) => call("/auth/me", { method: "PUT", body: { name, phone } }),
+  // Keycloak sign-in: the access token goes once, as a Bearer header, and a studio session comes back.
+  keycloakSession: (accessToken, emailCode) => bearer("/auth/keycloak", accessToken, emailCode ? { emailCode } : {}),
+  keycloakEmailCode: (accessToken) => bearer("/auth/keycloak/code", accessToken),
   logout: () => call("/auth/logout", { method: "POST" }),
 
   templates: (kind = "INVITATION") => call(`/templates?kind=${kind}`, { auth: false }),

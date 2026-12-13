@@ -452,3 +452,9 @@
 @media (max-width: 600px) {
   .st-in-site .st-main, .st-app.st-in-site .st-main { padding: 12px 0; }
 }
+/* Keycloak sign-in card, and the one-time phone ask */
+.st-signin-card > .st-primary, .st-signin-card > .st-secondary { width: 100%; padding: 12px; margin-top: 10px; font-weight: 700; }
+.st-small { font-size: .85rem; margin-top: 12px; }
+.st-phone-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 14px; }
+.st-phone-ask span { flex: 1 1 240px; }
+.st-phone-ask input { flex: 1 1 160px; max-width: 220px; }

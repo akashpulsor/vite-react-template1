@@ -4,6 +4,7 @@ import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
+import { endKeycloakSession, finishLogin, isReturning, startLogin } from "./keycloak.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -38,42 +39,69 @@ const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p
 
 // ---- sign in ----------------------------------------------------------------------------------
 
-function SignIn({ onSignedIn, chosen, onBack }) {
-  const [step, setStep] = useState("details");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const { busy, error, run } = useAsync();
-
-  const sendCode = (e) => { e.preventDefault(); run(async () => { await api.requestCode(email, phone, name); setStep("code"); }); };
-  const verify = (e) => { e.preventDefault(); run(async () => { const s = await api.verify(email, code); session.set(s.token); onSignedIn(s.account); }); };
-
+/** Sign in or create an account on Keycloak's page (the same login as creators). */
+function SignIn({ chosen, onBack, error }) {
+  const [busy, setBusy] = useState(false);
+  const go = (register) => { setBusy(true); startLogin({ register }).catch(() => setBusy(false)); };
   return (
     <div className="st-signin">
       <div className="st-signin-card">
         <Ornament motif={chosen?.spec?.motif || "ganesha"} colour="#d4af37" size={72} />
-        <h1>{chosen ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
-        <p className="st-muted">{chosen ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
-        {step === "details" ? (
-          <form onSubmit={sendCode}>
-            <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} /></label>
-            <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-            <label>Phone<input inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="+91 98765 43210" /></label>
-            <button className="st-primary" disabled={busy}>{busy ? "Sending…" : "Email me a code"}</button>
-          </form>
-        ) : (
-          <form onSubmit={verify}>
-            <p>We sent a 6-digit code to <b>{email}</b>. It works for 10 minutes.</p>
-            <label>Code<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={6} /></label>
-            <button className="st-primary" disabled={busy}>{busy ? "Checking…" : "Sign in"}</button>
-            <button type="button" className="st-link" onClick={() => setStep("details")}>Use a different email</button>
-          </form>
-        )}
+        <h1>{chosen?.name ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
+        <p className="st-muted">{chosen?.name ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
+        <button className="st-primary" disabled={busy} onClick={() => go(false)}>{busy ? "Opening…" : "Sign in"}</button>
+        <button className="st-secondary" disabled={busy} onClick={() => go(true)}>Create an account</button>
+        <p className="st-muted st-small">New here? Create an account with your email and a password. It takes a minute.</p>
         <Err text={error} />
         {onBack && <button type="button" className="st-link" onClick={onBack}>← Back to the designs</button>}
       </div>
     </div>
+  );
+}
+
+/** Invitations already wait under their email (a card a maker handed over, or an older sign-in),
+ * but Keycloak hasn't confirmed the email is theirs: a code mailed to it proves it. */
+function JoinWaiting({ accessToken, message, onSignedIn }) {
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const { busy, error, run } = useAsync();
+  const send = () => run(async () => { await api.keycloakEmailCode(accessToken); setSent(true); });
+  const join = (e) => { e.preventDefault(); run(async () => { const s = await api.keycloakSession(accessToken, code); session.set(s.token); onSignedIn(s.account); }); };
+  return (
+    <div className="st-signin">
+      <div className="st-signin-card">
+        <h1>Your invitations are waiting</h1>
+        <p className="st-muted">{message}</p>
+        {!sent ? (
+          <button className="st-primary" disabled={busy} onClick={send}>{busy ? "Sending…" : "Email me the code"}</button>
+        ) : (
+          <form onSubmit={join}>
+            <label>Code<input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={6} /></label>
+            <button className="st-primary" disabled={busy}>{busy ? "Checking…" : "Open my invitations"}</button>
+          </form>
+        )}
+        <Err text={error} />
+        <button type="button" className="st-link" onClick={() => startLogin()}>Sign in again</button>
+      </div>
+    </div>
+  );
+}
+
+/** Keycloak sign-up asks no phone; we ask once, so the maker and payments can reach them. */
+function PhoneAsk({ account, onSaved }) {
+  const [phone, setPhone] = useState("");
+  const [skipped, setSkipped] = useState(() => !!localStorage.getItem("inv_phone_skip"));
+  const { busy, error, run } = useAsync();
+  if (skipped) return null;
+  const save = (e) => { e.preventDefault(); run(async () => onSaved(await api.updateMe(account.name, phone))); };
+  return (
+    <form className="st-card st-phone-ask" onSubmit={save}>
+      <span>Add your phone number, so we can reach you about your card.</span>
+      <input inputMode="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} />
+      <button className="st-primary" disabled={busy}>Save</button>
+      <button type="button" className="st-link" onClick={() => { localStorage.setItem("inv_phone_skip", "1"); setSkipped(true); }}>Not now</button>
+      <Err text={error} />
+    </form>
   );
 }
 
@@ -144,12 +172,12 @@ function DesignGallery({ templates, onPick, title, intro }) {
   );
 }
 
-function PublicStudio({ templates, onSignedIn }) {
+function PublicStudio({ templates }) {
   const initial = new URLSearchParams(window.location.search).get("design");
   const [demo, setDemo] = useState(initial);
   const [chosen, setChosen] = useState(null);
   if (chosen) {
-    return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onSignedIn} />;
+    return <SignIn chosen={chosen} onBack={() => setChosen(null)} />;
   }
   const use = (t, palette) => {
     localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
@@ -896,7 +924,9 @@ function NewInvitation({ templates, onCreated, cancel }) {
 
 export default function InviteStudio({ inSite = false }) {
   const [account, setAccount] = useState(null);
-  const [checking, setChecking] = useState(!!session.get());
+  const [checking, setChecking] = useState(() => !!session.get() || isReturning());
+  const [signInError, setSignInError] = useState("");
+  const [waiting, setWaiting] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [list, setList] = useState([]);
   const [view, setView] = useState({ name: "home" });
@@ -908,7 +938,16 @@ export default function InviteStudio({ inSite = false }) {
     if (!inSite) document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
     api.pricing().then(setPricing).catch(() => {});
-    if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
+    if (isReturning()) {
+      // Back from Keycloak: open a studio session with the access token.
+      finishLogin()
+        .then((token) => api.keycloakSession(token).then((s) => { session.set(s.token); setAccount(s.account); }).catch((e) => {
+          if (e.code === "NEEDS_EMAIL_CODE") setWaiting({ accessToken: token, message: e.message });
+          else throw e;
+        }))
+        .catch((e) => setSignInError(e.message))
+        .finally(() => setChecking(false));
+    } else if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
   }, []);
   const refreshWallet = useCallback(() => api.wallet().then(setWallet).catch(() => {}), []);
   const refreshList = useCallback(() => api.list().then(setList).catch(() => {}), []);
@@ -925,7 +964,9 @@ export default function InviteStudio({ inSite = false }) {
   }, [account, refreshList]);
 
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} onSignedIn={setAccount} /></div>;
+  if (!account && waiting) return <div className={inSite ? "st-in-site" : ""}><JoinWaiting {...waiting} onSignedIn={(a) => { setWaiting(null); setAccount(a); }} /></div>;
+  if (!account && signInError) return <div className={inSite ? "st-in-site" : ""}><SignIn error={signInError} /></div>;
+  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} /></div>;
 
   return (
     <div className={`st-app${inSite ? " st-in-site" : ""}`}>
@@ -934,10 +975,11 @@ export default function InviteStudio({ inSite = false }) {
         <div className="st-actions">
           {/* A creator never pays: the couple's card and AI are charged to the couple. */}
           {wallet && !account.creatorUserId && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
-          {!session.isCreator() && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
+          {!session.isCreator() && <button className="st-link" onClick={() => api.logout().catch(() => {}).finally(() => { session.clear(); if (!endKeycloakSession()) setAccount(null); })}>Sign out</button>}
         </div>
       </header>
       <main className="st-main">
+        {!account.phone && !session.isCreator() && <PhoneAsk account={account} onSaved={setAccount} />}
         {view.name === "home" && account.creatorUserId && <CreatorRequests onTaken={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
         {view.name === "home" && (
           <div>
