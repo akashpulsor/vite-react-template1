@@ -516,3 +516,8 @@
 .inv-dear{position:relative;z-index:2;margin:0;padding:14px 20px 0;text-align:center;font-family:var(--inv-display);font-size:20px;color:var(--inv-accent);letter-spacing:.02em}
 
 .inv-rsvp-name{margin:0 0 4px;text-align:center;font-family:var(--inv-display);font-size:18px;color:var(--inv-accent)}
+
+.inv-music{position:fixed;right:14px;bottom:14px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid var(--inv-accent);background:var(--inv-deep);color:var(--inv-accent);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.inv-music.on{animation:inv-music-pulse 2.4s ease-in-out infinite}
+@keyframes inv-music-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.inv-preview .inv-music{position:absolute}

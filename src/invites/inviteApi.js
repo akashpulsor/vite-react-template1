@@ -105,6 +105,12 @@ export const api = {
     form.append("faceConsent", String(!!faceConsent));
     return call(inv(id, "/media"), { method: "POST", form });
   },
+  uploadMusic: (id, file) => {
+    const form = new FormData();
+    form.append("file", file);
+    return call(inv(id, "/music"), { method: "POST", form });
+  },
+  removeMusic: (id) => call(inv(id, "/music"), { method: "DELETE" }),
   deleteMedia: (id, mediaId) => call(inv(id, `/media/${mediaId}`), { method: "DELETE" }),
 
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),

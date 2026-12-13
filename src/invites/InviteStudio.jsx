@@ -12,7 +12,7 @@ import "./invites.css";
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
 // In the order of the job: make it, publish it, invite, follow up; then the optional extras.
-const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["portraits", "AI portraits"], ["video", "Video"], ["team", "Need help?"]];
+const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["music", "Music"], ["portraits", "AI portraits"], ["video", "Video"], ["team", "Need help?"]];
 /** The steps that lead on to the next one with a "Next" button (the extras don't). */
 const MAIN_STEPS = ["design", "couple", "events", "photos", "publish", "guests", "rsvps"];
 
@@ -577,7 +577,7 @@ function EventsTab({ inv, reload, run, busy }) {
 function PhotosTab({ inv, reload, run, busy, save }) {
   const [kind, setKind] = useState("COUPLE");
   const [consent, setConsent] = useState(false);
-  const photos = inv.media.filter((m) => m.kind !== "VIDEO");
+  const photos = inv.media.filter((m) => m.kind !== "VIDEO" && m.kind !== "MUSIC");
   const uploaded = inv.media.filter((m) => m.kind === "COUPLE" || m.kind === "MEMORY").length;
   const room = Math.max(0, MAX_PHOTOS - uploaded);
   const upload = (files) => run(async () => {
@@ -762,6 +762,72 @@ function PortraitsTab({ inv, wallet, run, busy, reload, openWallet }) {
   );
 }
 
+const MUSIC_IDEAS = [
+  "Soft shehnai and sitar, joyful and warm, Indian wedding celebration",
+  "Romantic Bollywood-style instrumental with gentle strings and tabla",
+  "Festive dhol and nadaswaram, bright and celebratory",
+  "Calm flute and santoor, elegant and graceful",
+];
+
+/** The card's song: plays while guests open the card and move through it. Anyone can upload their
+ * own; inside the creator app the creator can have one made with AI (charged to their account). */
+function MusicTab({ inv, run, busy, reload }) {
+  const music = inv.media.find((m) => m.kind === "MUSIC");
+  const canMake = session.isCreator() && window.self !== window.top;
+  const [prompt, setPrompt] = useState(MUSIC_IDEAS[0]);
+  const [making, setMaking] = useState(false);
+  const [note, setNote] = useState("");
+  const fileRef = useRef(null);
+
+  const upload = (file) => file && run(async () => { await api.uploadMusic(inv.id, file); await reload(); });
+  useEffect(() => {
+    if (!canMake) return undefined;
+    const onMessage = async (e) => {
+      if (e.origin !== CREATOR_APP_ORIGIN || e.data?.type !== "dl:card-music" || e.data.invitationId !== inv.id) return;
+      setMaking(false);
+      if (e.data.error) { setNote(e.data.error); return; }
+      setNote("");
+      const blob = await (await fetch(e.data.audio)).blob();
+      upload(new File([blob], "ai-song.mp3", { type: blob.type || "audio/mpeg" }));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [canMake, inv.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const make = () => {
+    setMaking(true); setNote("");
+    window.parent.postMessage({ type: "dl:make-card-music", invitationId: inv.id, prompt, durationSeconds: 60 }, CREATOR_APP_ORIGIN);
+  };
+
+  return (
+    <div>
+      <p className="st-muted">A song that starts when guests open the card and keeps playing as they move through it. They can mute it any time.</p>
+      {music ? (
+        <div className="st-card">
+          <h3>Your card's song</h3>
+          <audio controls src={music.url} style={{ width: "100%" }} />
+          <button type="button" className="st-link" disabled={busy} onClick={() => run(async () => { await api.removeMusic(inv.id); await reload(); })}>Remove song</button>
+        </div>
+      ) : <p className="st-muted st-small">No song yet.</p>}
+      {canMake && (
+        <div className="st-card">
+          <h3>Make a song with AI</h3>
+          <div className="st-chips">{MUSIC_IDEAS.map((m) => <button key={m} type="button" className={prompt === m ? "on" : ""} onClick={() => setPrompt(m)}>{m.split(",")[0]}</button>)}</div>
+          <textarea rows={2} value={prompt} maxLength={400} onChange={(e) => setPrompt(e.target.value)} />
+          <button type="button" className="st-primary" disabled={making || busy || !prompt.trim()} onClick={make}>{making ? "Making the song… (about a minute)" : music ? "Make a new song" : "Make the song"}</button>
+          <p className="st-muted st-small">One minute of music, instrumental. Charged to your creator account like any AI music.</p>
+        </div>
+      )}
+      <div className="st-card">
+        <h3>{canMake ? "Or use your own song" : "Use your own song"}</h3>
+        <input ref={fileRef} type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/aac,audio/ogg,.mp3,.m4a,.wav,.aac,.ogg" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+        <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}>Upload MP3 / M4A (up to 15 MB)</button>
+        <p className="st-muted st-small">Use music you have the right to share.</p>
+      </div>
+      {note && <p className="st-error" role="alert">{note}</p>}
+    </div>
+  );
+}
+
 /** Creator app only: hand this card's details to the creator app's quote form (it sits around us). */
 const CREATOR_APP_ORIGIN = "https://creator.dalaillama.in";
 function quoteWeddingVideo(inv) {
@@ -932,7 +998,8 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
     ...inv,
     template,
     cover: inv.media.find((m) => m.id === inv.coverMediaId) || null,
-    photos: inv.media.filter((m) => m.kind !== "VIDEO"),
+    photos: inv.media.filter((m) => m.kind !== "VIDEO" && m.kind !== "MUSIC"),
+    music: inv.media.find((m) => m.kind === "MUSIC") || null,
     // "See their card": the guest's name and only the functions their group is invited to.
     events: asGuest?.eventIds?.length ? inv.events.filter((e) => asGuest.eventIds.includes(e.id)) : inv.events,
     guest: asGuest ? { name: asGuest.name, partySize: asGuest.partySize, rsvps: [] } : null,
@@ -961,6 +1028,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
           {tab === "guests" && <GuestsTab {...props} />}
           {tab === "portraits" && <PortraitsTab {...props} reload={() => { reload(); refreshWallet(); }} />}
           {tab === "video" && <VideoTab {...props} />}
+          {tab === "music" && <MusicTab {...props} />}
           {tab === "publish" && <PublishTab {...props} template={template} />}
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}

@@ -229,6 +229,40 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
 
 export { SECTIONS, lookOf };
 
+/** The card's song. Browsers only allow sound after the guest touches the page, so it starts on
+ * their first tap (opening the card, a button, anything) and loops while they move through it.
+ * The note button mutes and resumes. Never autostarts in the studio preview. */
+function CardMusic({ src, preview }) {
+  const [playing, setPlaying] = useState(false);
+  const audio = useMemo(() => {
+    const a = new Audio(src);
+    a.loop = true; a.preload = "auto";
+    return a;
+  }, [src]);
+  useEffect(() => {
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    audio.addEventListener("play", onPlay); audio.addEventListener("pause", onPause);
+    const start = () => audio.play().catch(() => {});
+    if (!preview) {
+      audio.play().catch(() => {}); // works when the browser already allows sound
+      window.addEventListener("pointerdown", start, { once: true });
+      window.addEventListener("keydown", start, { once: true });
+    }
+    return () => {
+      audio.pause();
+      audio.removeEventListener("play", onPlay); audio.removeEventListener("pause", onPause);
+      window.removeEventListener("pointerdown", start); window.removeEventListener("keydown", start);
+    };
+  }, [audio, preview]);
+  const toggle = (e) => { e.stopPropagation(); if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+  return (
+    <button type="button" className={`inv-music${playing ? " on" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={toggle} aria-label={playing ? "Mute music" : "Play music"}>
+      {playing ? "♫" : "🔇"}
+    </button>
+  );
+}
+
 export default function InviteView({ invite, onRsvp, preview = false }) {
   const spec = invite.template?.spec || {};
   const look = lookOf(invite.design);
@@ -252,6 +286,7 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
   return (
     <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
       <Particles motion={spec.motion} colour={colours.accent} />
+      {invite.music?.url && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
