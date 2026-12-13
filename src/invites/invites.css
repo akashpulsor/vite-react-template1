@@ -288,3 +288,71 @@
 .st-app a:hover, .st-signin a:hover { color: #7a1f4a; }
 .st-app .st-wa:hover, .st-header a:hover { color: #fff; }
 .inv-message a:hover { color: #fff; }
+
+/* venue map on each function */
+.inv-venue-map { margin-top: 12px; }
+.inv-venue-map iframe { width: 100%; height: 170px; border: 0; border-radius: 12px; display: block; margin-bottom: 8px; filter: saturate(.9); }
+.inv-layout-ticket .inv-venue-map iframe { height: 140px; }
+
+/* design gallery and live demo */
+.st-gallery-head { text-align: center; max-width: 720px; margin: 10px auto 24px; }
+.st-gallery-head h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 8px; }
+.st-demo { position: fixed; inset: 0; z-index: 30; background: #faf7f2; display: grid; grid-template-columns: 380px 1fr; color: #241a1f; font-family: "Inter", system-ui, sans-serif; }
+.st-demo *, .st-demo *::before { box-sizing: border-box; }
+.st-demo-side { padding: 22px; overflow-y: auto; border-right: 1px solid #efe3e8; display: flex; flex-direction: column; gap: 8px; }
+.st-demo-side h2 { font-family: "Playfair Display", Georgia, serif; font-size: 2rem; margin: 0; }
+.st-demo-side h3 { margin: 8px 0 0; font-size: 1rem; }
+.st-demo-mood { color: #7a1f4a; font-weight: 700; margin: 0; }
+.st-demo-points { padding-left: 18px; margin: 6px 0; color: #4a3a42; }
+.st-demo-points li { margin: 4px 0; }
+.st-demo-use { width: 100%; font-size: 1.05rem; padding: 14px; }
+.st-demo-nav { display: flex; gap: 8px; }
+.st-demo-nav button { flex: 1; }
+.st-demo-stage { display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 20%, #f3e6ec, #faf7f2 70%); }
+.st-demo-stage .st-phone { width: min(420px, 100%); }
+.st-demo-bar { display: none; }
+.st-venue { margin: 6px 0; }
+.st-venue iframe { width: 100%; height: 180px; border: 0; border-radius: 12px; display: block; }
+.st-small { font-size: .82rem; margin: 4px 0 0; }
+@media (max-width: 860px) {
+  .st-demo { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .st-demo-side { display: none; }
+  .st-demo-stage { padding: 0; }
+  .st-demo-stage .st-phone { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+  .st-demo-bar { display: flex; gap: 8px; padding: 10px; background: #2a0f1e; }
+  .st-demo-bar .st-primary { flex: 1; background: #f0c75e; color: #2a0f1e; }
+}
+.st-locked { background: #fff8e6; border-color: #f0c75e; }
+.st-locked h3 { margin: 0 0 4px; }
+
+/* phones */
+@media (max-width: 600px) {
+  .st-main { padding: 12px; }
+  .st-header { padding: 10px 12px; }
+  .st-brand span { display: none; }
+  .st-wallet { padding: 8px 12px; font-size: .85rem; }
+  .st-tpl-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .st-tpl { min-height: 160px; padding: 14px 8px 10px; }
+  .st-tpl strong { font-size: 1rem; }
+  .st-tabs button { padding: 8px 9px; font-size: .9rem; }
+  .st-row > * { flex: 1 1 100%; }
+  .st-family .st-row > * { flex: 1 1 40%; }
+  .st-list li { align-items: flex-start; }
+  .st-inv-list { grid-template-columns: 1fr; }
+  .st-photos { grid-template-columns: repeat(3, 1fr); }
+  .st-modal-card { padding: 18px; }
+  .st-signin-card { padding: 22px 18px; }
+  .inv-hero { padding: 40px 16px 28px; }
+  .inv-section { padding: 22px 14px; }
+  .inv-rsvp-row { flex-direction: column; align-items: stretch; text-align: center; }
+  .inv-rsvp-row div { display: flex; gap: 6px; justify-content: center; }
+  .inv-rsvp-row button { margin: 0; flex: 1; }
+  .inv-ticket-stub { width: 78px; }
+  .inv-comic { padding: 14px; }
+}
+@media (max-width: 860px) {
+  .st-demo { height: 100dvh; }
+  .st-demo-stage { min-height: 0; overflow: hidden; display: block; }
+  .st-demo-stage .st-phone { height: 100%; }
+  .st-demo-bar { position: relative; z-index: 2; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}

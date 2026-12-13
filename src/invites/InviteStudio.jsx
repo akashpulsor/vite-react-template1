@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import InviteView from "./InviteView.jsx";
+import InviteView, { mapsFor } from "./InviteView.jsx";
 import { Ornament, paletteOf } from "./themes.jsx";
+import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
 import "./invites.css";
 
@@ -20,11 +21,24 @@ function useAsync() {
   return { busy, error, setError, run };
 }
 
+const INCLUDED = { portraits: 3, videos: 1 };
+const usedUp = (jobs) => jobs.filter((j) => j.status !== "FAILED").length;
+
+/** AI extras unlock once the invitation is paid for (published). */
+function Locked({ what }) {
+  return (
+    <div className="st-card st-locked">
+      <h3>🔒 {what} unlock when you publish</h3>
+      <p className="st-muted">Publishing ({rupees(199900)}) includes {INCLUDED.portraits} AI portrait packs and {INCLUDED.videos} video invitation. Build and preview everything else for free first.</p>
+    </div>
+  );
+}
+
 const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p> : null);
 
 // ---- sign in ----------------------------------------------------------------------------------
 
-function SignIn({ onSignedIn }) {
+function SignIn({ onSignedIn, chosen, onBack }) {
   const [step, setStep] = useState("details");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -38,9 +52,9 @@ function SignIn({ onSignedIn }) {
   return (
     <div className="st-signin">
       <div className="st-signin-card">
-        <Ornament motif="ganesha" colour="#d4af37" size={72} />
-        <h1>Your wedding invitation, your own link</h1>
-        <p className="st-muted">20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you.</p>
+        <Ornament motif={chosen?.spec?.motif || "ganesha"} colour="#d4af37" size={72} />
+        <h1>{chosen ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
+        <p className="st-muted">{chosen ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
         {step === "details" ? (
           <form onSubmit={sendCode}>
             <label>Your name<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} /></label>
@@ -57,7 +71,102 @@ function SignIn({ onSignedIn }) {
           </form>
         )}
         <Err text={error} />
+        {onBack && <button type="button" className="st-link" onClick={onBack}>← Back to the designs</button>}
       </div>
+    </div>
+  );
+}
+
+// ---- try the designs before signing in ------------------------------------------------------
+
+const PENDING_KEY = "inv_pending_design";
+
+/** One design, running live with a sample couple, with its colours and a "use it" button. */
+function DesignDemo({ templates, code, onClose, onUse, busy }) {
+  const index = Math.max(0, templates.findIndex((t) => t.code === code));
+  const [i, setI] = useState(index);
+  const t = templates[i];
+  const palettes = Object.entries(t?.spec?.palettes || {});
+  const [palette, setPalette] = useState(palettes[0]?.[0]);
+  useEffect(() => { setPalette(Object.keys(t?.spec?.palettes || {})[0]); }, [t?.code]);
+  const step = (d) => setI((i + d + templates.length) % templates.length);
+  if (!t) return null;
+  return (
+    <div className="st-demo" role="dialog" aria-label={`${t.name} design preview`}>
+      <aside className="st-demo-side">
+        <button className="st-link" onClick={onClose}>← All designs</button>
+        <small className="st-muted">Design {i + 1} of {templates.length}</small>
+        <h2>{t.name}</h2>
+        <p className="st-demo-mood">{t.mood}</p>
+        <p>{t.description}</p>
+        <h3>Colours</h3>
+        <div className="st-chips">
+          {palettes.map(([name, cols]) => (
+            <button key={name} type="button" className={palette === name ? "on" : ""} onClick={() => setPalette(name)}>
+              <span className="st-swatches">{cols.map((c) => <i key={c} style={{ background: c }} />)}</span> {name}
+            </button>
+          ))}
+        </div>
+        <ul className="st-demo-points">
+          <li>Your names, families and story</li>
+          <li>Every function with its own date, venue and Google map</li>
+          <li>Your photos, plus AI portraits in 20 styles</li>
+          <li>Personal links: each guest sees only their functions and RSVPs</li>
+        </ul>
+        <p className="st-muted">Free to design and preview. {rupees(199900 + (t.pricePaise || 0))} when you publish, everything included.</p>
+        <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Use this design</button>
+        <div className="st-demo-nav">
+          <button className="st-secondary" onClick={() => step(-1)}>← Previous</button>
+          <button className="st-secondary" onClick={() => step(1)}>Next →</button>
+        </div>
+      </aside>
+      <div className="st-demo-stage">
+        <div className="st-phone" key={t.code + palette}><InviteView invite={demoInvite(t, palette)} preview /></div>
+      </div>
+      <div className="st-demo-bar">
+        <button className="st-secondary" onClick={() => step(-1)} aria-label="Previous design">←</button>
+        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Use {t.name}</button>
+        <button className="st-secondary" onClick={() => step(1)} aria-label="Next design">→</button>
+      </div>
+    </div>
+  );
+}
+
+function DesignGallery({ templates, onPick, title, intro }) {
+  return (
+    <div>
+      <div className="st-gallery-head">
+        <h1>{title}</h1>
+        <p className="st-muted">{intro}</p>
+      </div>
+      <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} onPick={() => onPick(t.code)} />)}</div>
+    </div>
+  );
+}
+
+function PublicStudio({ templates, onSignedIn }) {
+  const initial = new URLSearchParams(window.location.search).get("design");
+  const [demo, setDemo] = useState(initial);
+  const [chosen, setChosen] = useState(null);
+  if (chosen) {
+    return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onSignedIn} />;
+  }
+  const use = (t, palette) => {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
+    setChosen(t);
+  };
+  return (
+    <div className="st-app">
+      <header className="st-header">
+        <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
+        <button className="st-wallet" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button>
+      </header>
+      <main className="st-main">
+        <DesignGallery templates={templates} onPick={setDemo}
+          title="Wedding invitations at your own link"
+          intro="Tap any design to see it working with a sample couple. Pick one, add your details and photos, then publish at dalaillama.in/w/your-names." />
+      </main>
+      {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} />}
     </div>
   );
 }
@@ -184,6 +293,23 @@ function CoupleTab({ inv, save, busy }) {
   );
 }
 
+/** Venue on Google Maps: a live map from the name and address as they type, a button to find the
+ * exact place, and an optional pasted link (a shared pin) that wins over the search. */
+function VenuePicker({ f, set }) {
+  const maps = mapsFor(f);
+  return (
+    <div className="st-venue">
+      {maps?.embed && <iframe title="Venue map" src={maps.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+      <div className="st-row">
+        <label>Google Maps link <small className="st-muted">(optional: paste the pin you share on WhatsApp)</small>
+          <input type="url" value={f.mapUrl} onChange={set("mapUrl")} placeholder="https://maps.app.goo.gl/…" /></label>
+      </div>
+      {maps && <a className="st-link" href={maps.open} target="_blank" rel="noopener noreferrer">Find on Google Maps ↗</a>}
+      <p className="st-muted st-small">Guests see this map and a directions button on the invitation.</p>
+    </div>
+  );
+}
+
 const emptyEvent = { type: "WEDDING", title: "", date: "", time: "19:00", venueName: "", venueAddress: "", mapUrl: "", dressCode: "", note: "" };
 const fmtWhen = (iso) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
@@ -224,7 +350,7 @@ function EventsTab({ inv, reload, run, busy }) {
         </div>
         <label>Venue<input value={f.venueName} onChange={set("venueName")} maxLength={120} /></label>
         <label>Address<input value={f.venueAddress} onChange={set("venueAddress")} maxLength={300} /></label>
-        <label>Google Maps link<input type="url" value={f.mapUrl} onChange={set("mapUrl")} placeholder="https://maps.app.goo.gl/…" /></label>
+        <VenuePicker f={f} set={set} />
         <div className="st-row">
           <label>Dress code<input value={f.dressCode} onChange={set("dressCode")} maxLength={120} placeholder="Shades of yellow" /></label>
           <label>Note<input value={f.note} onChange={set("note")} maxLength={500} /></label>
@@ -352,10 +478,13 @@ function PortraitsTab({ inv, wallet, run, busy, reload }) {
     return () => clearTimeout(t);
   }, [jobs, load, reload]);
   const faces = inv.media.filter((m) => m.kind === "COUPLE");
-  const price = (wallet?.pricesPaise?.PORTRAIT_PACK || 0) + (styles.find((s) => s.code === style)?.pricePaise || 0);
+  const left = Math.max(0, INCLUDED.portraits - usedUp(jobs));
+  const price = (left > 0 ? 0 : wallet?.pricesPaise?.PORTRAIT_PACK || 0) + (styles.find((s) => s.code === style)?.pricePaise || 0);
+  const priceLabel = price === 0 ? `included · ${left} of ${INCLUDED.portraits} left` : rupees(price);
   const pick = (id) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-2));
   return (
     <div>
+      {!inv.publishedAt && <Locked what="AI portraits" />}
       <p className="st-muted">Pick a style and one or two clear photos of your faces. You get 4 portraits in that style, made from your own features, ready to add to the invitation.</p>
       <div className="st-tpl-grid st-tpl-small">
         {styles.map((s) => (
@@ -370,8 +499,8 @@ function PortraitsTab({ inv, wallet, run, busy, reload }) {
         {faces.map((m) => <figure key={m.id} className={picked.includes(m.id) ? "cover" : ""} onClick={() => pick(m.id)}><img src={m.url} alt="" /></figure>)}
       </div>
       <label className="st-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> These faces are ours, or we have the consent of everyone in them.</label>
-      <button className="st-primary" disabled={busy || !style || !picked.length || !consent} onClick={() => run(async () => { await api.orderPortraits(inv.id, style, picked, newKey()); load(); })}>
-        Make 4 portraits · {rupees(price)}
+      <button className="st-primary" disabled={busy || !inv.publishedAt || !style || !picked.length || !consent} onClick={() => run(async () => { await api.orderPortraits(inv.id, style, picked, newKey()); load(); })}>
+        Make 4 portraits · {priceLabel}
       </button>
       <ul className="st-jobs">
         {jobs.map((j) => (
@@ -390,15 +519,17 @@ function VideoTab({ inv, wallet, run, busy }) {
   const [jobs, setJobs] = useState([]);
   const load = useCallback(() => api.videos(inv.id).then(setJobs).catch(() => {}), [inv.id]);
   useEffect(() => { api.templates("VIDEO").then(setTemplates); load(); }, [load]);
-  const base = wallet?.pricesPaise?.VIDEO || 0;
+  const left = Math.max(0, INCLUDED.videos - usedUp(jobs));
+  const base = left > 0 ? 0 : wallet?.pricesPaise?.VIDEO || 0;
   return (
     <div>
+      {!inv.publishedAt && <Locked what="Video invitations" />}
       <p className="st-muted">A short video invitation made from your photos and details, to send on WhatsApp and post as a Reel. Ready within 24 hours.</p>
       <div className="st-tpl-grid st-tpl-small">
         {templates.map((t) => (
           <div key={t.code} className="st-style">
             <strong>{t.name}</strong><small>{t.description}</small>
-            <button className="st-secondary" disabled={busy} onClick={() => run(async () => { await api.orderVideo(inv.id, t.code, newKey()); load(); })}>Order · {rupees(base + t.pricePaise)}</button>
+            <button className="st-secondary" disabled={busy || !inv.publishedAt} onClick={() => run(async () => { await api.orderVideo(inv.id, t.code, newKey()); load(); })}>Order · {base + t.pricePaise === 0 ? "included" : rupees(base + t.pricePaise)}</button>
           </div>
         ))}
       </div>
@@ -451,7 +582,7 @@ function PublishTab({ inv, wallet, template, run, busy, reload, onWallet }) {
         <div><p className="st-error">{check.problem === "TAKEN" ? "Taken." : check.problem === "RESERVED" ? "That word is reserved." : "Use letters, numbers and single hyphens (3 to 48)."} Try:</p>
           <div className="st-chips">{check.suggestions.map((s) => <button key={s} type="button" onClick={() => setHandle(s)}>{s}</button>)}</div></div>
       ))}
-      <p>Publishing costs <b>{rupees(price)}</b>{template?.pricePaise ? ` (includes ${rupees(template.pricePaise)} for ${template.name})` : ""}. The link stays live until 60 days after your last function.</p>
+      <p>Publishing costs <b>{rupees(price)}</b>{template?.pricePaise ? ` (includes ${rupees(template.pricePaise)} for ${template.name})` : ""}. It includes your link, guest list and RSVPs, {INCLUDED.portraits} AI portrait packs and a video invitation. The link stays live until 60 days after your last function.</p>
       {short ? (
         <button className="st-primary" onClick={onWallet}>Add {rupees(price - wallet.balancePaise)} to your wallet</button>
       ) : (
@@ -527,14 +658,19 @@ function Editor({ id, templates, wallet, refreshWallet, openWallet, back }) {
 // ---- home -------------------------------------------------------------------------------------
 
 function NewInvitation({ templates, onCreated, cancel }) {
+  const [demo, setDemo] = useState(null);
   const { busy, error, run } = useAsync();
-  const create = (t) => run(async () => { const inv = await api.create(t.code, Object.keys(t.spec?.palettes || {})[0], ["hi", "en"]); onCreated(inv.id); });
+  const create = (t, palette) => run(async () => {
+    const inv = await api.create(t.code, palette || Object.keys(t.spec?.palettes || {})[0], ["hi", "en"]);
+    onCreated(inv.id);
+  });
   return (
     <div>
-      <div className="st-toolbar"><button className="st-link" onClick={cancel}>← Back</button><h2>Pick a design to start</h2></div>
-      <p className="st-muted">You can switch designs and colours any time before and after publishing.</p>
+      <div className="st-toolbar"><button className="st-link" onClick={cancel}>← Back</button></div>
       <Err text={error} />
-      <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} onPick={() => !busy && create(t)} />)}</div>
+      <DesignGallery templates={templates} onPick={setDemo} title="Pick a design"
+        intro="Tap a design to see it working. You can switch designs and colours any time, even after publishing." />
+      {demo && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={create} busy={busy} />}
     </div>
   );
 }
@@ -557,8 +693,18 @@ export default function InviteStudio() {
   const refreshList = useCallback(() => api.list().then(setList).catch(() => {}), []);
   useEffect(() => { if (account) { refreshWallet(); refreshList(); } }, [account, refreshWallet, refreshList]);
 
+  // A design picked before signing in becomes their first invitation straight after.
+  useEffect(() => {
+    const pending = account && JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+    if (!pending) return;
+    localStorage.removeItem(PENDING_KEY);
+    api.create(pending.code, pending.palette, ["hi", "en"])
+      .then((inv) => { refreshList(); setView({ name: "edit", id: inv.id }); })
+      .catch(() => {});
+  }, [account, refreshList]);
+
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account) return <SignIn onSignedIn={setAccount} />;
+  if (!account) return <PublicStudio templates={templates} onSignedIn={setAccount} />;
 
   return (
     <div className="st-app">

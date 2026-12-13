@@ -74,7 +74,30 @@ function Families({ invite, w }) {
   );
 }
 
+/** Google Maps for a venue: the couple's own link if they pasted one, else a search for the venue
+ * name and address (no API key needed for either the link or the embed). */
+export function mapsFor(e) {
+  const query = [e.venueName, e.venueAddress].filter(Boolean).join(", ");
+  if (!query && !e.mapUrl) return null;
+  return {
+    open: e.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
+    embed: query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed` : null,
+  };
+}
+
+function VenueMap({ e, w }) {
+  const maps = mapsFor(e);
+  if (!maps) return null;
+  return (
+    <div className="inv-venue-map">
+      {maps.embed && <iframe title={`Map: ${e.venueName || e.title}`} src={maps.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
+      <a className="inv-map" href={maps.open} target="_blank" rel="noopener noreferrer">{w.map} →</a>
+    </div>
+  );
+}
+
 function EventCard({ e, w, layout }) {
+  const maps = mapsFor(e);
   if (layout === "ticket") {
     return (
       <article className="inv-event inv-ticket">
@@ -83,7 +106,7 @@ function EventCard({ e, w, layout }) {
           <div className="inv-ticket-row"><span><small>DATE</small>{fmtDate(e.startsAt)}</span><span><small>BOARDING</small>{fmtTime(e.startsAt)}</span></div>
           {e.venueName && <span><small>GATE</small>{e.venueName}</span>}
         </div>
-        <div className="inv-ticket-stub"><small>{e.type}</small>{e.mapUrl && <a href={e.mapUrl} target="_blank" rel="noopener noreferrer">{w.map}</a>}</div>
+        <div className="inv-ticket-stub"><small>{e.type}</small>{maps && <a href={maps.open} target="_blank" rel="noopener noreferrer">{w.map}</a>}</div>
       </article>
     );
   }
@@ -95,7 +118,7 @@ function EventCard({ e, w, layout }) {
       {e.venueName && <p><strong>{e.venueName}</strong>{e.venueAddress ? <><br />{e.venueAddress}</> : null}</p>}
       {e.dressCode && <p className="inv-muted">{w.dress}: {e.dressCode}</p>}
       {e.note && <p className="inv-muted">{e.note}</p>}
-      {e.mapUrl && <a className="inv-map" href={e.mapUrl} target="_blank" rel="noopener noreferrer">{w.map} →</a>}
+      <VenueMap e={e} w={w} />
     </article>
   );
 }
@@ -154,7 +177,7 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
 
   if (layout === "poster") {
     return (
-      <header className="inv-hero inv-poster" style={cover ? { backgroundImage: `linear-gradient(to bottom, transparent 30%, ${colours.deep} 92%), url(${cover})` } : undefined}>
+      <header className="inv-hero inv-poster" style={cover ? { backgroundImage: `linear-gradient(to bottom, transparent 30%, ${colours.deep} 92%), url("${cover.replace(/"/g, "%22")}")` } : undefined}>
         <div className="inv-poster-tag">A DALAILLAMA WEDDING PRODUCTION</div>
         <h1>{bride} <em>&</em> {groom}</h1>
         {firstEvent && <div className="inv-poster-date">IN CINEMAS {fmtDate(firstEvent.startsAt).toUpperCase()}</div>}
@@ -186,7 +209,7 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
     );
   }
   return (
-    <header className={`inv-hero inv-${layout}`}>
+    <header className={`inv-hero inv-hero-${layout}`}>
       <Ornament motif={motif} colour={colours.accent} size={layout === "starry" ? 160 : 120} className="inv-hero-ornament" />
       {cover && <div className="inv-cover" style={{ borderColor: colours.accent }}><img src={cover} alt={`${bride} and ${groom}`} /></div>}
       <p className="inv-kicker">{w.invite}</p>
