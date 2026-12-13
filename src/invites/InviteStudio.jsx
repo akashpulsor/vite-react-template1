@@ -584,6 +584,7 @@ function PhotosTab({ inv, reload, run, busy, save }) {
           <label className="st-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> These are our faces, and we agree to use them for AI portraits.</label>
         )}
         <p className="st-muted st-small">Your journey together: up to {MAX_PHOTOS} of your own photos. {uploaded} of {MAX_PHOTOS} added.</p>
+        <p className="st-muted st-small">Tap "Make hero picture" on the photo that should sit at the centre of your card (otherwise the first photo is used).</p>
         <label className="st-drop">
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { upload([...e.target.files]); e.target.value = ""; }} disabled={busy || !room} />
           {busy ? "Uploading…" : room ? `Choose photos (up to ${room} more; JPG, PNG or WebP, 10 MB each)` : `All ${MAX_PHOTOS} photos added. Delete one to add another.`}
@@ -595,7 +596,7 @@ function PhotosTab({ inv, reload, run, busy, save }) {
             <img src={m.url} alt="" loading="lazy" />
             <figcaption>
               <span className="st-tag">{m.kind.toLowerCase()}</span>
-              <button className="st-link" onClick={() => save({ coverMediaId: m.id })}>{inv.coverMediaId === m.id ? "Cover ✓" : "Set as cover"}</button>
+              <button className="st-link" onClick={() => save({ coverMediaId: m.id })}>{inv.coverMediaId === m.id ? "★ Hero picture" : "Make hero picture"}</button>
               <button className="st-icon" onClick={() => run(async () => { await api.deleteMedia(inv.id, m.id); reload(); })} aria-label="Delete">×</button>
             </figcaption>
           </figure>
