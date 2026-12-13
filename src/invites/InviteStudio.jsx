@@ -10,7 +10,10 @@ import "./invites.css";
 
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
-const TABS = [["design", "Design"], ["compose", "Compose look"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["guests", "Guests"], ["portraits", "AI portraits"], ["video", "Video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Need help?"]];
+// In the order of the job: make it, publish it, invite, follow up; then the optional extras.
+const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["portraits", "AI portraits"], ["video", "Video"], ["team", "Need help?"]];
+/** The steps that lead on to the next one with a "Next" button (the extras don't). */
+const MAIN_STEPS = ["design", "couple", "events", "photos", "publish", "guests", "rsvps"];
 
 /** Font pairs for the composed look: [display, body], all Google Fonts with Devanagari or a fallback. */
 const FONT_PAIRS = [
@@ -826,6 +829,17 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState("design");
   const [showPreview, setShowPreview] = useState(false);
+  const step = MAIN_STEPS.indexOf(tab);
+  const next = step >= 0 && step < MAIN_STEPS.length - 1 ? TABS.find(([k]) => k === MAIN_STEPS[step + 1]) : null;
+  const goTo = (k) => {
+    setTab(k);
+    setShowPreview(false);
+    // Phones: keep the chosen tab in view in the swipeable row, and start the step from its top.
+    requestAnimationFrame(() => {
+      document.querySelector(`.st-tabs [data-tab="${k}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      document.querySelector(".st-tabs")?.scrollIntoView({ block: "nearest" });
+    });
+  };
   const { busy, error, run } = useAsync();
   const reload = useCallback(() => api.get(id).then(setInv), [id]);
   useEffect(() => { reload(); }, [reload]);
@@ -848,9 +862,9 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
         <div className="st-toolbar">
           <button className="st-link" onClick={back}>← All invitations</button>
           <span className={`st-tag st-${inv.status.toLowerCase()}`}>{inv.status.toLowerCase()}</span>
-          <button className="st-link st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "Edit" : "Preview"}</button>
+          <button className="st-primary st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "✎ Edit" : "👁 Preview"}</button>
         </div>
-        <nav className="st-tabs">{TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}</nav>
+        <nav className="st-tabs">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}</button>)}</nav>
         <Err text={error} />
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
         <div className="st-tab-body">
@@ -866,6 +880,7 @@ function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWa
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}
         </div>
+        {next && <button className="st-secondary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
         <div className="st-phone"><InviteView invite={preview} preview /></div>
@@ -927,25 +942,29 @@ export default function InviteStudio({ inSite = false }) {
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
   if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} /></div>;
 
+  // The card needs no wallet: it shows once there is money in it (AI portraits top up from their tab).
+  // A creator never pays: the couple's card and AI are charged to the couple.
+  const showWallet = wallet && !account.creatorUserId && wallet.balancePaise > 0;
+  const embedded = session.isEmbedded();
   return (
-    <div className={`st-app${inSite ? " st-in-site" : ""}`}>
-      <header className="st-header">
+    <div className={`st-app${inSite ? " st-in-site" : ""}${embedded ? " st-embedded" : ""}`}>
+      {(!embedded || showWallet) && <header className="st-header">
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <div className="st-actions">
-          {/* A creator never pays: the couple's card and AI are charged to the couple. */}
-          {wallet && !account.creatorUserId && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
+          {showWallet && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
           {/* Inside the creator app, its own sign-out applies. */}
-          {!session.isEmbedded() && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
+          {!embedded && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
         </div>
-      </header>
+      </header>}
       <main className="st-main">
-        {!account.phone && !session.isCreator() && <PhoneAsk account={account} onSaved={setAccount} />}
+        {/* Asked on the home screen only: in the editor it would push the form down on phones. */}
+        {view.name === "home" && !account.phone && !session.isCreator() && <PhoneAsk account={account} onSaved={setAccount} />}
         {view.name === "home" && account.creatorUserId && <CreatorRequests onTaken={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
         {view.name === "home" && (
           <div>
             <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
             {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
-            <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Need help?". They pay and publish.</p>
+            {account.creatorUserId && <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Need help?". They pay and publish.</p>}
             <ul className="st-inv-list">
               {list.map((i) => {
                 const t = templates.find((x) => x.code === i.templateCode);
@@ -953,7 +972,7 @@ export default function InviteStudio({ inSite = false }) {
                 return (
                   <li key={i.id} onClick={() => setView({ name: "edit", id: i.id })} style={{ background: c.deep, color: c.paper }}>
                     <Ornament motif={t?.spec?.motif} colour={c.accent} size={48} />
-                    <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{t?.name} · {i.status.toLowerCase()}{i.handle ? ` · /w/${i.handle}` : ""}{i.ownerAccountId !== account.id ? " · you're their creator" : ""}</small></div>
+                    <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{[t?.name, i.status.toLowerCase(), i.handle && `/w/${i.handle}`, i.ownerAccountId !== account.id && "you're their creator"].filter(Boolean).join(" · ")}</small></div>
                   </li>
                 );
               })}

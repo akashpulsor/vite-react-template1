@@ -459,3 +459,32 @@
 .st-phone-ask span { flex: 1 1 240px; }
 .st-phone-ask input { flex: 1 1 160px; max-width: 220px; }
 .st-signin-go { display: block; text-align: center; text-decoration: none; }
+
+/* ---- Phone-first editing ----------------------------------------------------------------- */
+.st-next { display: block; margin: 22px 0 8px auto; }
+/* Inside the creator app: it already shows who and where, so no second brand bar. */
+.st-embedded .st-brand { display: none; }
+.st-embedded .st-header { justify-content: flex-end; padding: 8px 12px; }
+@media (max-width: 960px) {
+  /* The steps: one swipeable row that stays at the top while the step scrolls. */
+  .st-header { position: static; }
+  .st-tabs { position: sticky; top: 0; z-index: 4; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -12px 12px; padding: 0 12px; background: rgba(0, 1, 4, 0.94); backdrop-filter: blur(8px); }
+  .st-tabs::-webkit-scrollbar { display: none; }
+  /* Let the tab row scroll instead of widening the page. */
+  .st-editor { grid-template-columns: minmax(0, 1fr); }
+  .st-pane { min-width: 0; }
+  .st-tabs button { flex: 0 0 auto; padding: 12px 12px; }
+  /* Preview: a button that floats over the form, and a full-screen card behind it. */
+  .st-preview-toggle { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 8;
+    border-radius: 999px; padding: 12px 18px; font-weight: 700; }
+  .st-preview.show { inset: 0; padding: 0; }
+  .st-tab-body { padding-bottom: 8px; }
+  .st-next { width: 100%; margin: 22px 0 76px; padding: 13px; }
+}
+@media (max-width: 600px) {
+  /* 16px inputs: iPhones zoom the page into any smaller field when it's tapped. */
+  .st-app input, .st-app select, .st-app textarea, .st-signin input { font-size: 16px; }
+  .st-app .st-primary, .st-app .st-secondary { min-height: 44px; }
+  .st-toolbar { gap: 8px; }
+}
