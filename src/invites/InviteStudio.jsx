@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import InviteView, { mapsFor } from "./InviteView.jsx";
-import { Ornament, paletteOf } from "./themes.jsx";
+import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
+import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
 import "./invites.css";
@@ -9,7 +9,19 @@ import "./invites.css";
 
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
-const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["guests", "Guests"], ["portraits", "AI portraits"], ["video", "Video"], ["publish", "Publish"], ["rsvps", "RSVPs"]];
+const TABS = [["design", "Design"], ["compose", "Compose look"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["guests", "Guests"], ["portraits", "AI portraits"], ["video", "Video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Creator & team"]];
+
+/** Font pairs for the composed look: [display, body], all Google Fonts with Devanagari or a fallback. */
+const FONT_PAIRS = [
+  ["Design default", null],
+  ["Classic serif", ["Playfair Display", "Lora"]],
+  ["Royal", ["Cinzel Decorative", "Cormorant Garamond"]],
+  ["Handwritten", ["Great Vibes", "Lora"]],
+  ["Modern", ["Poppins", "Inter"]],
+  ["Hindi elegant", ["Tiro Devanagari Hindi", "Noto Serif Devanagari"]],
+  ["Hindi modern", ["Yatra One", "Hind"]],
+  ["Playful", ["Pacifico", "Nunito"]],
+];
 
 function useAsync() {
   const [busy, setBusy] = useState(false);
@@ -241,6 +253,117 @@ function DesignTab({ inv, templates, save }) {
   );
 }
 
+function ComposeTab({ inv, templates, save, busy }) {
+  const look = lookOf(inv.design);
+  const base = paletteOf(templates.find((t) => t.code === inv.templateCode)?.spec, inv.palette);
+  const colours = { ...base, ...(look.colours || {}) };
+  const [headings, setHeadings] = useState(look.headings);
+  const put = (patch) => save({ design: { ...(inv.design || {}), ...patch } });
+  const move = (i, by) => {
+    const order = [...look.order];
+    [order[i], order[i + by]] = [order[i + by], order[i]];
+    put({ order });
+  };
+  const toggle = (k) => put({ hidden: look.hidden.includes(k) ? look.hidden.filter((x) => x !== k) : [...look.hidden, k] });
+  const label = Object.fromEntries(SECTIONS);
+  useEffect(() => { // load every pair once so each chip shows its own font
+    const href = fontsHref(FONT_PAIRS.flatMap(([, p]) => p || []));
+    if (href && !document.querySelector(`link[href="${href}"]`)) document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+  }, []);
+  return (
+    <div>
+      <p className="st-muted">Compose the card on top of the design: what shows, in which order, with your own headings, fonts and colours. The preview updates as you go.</p>
+      <div className="st-card">
+        <h3>Sections</h3>
+        <ul className="st-list st-sections">
+          {look.order.map((k, i) => (
+            <li key={k} className={look.hidden.includes(k) ? "off" : ""}>
+              <div><b>{label[k]}</b>
+                <input placeholder={`Heading (default: ${label[k]})`} value={headings[k] || ""} maxLength={60}
+                  onChange={(e) => setHeadings({ ...headings, [k]: e.target.value })}
+                  onBlur={() => (headings[k] || "") !== (look.headings[k] || "") && put({ headings })} /></div>
+              <div className="st-actions">
+                <button className="st-icon" disabled={busy || i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>
+                <button className="st-icon" disabled={busy || i === look.order.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>
+                <button className="st-secondary" disabled={busy} onClick={() => toggle(k)}>{look.hidden.includes(k) ? "Show" : "Hide"}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="st-card">
+        <h3>Fonts</h3>
+        <div className="st-chips">
+          {FONT_PAIRS.map(([name, pair]) => (
+            <button key={name} type="button" className={JSON.stringify(look.fonts) === JSON.stringify(pair) ? "on" : ""}
+              style={pair ? { fontFamily: `"${pair[0]}", serif` } : undefined} onClick={() => put({ fonts: pair })}>{name}</button>
+          ))}
+        </div>
+      </div>
+      <div className="st-card">
+        <h3>Colours</h3>
+        <div className="st-row st-colours">
+          {[["deep", "Main"], ["accent", "Accent"], ["paper", "Background"]].map(([k, l]) => (
+            <label key={k}>{l}<input type="color" value={colours[k]} onChange={(e) => put({ colours: { ...colours, [k]: e.target.value } })} /></label>
+          ))}
+          {look.colours && <button className="st-link" onClick={() => put({ colours: null })}>Use the design's colours</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TeamTab({ inv, account, run, busy, reload }) {
+  const owner = inv.ownerAccountId === account.id;
+  const [helper, setHelper] = useState({ email: "", name: "" });
+  const [couple, setCouple] = useState({ email: "", name: "", phone: "" });
+  const ownerOf = inv.members.find((m) => m.role === "OWNER");
+  return (
+    <div>
+      <div className="st-card">
+        <h3>Who works on this card</h3>
+        <ul className="st-list">
+          {inv.members.map((m) => (
+            <li key={m.accountId}>
+              <div><b>{m.name || m.email}</b>{m.accountId === account.id ? " (you)" : ""}<br />
+                <small className="st-muted">{m.email} · {m.role === "OWNER" ? "the couple: publishes and pays" : "creator: can edit"}</small></div>
+              {m.role !== "OWNER" && (owner || m.accountId === account.id) && (
+                <button className="st-secondary" disabled={busy} onClick={() => run(async () => { await api.removeMember(inv.id, m.accountId); reload(); })}>
+                  {m.accountId === account.id ? "Leave" : "Remove"}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {owner && (
+        <div className="st-card">
+          <h3>Ask a creator to make it</h3>
+          <p className="st-muted">Add your creator's email. They sign in with it and can edit this card. Only you can publish and pay.</p>
+          <form className="st-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api.addMember(inv.id, helper.email, helper.name); setHelper({ email: "", name: "" }); reload(); }); }}>
+            <input type="email" placeholder="Creator's email" value={helper.email} onChange={(e) => setHelper({ ...helper, email: e.target.value })} required />
+            <input placeholder="Name (optional)" value={helper.name} onChange={(e) => setHelper({ ...helper, name: e.target.value })} maxLength={120} />
+            <button className="st-secondary" disabled={busy}>Add creator</button>
+          </form>
+        </div>
+      )}
+      {owner && !inv.publishedAt && (
+        <div className="st-card">
+          <h3>Made this for a couple? Hand it over</h3>
+          <p className="st-muted">The couple becomes the owner: they get a mail, sign in with their email, check the card, pay {rupees(199900)} and publish. You stay on as their creator and can keep editing.</p>
+          <form className="st-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api.handover(inv.id, couple.email, couple.name, couple.phone); reload(); }); }}>
+            <input type="email" placeholder="Couple's email" value={couple.email} onChange={(e) => setCouple({ ...couple, email: e.target.value })} required />
+            <input placeholder="Name" value={couple.name} onChange={(e) => setCouple({ ...couple, name: e.target.value })} maxLength={120} />
+            <input placeholder="Phone" inputMode="tel" value={couple.phone} onChange={(e) => setCouple({ ...couple, phone: e.target.value })} maxLength={16} />
+            <button className="st-primary" disabled={busy}>Hand over</button>
+          </form>
+        </div>
+      )}
+      {!owner && <p className="st-muted">You're helping {ownerOf?.name || ownerOf?.email || "the couple"}. They publish and pay; AI portraits and videos you order come from their wallet.</p>}
+    </div>
+  );
+}
+
 function FamilyRows({ label, rows, onChange }) {
   const set = (i, key, value) => onChange(rows.map((r, j) => (j === i ? { ...r, [key]: value } : r)));
   return (
@@ -396,6 +519,13 @@ function GuestsTab({ inv, reload, run, busy }) {
   const groupName = (id) => inv.groups.find((x) => x.id === id)?.name || "—";
   const toggle = (id) => setGroup({ ...group, eventIds: group.eventIds.includes(id) ? group.eventIds.filter((x) => x !== id) : [...group.eventIds, id] });
   const shareText = (guest) => encodeURIComponent(`Namaste ${guest.name}! ${inv.brideName?.split(" ")[0]} & ${inv.groomName?.split(" ")[0]} invite you to their wedding: ${guest.personalUrl}`);
+  const waLink = (guest) => {
+    const digits = (guest.phone || "").replace(/\D/g, "");
+    const to = digits.length === 10 ? "91" + digits : digits; // Indian numbers saved without the country code
+    return `https://wa.me/${to}?text=${shareText(guest)}`;
+  };
+  const sent = (guest) => { if (!guest.sentAt) api.markSent(inv.id, guest.id).then(load).catch(() => {}); };
+  const next = guests.find((x) => x.personalUrl && !x.sentAt);
   const download = () => run(async () => {
     const text = await api.exportCsv(inv.id);
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
@@ -435,13 +565,31 @@ function GuestsTab({ inv, reload, run, busy }) {
       </div>
       <div className="st-toolbar"><b>{guests.length} guests</b><button className="st-link" onClick={download}>Download CSV</button></div>
       {inv.status !== "PUBLISHED" && guests.length > 0 && <p className="st-muted">Each guest gets a personal link once you publish.</p>}
+      {inv.status === "PUBLISHED" && guests.length > 0 && (
+        <div className="st-card st-send">
+          <div className="st-stats">
+            <span><b>{guests.filter((x) => x.sentAt).length}</b> sent</span>
+            <span><b>{guests.filter((x) => x.openedAt).length}</b> opened</span>
+            <span><b>{guests.filter((x) => x.rsvps.length).length}</b> replied</span>
+          </div>
+          {next ? (
+            <>
+              <p>Next: <b>{next.name}</b>{next.phone ? ` · ${next.phone}` : " (no phone: you'll pick the chat in WhatsApp)"}</p>
+              <a className="st-wa" href={waLink(next)} target="_blank" rel="noopener noreferrer" onClick={() => sent(next)}>Send on WhatsApp</a>
+              <p className="st-muted">Each guest gets their own card with their name and only the functions they're invited to. Tap, send in WhatsApp, come back and tap again for the next one.</p>
+            </>
+          ) : <p className="st-ok">✓ Everyone has their card.</p>}
+        </div>
+      )}
       <ul className="st-list">
         {guests.map((x) => (
           <li key={x.id}>
             <div><b>{x.name}</b> {x.partySize > 1 ? `+${x.partySize - 1}` : ""} <small className="st-muted">{groupName(x.groupId)}</small>
               <br /><small>{x.rsvps.map((r) => `${inv.events.find((e) => e.id === r.eventId)?.title || ""}: ${r.answer.toLowerCase()}`).join(" · ") || "No reply yet"}</small></div>
             <div className="st-actions">
-              {x.personalUrl && <a className="st-wa" href={`https://wa.me/${(x.phone || "").replace(/\D/g, "")}?text=${shareText(x)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+              {x.personalUrl && <small className="st-muted">{x.openedAt ? "opened" : x.sentAt ? "sent" : ""}</small>}
+              {x.personalUrl && <a className="st-wa" href={waLink(x)} target="_blank" rel="noopener noreferrer" onClick={() => sent(x)}>WhatsApp</a>}
+              {x.personalUrl && <button className="st-link" onClick={() => navigator.clipboard?.writeText(x.personalUrl)}>Copy link</button>}
               <button className="st-icon" onClick={() => run(async () => { await api.deleteGuest(inv.id, x.id); load(); reload(); })} aria-label="Delete">×</button>
             </div>
           </li>
@@ -528,7 +676,8 @@ function VideoTab({ inv, wallet, run, busy }) {
   );
 }
 
-function PublishTab({ inv, wallet, template, run, busy, reload, onWallet }) {
+function PublishTab({ inv, account, wallet, template, run, busy, reload, onWallet }) {
+  const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
   const [check, setCheck] = useState(null);
@@ -555,6 +704,10 @@ function PublishTab({ inv, wallet, template, run, busy, reload, onWallet }) {
         <button className="st-link" disabled={busy} onClick={() => run(async () => { await api.extend(inv.id, newKey()); reload(); })}>Keep it live 6 more months · {rupees(wallet?.pricesPaise?.EXTEND)}</button>
       </div>
     );
+  }
+  if (!owner) {
+    const o = inv.members.find((m) => m.role === "OWNER");
+    return <div className="st-card"><h3>Ready for the couple</h3><p>Only {o?.name || o?.email || "the couple"} can publish and pay. Tell them the card is ready; they sign in at dalaillama.in/invite-studio with {o?.email || "their email"}.</p></div>;
   }
   return (
     <div className="st-card">
@@ -587,7 +740,7 @@ function RsvpTab({ inv }) {
 
 // ---- editor -----------------------------------------------------------------------------------
 
-function Editor({ id, templates, wallet, refreshWallet, openWallet, back }) {
+function Editor({ id, account, templates, wallet, refreshWallet, openWallet, back }) {
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState("design");
   const [showPreview, setShowPreview] = useState(false);
@@ -606,7 +759,7 @@ function Editor({ id, templates, wallet, refreshWallet, openWallet, back }) {
   }), [inv, template]);
 
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
-  const props = { inv, run, busy, reload, save, wallet };
+  const props = { inv, account, run, busy, reload, save, wallet };
   return (
     <div className="st-editor">
       <div className="st-pane">
@@ -620,6 +773,7 @@ function Editor({ id, templates, wallet, refreshWallet, openWallet, back }) {
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
         <div className="st-tab-body">
           {tab === "design" && <DesignTab {...props} templates={templates} />}
+          {tab === "compose" && <ComposeTab {...props} templates={templates} />}
           {tab === "couple" && <CoupleTab key={inv.id} {...props} />}
           {tab === "events" && <EventsTab {...props} />}
           {tab === "photos" && <PhotosTab {...props} />}
@@ -628,6 +782,7 @@ function Editor({ id, templates, wallet, refreshWallet, openWallet, back }) {
           {tab === "video" && <VideoTab {...props} />}
           {tab === "publish" && <PublishTab {...props} template={template} reload={() => { reload(); refreshWallet(); }} onWallet={(open = true) => (open ? openWallet() : refreshWallet())} />}
           {tab === "rsvps" && <RsvpTab inv={inv} />}
+          {tab === "team" && <TeamTab {...props} />}
         </div>
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
@@ -702,6 +857,7 @@ export default function InviteStudio() {
           <div>
             <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
             {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
+            <p className="st-muted">Creator making a card for a client? Start a new invitation, build it, then hand it to the couple from "Creator & team". They pay and publish.</p>
             <ul className="st-inv-list">
               {list.map((i) => {
                 const t = templates.find((x) => x.code === i.templateCode);
@@ -709,7 +865,7 @@ export default function InviteStudio() {
                 return (
                   <li key={i.id} onClick={() => setView({ name: "edit", id: i.id })} style={{ background: c.deep, color: c.paper }}>
                     <Ornament motif={t?.spec?.motif} colour={c.accent} size={48} />
-                    <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{t?.name} · {i.status.toLowerCase()}{i.handle ? ` · /w/${i.handle}` : ""}</small></div>
+                    <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{t?.name} · {i.status.toLowerCase()}{i.handle ? ` · /w/${i.handle}` : ""}{i.ownerAccountId !== account.id ? " · you're their creator" : ""}</small></div>
                   </li>
                 );
               })}
@@ -717,7 +873,7 @@ export default function InviteStudio() {
           </div>
         )}
         {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
-        {view.name === "edit" && <Editor id={view.id} templates={templates} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
+        {view.name === "edit" && <Editor id={view.id} account={account} templates={templates} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
       </main>
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
     </div>

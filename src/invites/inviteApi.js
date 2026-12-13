@@ -58,7 +58,12 @@ export const api = {
   addGuests: (id, guests) => call(inv(id, "/guests"), { method: "POST", body: { guests } }),
   importCsv: (id, csv) => call(inv(id, "/guests/csv"), { method: "POST", body: { csv } }),
   deleteGuest: (id, guestId) => call(inv(id, `/guests/${guestId}`), { method: "DELETE" }),
+  markSent: (id, guestId) => call(inv(id, `/guests/${guestId}/sent`), { method: "POST" }),
   rsvps: (id) => call(inv(id, "/rsvps")),
+
+  addMember: (id, email, name) => call(inv(id, "/members"), { method: "POST", body: { email, name } }),
+  removeMember: (id, accountId) => call(inv(id, `/members/${accountId}`), { method: "DELETE" }),
+  handover: (id, email, name, phone) => call(inv(id, "/handover"), { method: "POST", body: { email, name, phone } }),
   exportCsv: (id) => call(inv(id, "/guests/export")),
 
   upload: (id, kind, file, caption, faceConsent) => {

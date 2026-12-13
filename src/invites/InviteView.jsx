@@ -1,3 +1,4 @@
+import { SECTIONS, HEADING_WORD, lookOf } from "./look.js";
 import { useEffect, useMemo, useState } from "react";
 import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.jsx";
 
@@ -224,20 +225,25 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
   );
 }
 
+export { SECTIONS, lookOf };
+
 export default function InviteView({ invite, onRsvp, preview = false }) {
   const spec = invite.template?.spec || {};
+  const look = lookOf(invite.design);
   const layout = layoutOf(spec.motif);
-  const colours = paletteOf(spec, invite.palette);
+  const colours = { ...paletteOf(spec, invite.palette), ...(look.colours || {}) };
   const lang = (invite.languages || []).find((l) => WORDS[l]) || "en";
-  const w = WORDS[lang];
-  useFonts(spec.fonts);
+  const w = { ...WORDS[lang] };
+  Object.entries(look.headings).forEach(([k, v]) => { if (v && HEADING_WORD[k]) w[HEADING_WORD[k]] = v; });
+  const fonts = look.fonts || spec.fonts;
+  useFonts(fonts);
 
   const events = [...(invite.events || [])].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
   const photos = invite.photos || [];
   const cover = invite.cover?.url || photos[0]?.url || null;
   const style = {
     "--inv-deep": colours.deep, "--inv-accent": colours.accent, "--inv-paper": colours.paper,
-    "--inv-display": `"${spec.fonts?.[0] || "Playfair Display"}", serif`, "--inv-body": `"${spec.fonts?.[1] || "Lora"}", serif`,
+    "--inv-display": `"${fonts?.[0] || "Playfair Display"}", serif`, "--inv-body": `"${fonts?.[1] || "Lora"}", serif`,
   };
 
   return (
@@ -245,21 +251,23 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       <Particles motion={spec.motion} colour={colours.accent} />
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
       <Countdown events={events} w={w} />
-      {invite.story && <section className="inv-section inv-story"><h3>{w.story}</h3><p>{invite.story}</p></section>}
-      {layout !== "poster" && <Families invite={invite} w={w} />}
-      {events.length > 0 && (
-        <section className="inv-section">
-          <h3>{w.events}</h3>
-          <div className="inv-events">{events.map((e) => <EventCard key={e.id} e={e} w={w} layout={layout} />)}</div>
-        </section>
-      )}
-      {photos.length > 1 && (
-        <section className="inv-section">
-          <h3>{w.gallery}</h3>
-          <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>
-        </section>
-      )}
-      <Rsvp invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} />
+      {look.order.filter((k) => !look.hidden.includes(k)).map((k) => {
+        if (k === "story") return invite.story ? <section key={k} className="inv-section inv-story"><h3>{w.story}</h3><p>{invite.story}</p></section> : null;
+        if (k === "families") return layout !== "poster" ? <Families key={k} invite={invite} w={w} /> : null;
+        if (k === "events") return events.length > 0 ? (
+          <section key={k} className="inv-section">
+            <h3>{w.events}</h3>
+            <div className="inv-events">{events.map((e) => <EventCard key={e.id} e={e} w={w} layout={layout} />)}</div>
+          </section>
+        ) : null;
+        if (k === "gallery") return photos.length > 1 ? (
+          <section key={k} className="inv-section">
+            <h3>{w.gallery}</h3>
+            <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>
+          </section>
+        ) : null;
+        return <Rsvp key={k} invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} />;
+      })}
       <footer className="inv-footer">
         {invite.hashtag && <div className="inv-hashtag">#{invite.hashtag.replace(/^#/, "")}</div>}
         <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>

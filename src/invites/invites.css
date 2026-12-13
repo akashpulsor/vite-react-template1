@@ -274,6 +274,15 @@
 .st-history li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1e8ec; text-transform: capitalize; }
 .st-history .neg { color: #b4232c; }
 
+/* compose look, team, sending */
+.st-sections li.off { opacity: .55; }
+.st-sections li input { margin-top: 6px; width: 100%; max-width: 320px; }
+.st-colours { align-items: center; gap: 14px; }
+.st-colours label { display: flex; flex-direction: column; font-size: .85rem; gap: 4px; }
+.st-colours input[type=color] { width: 56px; height: 36px; padding: 0; border: 1px solid #efe3e8; border-radius: 8px; background: none; }
+.st-send { background: #f6fff8; border-color: #cdebd5; }
+.st-stats { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.st-stats b { font-size: 1.4rem; margin-right: 4px; }
 @media (max-width: 960px) {
   .st-editor { grid-template-columns: 1fr; }
   .st-preview { display: none; position: static; }
