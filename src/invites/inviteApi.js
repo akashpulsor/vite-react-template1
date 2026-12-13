@@ -2,11 +2,23 @@
 // Couples are not platform users: the session token from the mailed code is their only credential.
 export const API_BASE = (import.meta.env?.VITE_INVITES_API || "https://api.dalaillama.in") + "/v1/public/invites";
 const SESSION_KEY = "inv_session";
+const CREATOR_KEY = "inv_creator_session";
+
+// Opened from the creator app: the creator's studio session arrives in the URL fragment (never
+// sent to any server) and lives in this tab only, so it never replaces a couple's own sign-in.
+if (typeof window !== "undefined") {
+  const m = window.location.hash.match(/[#&]cs=([A-Za-z0-9_-]+)/);
+  if (m) {
+    sessionStorage.setItem(CREATOR_KEY, m[1]);
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
 
 export const session = {
-  get: () => localStorage.getItem(SESSION_KEY) || "",
+  get: () => sessionStorage.getItem(CREATOR_KEY) || localStorage.getItem(SESSION_KEY) || "",
   set: (t) => localStorage.setItem(SESSION_KEY, t),
-  clear: () => localStorage.removeItem(SESSION_KEY),
+  clear: () => { sessionStorage.removeItem(CREATOR_KEY); localStorage.removeItem(SESSION_KEY); },
+  isCreator: () => !!sessionStorage.getItem(CREATOR_KEY),
 };
 
 export class ApiError extends Error {
@@ -78,7 +90,16 @@ export const api = {
 
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),
   publish: (id, handle, idempotencyKey) => call(inv(id, "/publish"), { method: "POST", body: { handle, idempotencyKey } }),
-  extend: (id, idempotencyKey) => call(inv(id, "/extend"), { method: "POST", body: { idempotencyKey } }),
+  pricing: () => call("/pricing", { auth: false }),
+  checkout: (id, purpose, plan, handle) => call(inv(id, "/checkout"), { method: "POST", body: { purpose, plan, handle } }),
+  walletCheckout: (amountPaise) => call("/studio/wallet/checkout", { method: "POST", body: { amountPaise } }),
+  confirmPayment: (paymentId, gatewayPaymentId, signature) => call(`/studio/payments/${paymentId}/confirm`, { method: "POST", body: { gatewayPaymentId, signature } }),
+  payment: (paymentId) => call(`/studio/payments/${paymentId}`),
+  openRequests: () => call("/studio/creator/requests"),
+  takeRequest: (requestId) => call(`/studio/creator/requests/${requestId}/take`, { method: "POST" }),
+  askCreator: (id, note) => call(inv(id, "/creator-request"), { method: "POST", body: { note } }),
+  creatorRequest: (id) => call(inv(id, "/creator-request")),
+  cancelCreatorRequest: (id) => call(inv(id, "/creator-request"), { method: "DELETE" }),
 
   orderPortraits: (id, styleCode, mediaIds, idempotencyKey) =>
     call(inv(id, "/portraits"), { method: "POST", body: { styleCode, mediaIds, consent: true, idempotencyKey } }),

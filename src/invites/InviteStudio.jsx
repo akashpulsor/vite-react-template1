@@ -3,6 +3,7 @@ import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, newKey, rupees, session } from "./inviteApi.js";
+import { payWith } from "./razorpay.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -112,7 +113,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
           <li>Your photos, plus AI portraits in 20 styles</li>
           <li>Personal links: each guest sees only their functions and RSVPs</li>
         </ul>
-        <p className="st-muted">Free to design and preview. {rupees(199900 + (t.pricePaise || 0))} for your AI card when you publish. AI portraits and videos from your own photos are paid as you make them, from your wallet.</p>
+        <p className="st-muted">Free to fill in and preview. Pay {rupees(199900 + (t.pricePaise || 0))} to get your link, or {rupees(299900 + (t.pricePaise || 0))} with a personal card for every guest. AI portraits of the two of you are optional, paid as you make them.</p>
         <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Use this design</button>
         <div className="st-demo-nav">
           <button className="st-secondary" onClick={() => step(-1)}>← Previous</button>
@@ -189,29 +190,26 @@ function TemplateCard({ t, selected, onPick }) {
 // ---- wallet -----------------------------------------------------------------------------------
 
 function WalletPanel({ wallet, onClose, onChanged }) {
-  const [amount, setAmount] = useState(999);
-  const [ref, setRef] = useState("");
+  const [amount, setAmount] = useState(599);
   const [done, setDone] = useState("");
   const { busy, error, run } = useAsync();
-  const submit = (e) => {
-    e.preventDefault();
-    run(async () => { await api.recharge(Math.round(amount * 100), ref); setDone("Thanks! We'll add it to your wallet as soon as we see the payment, usually within an hour."); setRef(""); onChanged(); });
-  };
-  const upiLink = wallet.upiId ? `upi://pay?pa=${encodeURIComponent(wallet.upiId)}&pn=Dalaillama&am=${amount}&cu=INR&tn=Invitation%20wallet` : null;
+  const pay = () => run(async () => {
+    const result = await payWith(await api.walletCheckout(Math.round(amount * 100)));
+    if (result) { setDone(`${rupees(result.payment.amountPaise)} added to your wallet.`); onChanged(); }
+  });
   return (
     <div className="st-modal" role="dialog" aria-label="Wallet" onClick={onClose}>
       <div className="st-modal-card" onClick={(e) => e.stopPropagation()}>
         <button className="st-close" onClick={onClose} aria-label="Close">×</button>
         <h2>Wallet: {rupees(wallet.balancePaise)}</h2>
+        <p className="st-muted">The wallet is only for AI: stylised portraits of the two of you from your own photos, and AI videos. Your card is paid separately when you publish.</p>
         <div className="st-prices">
-          {Object.entries(wallet.pricesPaise || {}).map(([k, v]) => <span key={k}>{k.replace(/_/g, " ").toLowerCase()} <b>{rupees(v)}</b></span>)}
+          {wallet.pricesPaise?.PORTRAIT_PACK != null && <span>4 AI portraits <b>{rupees(wallet.pricesPaise.PORTRAIT_PACK)}</b></span>}
+          {wallet.pricesPaise?.VIDEO != null && <span>AI video <b>{rupees(wallet.pricesPaise.VIDEO)}</b></span>}
         </div>
-        <form onSubmit={submit}>
-          <label>Amount (₹)<input type="number" min="100" max="10000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} /></label>
-          {wallet.upiId ? <p>Pay by UPI to <b>{wallet.upiId}</b>{upiLink && <> · <a href={upiLink}>open UPI app</a></>}</p> : <p className="st-muted">Pay by UPI (we'll share the UPI ID on WhatsApp) and enter the reference here.</p>}
-          <label>UPI reference (UTR)<input value={ref} onChange={(e) => setRef(e.target.value)} required maxLength={100} /></label>
-          <button className="st-primary" disabled={busy}>I've paid</button>
-        </form>
+        <div className="st-chips">{[149, 299, 599, 999].map((v) => <button key={v} type="button" className={amount === v ? "on" : ""} onClick={() => setAmount(v)}>₹{v}</button>)}</div>
+        <label>Or any amount (₹)<input type="number" min="149" max="10000" value={amount} onChange={(e) => setAmount(Number(e.target.value))} /></label>
+        <button className="st-primary" disabled={busy || amount < 149} onClick={pay}>Add ₹{amount} · UPI, card or netbanking</button>
         {done && <p className="st-ok">{done}</p>}
         <Err text={error} />
         <h3>History</h3>
@@ -313,6 +311,55 @@ function ComposeTab({ inv, templates, save, busy }) {
   );
 }
 
+function AskCreator({ inv, run, busy }) {
+  const [request, setRequest] = useState(undefined);
+  const [note, setNote] = useState("");
+  useEffect(() => { api.creatorRequest(inv.id).then(setRequest).catch(() => setRequest(null)); }, [inv.id]);
+  if (request === undefined) return null;
+  if (request?.status === "OPEN") {
+    return (
+      <div className="st-card"><h3>Asked for a creator ✓</h3>
+        <p className="st-muted">A creator will pick it up and start building; we'll mail you who. You can keep editing meanwhile.</p>
+        <button className="st-link" disabled={busy} onClick={() => run(async () => { await api.cancelCreatorRequest(inv.id); setRequest(null); })}>Cancel the request</button></div>
+    );
+  }
+  if (request?.status === "TAKEN") return <div className="st-card"><h3>{request.takenByName || "A creator"} is making your card</h3><p className="st-muted">You'll see their changes here. You pay and publish when you're happy.</p></div>;
+  return (
+    <div className="st-card">
+      <h3>Stuck? Ask a creator to make it</h3>
+      <p className="st-muted">Most couples finish in a few minutes. If you'd rather someone does it, tell us what you'd like and a creator will build it for you. You still pay only when you publish.</p>
+      <textarea rows={3} maxLength={1000} placeholder="Wedding date and city, the style you like, anything else" value={note} onChange={(e) => setNote(e.target.value)} />
+      <button className="st-secondary" disabled={busy} onClick={() => run(async () => setRequest(await api.askCreator(inv.id, note)))}>Ask a creator</button>
+    </div>
+  );
+}
+
+/** Creators (opened from the creator app) see couples who asked for help and take one. */
+function CreatorRequests({ onTaken }) {
+  const [rows, setRows] = useState(null);
+  const { busy, error, run } = useAsync();
+  const load = useCallback(() => api.openRequests().then(setRows).catch(() => setRows([])), []);
+  useEffect(() => { load(); }, [load]);
+  if (!rows) return null;
+  return (
+    <div className="st-card">
+      <h3>Couples asking for a creator</h3>
+      <Err text={error} />
+      {!rows.length && <p className="st-muted">No open requests right now.</p>}
+      <ul className="st-list">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <div><b>{r.brideName || "Bride"} & {r.groomName || "Groom"}</b>{r.weddingCity ? ` · ${r.weddingCity}` : ""}
+              {r.firstEventAt && <> · {new Date(r.firstEventAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}</>}
+              {r.note && <><br /><small>{r.note}</small></>}</div>
+            <button className="st-primary" disabled={busy} onClick={() => run(async () => { await api.takeRequest(r.id); onTaken(r.invitationId); }).then(load)}>Take this</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function TeamTab({ inv, account, run, busy, reload }) {
   const owner = inv.ownerAccountId === account.id;
   const [helper, setHelper] = useState({ email: "", name: "" });
@@ -336,10 +383,11 @@ function TeamTab({ inv, account, run, busy, reload }) {
           ))}
         </ul>
       </div>
+      {owner && !account.creatorUserId && <AskCreator inv={inv} run={run} busy={busy} />}
       {owner && (
         <div className="st-card">
-          <h3>Stuck? Ask a creator</h3>
-          <p className="st-muted">Most couples finish on their own in a few minutes. If you'd rather someone does it, add a creator's email: they sign in with it and can edit this card. Only you publish and pay.</p>
+          <h3>Know a creator? Add them</h3>
+          <p className="st-muted">Add your creator's email: they sign in with it and can edit this card. Only you pay and publish.</p>
           <form className="st-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api.addMember(inv.id, helper.email, helper.name); setHelper({ email: "", name: "" }); reload(); }); }}>
             <input type="email" placeholder="Creator's email" value={helper.email} onChange={(e) => setHelper({ ...helper, email: e.target.value })} required />
             <input placeholder="Name (optional)" value={helper.name} onChange={(e) => setHelper({ ...helper, name: e.target.value })} maxLength={120} />
@@ -350,7 +398,7 @@ function TeamTab({ inv, account, run, busy, reload }) {
       {owner && !inv.publishedAt && (
         <div className="st-card">
           <h3>Made this for a couple? Hand it over</h3>
-          <p className="st-muted">The couple becomes the owner: they get a mail, sign in with their email, check the card, pay {rupees(199900)} and publish. You stay on as their creator and can keep editing.</p>
+          <p className="st-muted">The couple becomes the owner: they get a mail, sign in with their email, check the card, pay and publish. You stay on as their creator and can keep editing.</p>
           <form className="st-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api.handover(inv.id, couple.email, couple.name, couple.phone); reload(); }); }}>
             <input type="email" placeholder="Couple's email" value={couple.email} onChange={(e) => setCouple({ ...couple, email: e.target.value })} required />
             <input placeholder="Name" value={couple.name} onChange={(e) => setCouple({ ...couple, name: e.target.value })} maxLength={120} />
@@ -565,7 +613,11 @@ function GuestsTab({ inv, reload, run, busy }) {
       </div>
       <div className="st-toolbar"><b>{guests.length} guests</b><button className="st-link" onClick={download}>Download CSV</button></div>
       {inv.status !== "PUBLISHED" && guests.length > 0 && <p className="st-muted">Each guest gets a personal link once you publish.</p>}
-      {inv.status === "PUBLISHED" && guests.length > 0 && (
+      {inv.plan !== "GUESTS" && (
+        <div className="st-card st-upsell"><b>Personal cards come with the guest tool ({rupees(299900)} plan)</b>
+          <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now.</p></div>
+      )}
+      {inv.status === "PUBLISHED" && inv.plan === "GUESTS" && guests.length > 0 && (
         <div className="st-card st-send">
           <div className="st-stats">
             <span><b>{guests.filter((x) => x.sentAt).length}</b> sent</span>
@@ -599,7 +651,7 @@ function GuestsTab({ inv, reload, run, busy }) {
   );
 }
 
-function PortraitsTab({ inv, wallet, run, busy, reload }) {
+function PortraitsTab({ inv, wallet, run, busy, reload, openWallet }) {
   const [styles, setStyles] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [style, setStyle] = useState("");
@@ -634,6 +686,7 @@ function PortraitsTab({ inv, wallet, run, busy, reload }) {
       <button className="st-primary" disabled={busy || !style || !picked.length || !consent} onClick={() => run(async () => { await api.orderPortraits(inv.id, style, picked, newKey()); load(); })}>
         Make 4 portraits · {rupees(price)} from wallet
       </button>
+      {wallet && wallet.balancePaise < price && <p className="st-muted">Your wallet has {rupees(wallet.balancePaise)}. <button className="st-link" onClick={openWallet}>Add money</button> (UPI, card or netbanking), then make your portraits.</p>}
       <ul className="st-jobs">
         {jobs.map((j) => (
           <li key={j.id}>
@@ -676,21 +729,31 @@ function VideoTab({ inv, wallet, run, busy }) {
   );
 }
 
-function PublishTab({ inv, account, wallet, template, run, busy, reload, onWallet }) {
+function PublishTab({ inv, account, template, run, busy, reload, pricing }) {
   const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
+  const [plan, setPlan] = useState("GUESTS");
   const [check, setCheck] = useState(null);
-  const [key] = useState(newKey);
+  const [note, setNote] = useState("");
   useEffect(() => {
     if (inv.status === "PUBLISHED" || !handle) return undefined;
     const t = setTimeout(() => api.checkHandle(inv.id, handle).then(setCheck).catch(() => {}), 400);
     return () => clearTimeout(t);
   }, [handle, inv.id, inv.status]);
-  const price = (wallet?.pricesPaise?.PUBLISH || 0) + (template?.pricePaise || 0);
-  const short = wallet && wallet.balancePaise < price;
+  const extra = template?.pricePaise || 0;
+  const planPrice = (p) => (pricing?.plansPaise?.[p] || 0) + extra;
   const share = encodeURIComponent(`${(inv.brideName || "").split(" ")[0]} & ${(inv.groomName || "").split(" ")[0]} are getting married! Our invitation: ${inv.url}`);
+  const pay = (purpose, chosenPlan, chosenHandle) => run(async () => {
+    const result = await payWith(await api.checkout(inv.id, purpose, chosenPlan, chosenHandle));
+    if (result?.publishProblem) setNote(`Paid ✓. ${result.publishProblem}`);
+    reload();
+  });
 
+  if (!owner) {
+    const o = inv.members.find((m) => m.role === "OWNER");
+    return <div className="st-card"><h3>Ready for the couple</h3><p>Only {o?.name || o?.email || "the couple"} can pay and publish. Tell them the card is ready; they sign in at dalaillama.in/invite-studio with {o?.email || "their email"}.</p></div>;
+  }
   if (inv.status === "PUBLISHED") {
     return (
       <div className="st-card st-live">
@@ -700,28 +763,47 @@ function PublishTab({ inv, account, wallet, template, run, busy, reload, onWalle
           <button className="st-secondary" onClick={() => navigator.clipboard?.writeText(inv.url)}>Copy link</button>
           <a className="st-wa" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
         </div>
-        <p className="st-muted">Live until {new Date(inv.expiresAt).toLocaleDateString("en-IN", { dateStyle: "long" })}. Send each guest their personal link from the Guests tab, so they see only the functions they're invited to.</p>
-        <button className="st-link" disabled={busy} onClick={() => run(async () => { await api.extend(inv.id, newKey()); reload(); })}>Keep it live 6 more months · {rupees(wallet?.pricesPaise?.EXTEND)}</button>
+        {inv.plan === "GUESTS"
+          ? <p className="st-muted">Send each guest their own card (their name, only their functions) from the Guests tab.</p>
+          : <div className="st-card st-upsell"><b>Send a personal card to every guest</b><p className="st-muted">Guest list, each guest's name on their card, only the functions they're invited to, WhatsApp sending and who opened / replied.</p>
+              <button className="st-primary" disabled={busy} onClick={() => pay("UPGRADE")}>Add the guest tool · {rupees((pricing?.plansPaise?.GUESTS || 0) - (pricing?.plansPaise?.LINK || 0))}</button></div>}
+        <p className="st-muted">Live until {new Date(inv.expiresAt).toLocaleDateString("en-IN", { dateStyle: "long" })}.</p>
+        <button className="st-link" disabled={busy} onClick={() => pay("EXTEND")}>Keep it live 6 more months · {rupees(pricing?.pricesPaise?.EXTEND)}</button>
       </div>
     );
   }
-  if (!owner) {
-    const o = inv.members.find((m) => m.role === "OWNER");
-    return <div className="st-card"><h3>Ready for the couple</h3><p>Only {o?.name || o?.email || "the couple"} can publish and pay. Tell them the card is ready; they sign in at dalaillama.in/invite-studio with {o?.email || "their email"}.</p></div>;
-  }
+  const handleOk = !check || check.available;
   return (
     <div className="st-card">
       <h3>Choose your link</h3>
       <div className="st-handle"><span>dalaillama.in/w/</span><input value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} maxLength={48} /></div>
       {check && (check.available ? <p className="st-ok">✓ {check.handle} is yours if you publish now</p> : (
         <div><p className="st-error">{check.problem === "TAKEN" ? "Taken." : check.problem === "RESERVED" ? "That word is reserved." : "Use letters, numbers and single hyphens (3 to 48)."} Try:</p>
-          <div className="st-chips">{check.suggestions.map((s) => <button key={s} type="button" onClick={() => setHandle(s)}>{s}</button>)}</div></div>
+          <div className="st-chips">{check.suggestions.map((x) => <button key={x} type="button" onClick={() => setHandle(x)}>{x}</button>)}</div></div>
       ))}
-      <p>Publishing costs <b>{rupees(price)}</b>{template?.pricePaise ? ` (includes ${rupees(template.pricePaise)} for ${template.name})` : ""}. It includes your link, guest list, personal guest links and RSVPs. AI portraits and AI videos are paid separately from your wallet. The link stays live until 60 days after your last function.</p>
-      {short ? (
-        <button className="st-primary" onClick={onWallet}>Add {rupees(price - wallet.balancePaise)} to your wallet</button>
+      {note && <p className="st-ok">{note}</p>}
+      {inv.plan ? (
+        <>
+          <p className="st-ok">Paid ✓ Pick a free link and publish.</p>
+          <button className="st-primary" disabled={busy || !handleOk} onClick={() => run(async () => { await api.publish(inv.id, check?.handle || handle, newKey()); reload(); })}>Publish</button>
+        </>
       ) : (
-        <button className="st-primary" disabled={busy || (check && !check.available)} onClick={() => run(async () => { await api.publish(inv.id, check?.handle || handle, key); reload(); onWallet(false); })}>Publish · {rupees(price)}</button>
+        <>
+          <h3>Choose your plan</h3>
+          <div className="st-plans">
+            <button type="button" className={plan === "LINK" ? "on" : ""} onClick={() => setPlan("LINK")}>
+              <b>Your card + link</b><span className="st-price">{rupees(planPrice("LINK"))}</span>
+              <small>Your card goes live at your own link. You share it on WhatsApp yourself. Guests RSVP and open maps.</small>
+            </button>
+            <button type="button" className={plan === "GUESTS" ? "on" : ""} onClick={() => setPlan("GUESTS")}>
+              <b>Card + guest tool</b><span className="st-price">{rupees(planPrice("GUESTS"))}</span>
+              <small>Everything above, plus your guest list: each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied.</small>
+            </button>
+          </div>
+          {extra > 0 && <p className="st-muted">Includes {rupees(extra)} for the {template.name} design.</p>}
+          <button className="st-primary" disabled={busy || !handleOk} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
+          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.</p>
+        </>
       )}
     </div>
   );
@@ -740,7 +822,7 @@ function RsvpTab({ inv }) {
 
 // ---- editor -----------------------------------------------------------------------------------
 
-function Editor({ id, account, templates, wallet, refreshWallet, openWallet, back }) {
+function Editor({ id, account, templates, pricing, wallet, refreshWallet, openWallet, back }) {
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState("design");
   const [showPreview, setShowPreview] = useState(false);
@@ -759,7 +841,7 @@ function Editor({ id, account, templates, wallet, refreshWallet, openWallet, bac
   }), [inv, template]);
 
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
-  const props = { inv, account, run, busy, reload, save, wallet };
+  const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet };
   return (
     <div className="st-editor">
       <div className="st-pane">
@@ -780,7 +862,7 @@ function Editor({ id, account, templates, wallet, refreshWallet, openWallet, bac
           {tab === "guests" && <GuestsTab {...props} />}
           {tab === "portraits" && <PortraitsTab {...props} reload={() => { reload(); refreshWallet(); }} />}
           {tab === "video" && <VideoTab {...props} />}
-          {tab === "publish" && <PublishTab {...props} template={template} reload={() => { reload(); refreshWallet(); }} onWallet={(open = true) => (open ? openWallet() : refreshWallet())} />}
+          {tab === "publish" && <PublishTab {...props} template={template} />}
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}
         </div>
@@ -820,10 +902,12 @@ export default function InviteStudio() {
   const [view, setView] = useState({ name: "home" });
   const [wallet, setWallet] = useState(null);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [pricing, setPricing] = useState(null);
 
   useEffect(() => {
     document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
+    api.pricing().then(setPricing).catch(() => {});
     if (session.get()) api.me().then(setAccount).catch(() => session.clear()).finally(() => setChecking(false));
   }, []);
   const refreshWallet = useCallback(() => api.wallet().then(setWallet).catch(() => {}), []);
@@ -848,11 +932,13 @@ export default function InviteStudio() {
       <header className="st-header">
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <div className="st-actions">
-          {wallet && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
-          <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>
+          {/* A creator never pays: the couple's card and AI are charged to the couple. */}
+          {wallet && !account.creatorUserId && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
+          {!session.isCreator() && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
         </div>
       </header>
       <main className="st-main">
+        {view.name === "home" && account.creatorUserId && <CreatorRequests onTaken={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
         {view.name === "home" && (
           <div>
             <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
@@ -873,7 +959,7 @@ export default function InviteStudio() {
           </div>
         )}
         {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
-        {view.name === "edit" && <Editor id={view.id} account={account} templates={templates} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
+        {view.name === "edit" && <Editor id={view.id} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
       </main>
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
     </div>

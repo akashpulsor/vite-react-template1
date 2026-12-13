@@ -365,3 +365,12 @@
   .st-demo-stage .st-phone { height: 100%; }
   .st-demo-bar { position: relative; z-index: 2; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
+
+/* plans and upsell */
+.st-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 14px; }
+.st-plans button { text-align: left; padding: 14px; border-radius: 14px; border: 2px solid #efe3e8; background: #fff; font: inherit; color: #2a0f1e; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.st-plans button.on { border-color: #7a1f4a; background: #fff7fb; }
+.st-plans .st-price { font-size: 1.5rem; font-weight: 800; color: #7a1f4a; }
+.st-plans small { color: #6d5d65; line-height: 1.4; }
+.st-upsell { background: #fff9ef; border-color: #f0dfb8; }
+@media (max-width: 640px) { .st-plans { grid-template-columns: 1fr; } }
