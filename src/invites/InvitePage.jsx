@@ -1,13 +1,37 @@
 import { useEffect, useState } from "react";
 import InviteView from "./InviteView.jsx";
 import { api } from "./inviteApi.js";
+import { sampleCard } from "./demo.js";
 import "./invites.css";
 
 // dalaillama.in/w/<link>[?g=<guest>]. The Worker sends links that makers published by hand
 // straight on; every other /w/ link lands here and is read from the invitation studio.
 const guestKey = (handle) => `inv_guest_${handle}`;
 
+/** The sample card (dalaillama.in/w/demo): a real design, a sample couple and family, nothing saved. */
+function SampleCard() {
+  const [invite, setInvite] = useState(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    api.templates("INVITATION").then((list) => {
+      const template = list.find((t) => t.code === q.get("design")) || list.find((t) => t.code === "shubh-aarambh") || list[0];
+      const opts = {};
+      if (q.get("lang")) opts.lang = q.get("lang");
+      if (q.get("photo")) opts.photo = q.get("photo");
+      setInvite(sampleCard(template, opts));
+      document.title = "Ananya & Kabir | Sample wedding invitation";
+    });
+  }, []);
+  if (!invite) return <div className="inv-message"><div className="inv-spinner" aria-label="Loading" /></div>;
+  return <InviteView invite={invite} onRsvp={async () => ({})} />;
+}
+
 export default function InvitePage({ handle }) {
+  if (handle === "demo") return <SampleCard />;
+  return <LiveCard handle={handle} />;
+}
+
+function LiveCard({ handle }) {
   const [invite, setInvite] = useState(null);
   const [error, setError] = useState(null);
   const params = new URLSearchParams(window.location.search);

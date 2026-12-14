@@ -7,17 +7,17 @@ import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.
 // is what guests get).
 
 const WORDS = {
-  en: { invite: "Together with their families", request: "request the pleasure of your company", weds: "weds", events: "Celebrations", venue: "Venue", map: "Open map", dress: "Dress code", rsvp: "We would be honoured by your presence", yes: "Joyfully yes", no: "Sadly no", maybe: "Maybe", gallery: "Moments", story: "Our story", family: "Families", days: "days to go", thanks: "Thank you! Your answer is saved." },
-  hi: { invite: "सपरिवार", request: "आपको सादर आमंत्रित करते हैं", weds: "संग", events: "शुभ अवसर", venue: "स्थान", map: "नक्शा खोलें", dress: "पोशाक", rsvp: "आपकी उपस्थिति प्रार्थनीय है", yes: "ज़रूर आएँगे", no: "नहीं आ पाएँगे", maybe: "शायद", gallery: "यादें", story: "हमारी कहानी", family: "परिवार", days: "दिन शेष", thanks: "धन्यवाद! आपका उत्तर मिल गया।" },
-  gu: { invite: "સપરિવાર", request: "આપને સાદર આમંત્રણ પાઠવે છે", weds: "સંગ", events: "શુભ પ્રસંગો", venue: "સ્થળ", map: "નકશો ખોલો", dress: "પોશાક", rsvp: "આપની ઉપસ્થિતિ પ્રાર્થનીય છે", yes: "ચોક્કસ આવીશું", no: "નહીં આવી શકીએ", maybe: "કદાચ", gallery: "યાદો", story: "અમારી વાર્તા", family: "પરિવાર", days: "દિવસ બાકી", thanks: "આભાર! આપનો જવાબ મળી ગયો." },
-  mr: { invite: "सहकुटुंब", request: "आपणास सस्नेह निमंत्रण देत आहेत", weds: "आणि", events: "शुभ प्रसंग", venue: "स्थळ", map: "नकाशा उघडा", dress: "पोशाख", rsvp: "आपली उपस्थिती प्रार्थनीय आहे", yes: "नक्की येऊ", no: "येऊ शकत नाही", maybe: "कदाचित", gallery: "आठवणी", story: "आमची गोष्ट", family: "कुटुंब", days: "दिवस बाकी", thanks: "धन्यवाद! आपले उत्तर मिळाले." },
-  pa: { invite: "ਸਪਰਿਵਾਰ", request: "ਆਪ ਜੀ ਨੂੰ ਸਾਦਰ ਸੱਦਾ ਦਿੰਦੇ ਹਨ", weds: "ਸੰਗ", events: "ਸ਼ੁਭ ਮੌਕੇ", venue: "ਸਥਾਨ", map: "ਨਕਸ਼ਾ ਖੋਲ੍ਹੋ", dress: "ਪੁਸ਼ਾਕ", rsvp: "ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੇ ਲਈ ਮਾਣ ਹੈ", yes: "ਜ਼ਰੂਰ ਆਵਾਂਗੇ", no: "ਨਹੀਂ ਆ ਸਕਾਂਗੇ", maybe: "ਸ਼ਾਇਦ", gallery: "ਯਾਦਾਂ", story: "ਸਾਡੀ ਕਹਾਣੀ", family: "ਪਰਿਵਾਰ", days: "ਦਿਨ ਬਾਕੀ", thanks: "ਧੰਨਵਾਦ! ਤੁਹਾਡਾ ਜਵਾਬ ਮਿਲ ਗਿਆ।" },
-  bn: { invite: "সপরিবারে", request: "আপনাকে সাদর আমন্ত্রণ জানাচ্ছেন", weds: "ও", events: "শুভ অনুষ্ঠান", venue: "স্থান", map: "মানচিত্র খুলুন", dress: "পোশাক", rsvp: "আপনার উপস্থিতি একান্ত কাম্য", yes: "অবশ্যই আসব", no: "আসতে পারব না", maybe: "হয়তো", gallery: "স্মৃতি", story: "আমাদের গল্প", family: "পরিবার", days: "দিন বাকি", thanks: "ধন্যবাদ! আপনার উত্তর পেয়েছি।" },
-  ta: { invite: "குடும்பத்துடன்", request: "தங்களை அன்புடன் அழைக்கிறோம்", weds: "மற்றும்", events: "சுப நிகழ்வுகள்", venue: "இடம்", map: "வரைபடம்", dress: "உடை", rsvp: "தங்கள் வருகையை அன்புடன் எதிர்பார்க்கிறோம்", yes: "நிச்சயம் வருவோம்", no: "வர இயலாது", maybe: "ஒருவேளை", gallery: "நினைவுகள்", story: "எங்கள் கதை", family: "குடும்பம்", days: "நாட்கள் உள்ளன", thanks: "நன்றி! உங்கள் பதில் கிடைத்தது." },
-  te: { invite: "సకుటుంబ సపరివార సమేతంగా", request: "మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము", weds: "మరియు", events: "శుభ కార్యక్రమాలు", venue: "వేదిక", map: "మ్యాప్ తెరవండి", dress: "దుస్తులు", rsvp: "మీ రాక మాకు ఎంతో ఆనందం", yes: "తప్పకుండా వస్తాము", no: "రాలేము", maybe: "బహుశా", gallery: "జ్ఞాపకాలు", story: "మా కథ", family: "కుటుంబం", days: "రోజులు మిగిలాయి", thanks: "ధన్యవాదాలు! మీ సమాధానం అందింది." },
-  ml: { invite: "കുടുംബസമേതം", request: "നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു", weds: "ഒപ്പം", events: "ശുഭ ചടങ്ങുകൾ", venue: "വേദി", map: "മാപ്പ് തുറക്കുക", dress: "വേഷം", rsvp: "നിങ്ങളുടെ സാന്നിധ്യം ഞങ്ങൾക്ക് സന്തോഷം", yes: "തീർച്ചയായും വരും", no: "വരാൻ കഴിയില്ല", maybe: "ഒരുപക്ഷേ", gallery: "ഓർമ്മകൾ", story: "ഞങ്ങളുടെ കഥ", family: "കുടുംബം", days: "ദിവസം ബാക്കി", thanks: "നന്ദി! നിങ്ങളുടെ മറുപടി ലഭിച്ചു." },
-  kn: { invite: "ಸಕುಟುಂಬ ಸಮೇತ", request: "ತಮ್ಮನ್ನು ಆದರದಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ", weds: "ಮತ್ತು", events: "ಶುಭ ಸಮಾರಂಭಗಳು", venue: "ಸ್ಥಳ", map: "ನಕ್ಷೆ ತೆರೆಯಿರಿ", dress: "ಉಡುಪು", rsvp: "ತಮ್ಮ ಉಪಸ್ಥಿತಿ ಪ್ರಾರ್ಥನೀಯ", yes: "ಖಂಡಿತ ಬರುತ್ತೇವೆ", no: "ಬರಲಾಗುವುದಿಲ್ಲ", maybe: "ಬಹುಶಃ", gallery: "ನೆನಪುಗಳು", story: "ನಮ್ಮ ಕಥೆ", family: "ಕುಟುಂಬ", days: "ದಿನಗಳು ಬಾಕಿ", thanks: "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಉತ್ತರ ಸಿಕ್ಕಿದೆ." },
-  ur: { invite: "مع اہل و عیال", request: "آپ کو بصد احترام مدعو کرتے ہیں", weds: "سنگ", events: "تقریبات", venue: "مقام", map: "نقشہ کھولیں", dress: "لباس", rsvp: "آپ کی تشریف آوری ہمارے لیے باعثِ مسرت ہوگی", yes: "ضرور آئیں گے", no: "نہیں آ سکیں گے", maybe: "شاید", gallery: "یادیں", story: "ہماری کہانی", family: "خاندان", days: "دن باقی", thanks: "شکریہ! آپ کا جواب مل گیا۔" },
+  en: { invite: "Together with their families", request: "request the pleasure of your company", weds: "weds", events: "Celebrations", venue: "Venue", map: "Open map", dress: "Dress code", rsvp: "We would be honoured by your presence", yes: "Joyfully yes", no: "Sadly no", maybe: "Maybe", gallery: "Moments", story: "Our story", family: "Families", days: "days to go", thanks: "Thank you! Your answer is saved.", open: "Tap to open" },
+  hi: { invite: "सपरिवार", request: "आपको सादर आमंत्रित करते हैं", weds: "संग", events: "शुभ अवसर", venue: "स्थान", map: "नक्शा खोलें", dress: "पोशाक", rsvp: "आपकी उपस्थिति प्रार्थनीय है", yes: "ज़रूर आएँगे", no: "नहीं आ पाएँगे", maybe: "शायद", gallery: "यादें", story: "हमारी कहानी", family: "परिवार", days: "दिन शेष", thanks: "धन्यवाद! आपका उत्तर मिल गया।", open: "खोलने के लिए छुएँ" },
+  gu: { invite: "સપરિવાર", request: "આપને સાદર આમંત્રણ પાઠવે છે", weds: "સંગ", events: "શુભ પ્રસંગો", venue: "સ્થળ", map: "નકશો ખોલો", dress: "પોશાક", rsvp: "આપની ઉપસ્થિતિ પ્રાર્થનીય છે", yes: "ચોક્કસ આવીશું", no: "નહીં આવી શકીએ", maybe: "કદાચ", gallery: "યાદો", story: "અમારી વાર્તા", family: "પરિવાર", days: "દિવસ બાકી", thanks: "આભાર! આપનો જવાબ મળી ગયો.", open: "ખોલવા માટે સ્પર્શ કરો" },
+  mr: { invite: "सहकुटुंब", request: "आपणास सस्नेह निमंत्रण देत आहेत", weds: "आणि", events: "शुभ प्रसंग", venue: "स्थळ", map: "नकाशा उघडा", dress: "पोशाख", rsvp: "आपली उपस्थिती प्रार्थनीय आहे", yes: "नक्की येऊ", no: "येऊ शकत नाही", maybe: "कदाचित", gallery: "आठवणी", story: "आमची गोष्ट", family: "कुटुंब", days: "दिवस बाकी", thanks: "धन्यवाद! आपले उत्तर मिळाले.", open: "उघडण्यासाठी स्पर्श करा" },
+  pa: { invite: "ਸਪਰਿਵਾਰ", request: "ਆਪ ਜੀ ਨੂੰ ਸਾਦਰ ਸੱਦਾ ਦਿੰਦੇ ਹਨ", weds: "ਸੰਗ", events: "ਸ਼ੁਭ ਮੌਕੇ", venue: "ਸਥਾਨ", map: "ਨਕਸ਼ਾ ਖੋਲ੍ਹੋ", dress: "ਪੁਸ਼ਾਕ", rsvp: "ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੇ ਲਈ ਮਾਣ ਹੈ", yes: "ਜ਼ਰੂਰ ਆਵਾਂਗੇ", no: "ਨਹੀਂ ਆ ਸਕਾਂਗੇ", maybe: "ਸ਼ਾਇਦ", gallery: "ਯਾਦਾਂ", story: "ਸਾਡੀ ਕਹਾਣੀ", family: "ਪਰਿਵਾਰ", days: "ਦਿਨ ਬਾਕੀ", thanks: "ਧੰਨਵਾਦ! ਤੁਹਾਡਾ ਜਵਾਬ ਮਿਲ ਗਿਆ।", open: "ਖੋਲ੍ਹਣ ਲਈ ਛੂਹੋ" },
+  bn: { invite: "সপরিবারে", request: "আপনাকে সাদর আমন্ত্রণ জানাচ্ছেন", weds: "ও", events: "শুভ অনুষ্ঠান", venue: "স্থান", map: "মানচিত্র খুলুন", dress: "পোশাক", rsvp: "আপনার উপস্থিতি একান্ত কাম্য", yes: "অবশ্যই আসব", no: "আসতে পারব না", maybe: "হয়তো", gallery: "স্মৃতি", story: "আমাদের গল্প", family: "পরিবার", days: "দিন বাকি", thanks: "ধন্যবাদ! আপনার উত্তর পেয়েছি।", open: "খুলতে ছুঁয়ে দেখুন" },
+  ta: { invite: "குடும்பத்துடன்", request: "தங்களை அன்புடன் அழைக்கிறோம்", weds: "மற்றும்", events: "சுப நிகழ்வுகள்", venue: "இடம்", map: "வரைபடம்", dress: "உடை", rsvp: "தங்கள் வருகையை அன்புடன் எதிர்பார்க்கிறோம்", yes: "நிச்சயம் வருவோம்", no: "வர இயலாது", maybe: "ஒருவேளை", gallery: "நினைவுகள்", story: "எங்கள் கதை", family: "குடும்பம்", days: "நாட்கள் உள்ளன", thanks: "நன்றி! உங்கள் பதில் கிடைத்தது.", open: "திறக்க தொடவும்" },
+  te: { invite: "సకుటుంబ సపరివార సమేతంగా", request: "మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము", weds: "మరియు", events: "శుభ కార్యక్రమాలు", venue: "వేదిక", map: "మ్యాప్ తెరవండి", dress: "దుస్తులు", rsvp: "మీ రాక మాకు ఎంతో ఆనందం", yes: "తప్పకుండా వస్తాము", no: "రాలేము", maybe: "బహుశా", gallery: "జ్ఞాపకాలు", story: "మా కథ", family: "కుటుంబం", days: "రోజులు మిగిలాయి", thanks: "ధన్యవాదాలు! మీ సమాధానం అందింది.", open: "తెరవడానికి తాకండి" },
+  ml: { invite: "കുടുംബസമേതം", request: "നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു", weds: "ഒപ്പം", events: "ശുഭ ചടങ്ങുകൾ", venue: "വേദി", map: "മാപ്പ് തുറക്കുക", dress: "വേഷം", rsvp: "നിങ്ങളുടെ സാന്നിധ്യം ഞങ്ങൾക്ക് സന്തോഷം", yes: "തീർച്ചയായും വരും", no: "വരാൻ കഴിയില്ല", maybe: "ഒരുപക്ഷേ", gallery: "ഓർമ്മകൾ", story: "ഞങ്ങളുടെ കഥ", family: "കുടുംബം", days: "ദിവസം ബാക്കി", thanks: "നന്ദി! നിങ്ങളുടെ മറുപടി ലഭിച്ചു.", open: "തുറക്കാൻ തൊടുക" },
+  kn: { invite: "ಸಕುಟುಂಬ ಸಮೇತ", request: "ತಮ್ಮನ್ನು ಆದರದಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ", weds: "ಮತ್ತು", events: "ಶುಭ ಸಮಾರಂಭಗಳು", venue: "ಸ್ಥಳ", map: "ನಕ್ಷೆ ತೆರೆಯಿರಿ", dress: "ಉಡುಪು", rsvp: "ತಮ್ಮ ಉಪಸ್ಥಿತಿ ಪ್ರಾರ್ಥನೀಯ", yes: "ಖಂಡಿತ ಬರುತ್ತೇವೆ", no: "ಬರಲಾಗುವುದಿಲ್ಲ", maybe: "ಬಹುಶಃ", gallery: "ನೆನಪುಗಳು", story: "ನಮ್ಮ ಕಥೆ", family: "ಕುಟುಂಬ", days: "ದಿನಗಳು ಬಾಕಿ", thanks: "ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಉತ್ತರ ಸಿಕ್ಕಿದೆ.", open: "ತೆರೆಯಲು ಸ್ಪರ್ಶಿಸಿ" },
+  ur: { invite: "مع اہل و عیال", request: "آپ کو بصد احترام مدعو کرتے ہیں", weds: "سنگ", events: "تقریبات", venue: "مقام", map: "نقشہ کھولیں", dress: "لباس", rsvp: "آپ کی تشریف آوری ہمارے لیے باعثِ مسرت ہوگی", yes: "ضرور آئیں گے", no: "نہیں آ سکیں گے", maybe: "شاید", gallery: "یادیں", story: "ہماری کہانی", family: "خاندان", days: "دن باقی", thanks: "شکریہ! آپ کا جواب مل گیا۔", open: "کھولنے کے لیے چھوئیں" },
 };
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -263,7 +263,40 @@ function CardMusic({ src, preview }) {
   );
 }
 
+/** The card arrives in an envelope: the guest taps the seal, the flap opens, the card rises out
+ * and the envelope falls away. That first tap also starts the card's music. Skipped in the
+ * studio preview; with reduced motion the envelope simply fades. */
+function Envelope({ invite, w, onOpen }) {
+  const [state, setState] = useState("closed");
+  const initials = `${(firstName(invite.brideName) || "B")[0]}${(firstName(invite.groomName) || "G")[0]}`;
+  const dear = invite.guest?.name;
+  function open() {
+    if (state !== "closed") return;
+    setState("opening");
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => { setState("gone"); onOpen(); }, reduced ? 300 : 2300);
+  }
+  if (state === "gone") return null;
+  return (
+    <div className={`inv-envelope ${state}`} onClick={open} role="button" tabIndex={0} aria-label={w.open}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}>
+      <div className="inv-env-stage">
+        {dear && <p className="inv-env-dear">{dear}</p>}
+        <div className="inv-env">
+          <div className="inv-env-back" />
+          <div className="inv-env-letter"><span>{firstName(invite.brideName)} <em>&</em> {firstName(invite.groomName)}</span></div>
+          <div className="inv-env-front" />
+          <div className="inv-env-flap" />
+          <div className="inv-env-seal">{initials}</div>
+        </div>
+        <p className="inv-env-tap">{w.open}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function InviteView({ invite, onRsvp, preview = false }) {
+  const [opened, setOpened] = useState(preview);
   const spec = invite.template?.spec || {};
   const look = lookOf(invite.design);
   const layout = layoutOf(spec.motif);
@@ -285,6 +318,7 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
 
   return (
     <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
+      {!opened && <Envelope invite={invite} w={w} onOpen={() => setOpened(true)} />}
       <Particles motion={spec.motion} colour={colours.accent} />
       {invite.music?.url && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}

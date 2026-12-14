@@ -50,3 +50,29 @@ export function demoInvite(template, palette) {
     expiresAt: null,
   };
 }
+
+// dalaillama.in/w/demo: a full sample card for ads and for couples to try, with a guest's own
+// link (the Sharma family) so the RSVP can be shown. Nothing is saved. ?design=<code>,
+// ?lang=<code> and ?photo=<url> swap the design, language and couple photo.
+export const SAMPLE_PHOTO = "https://images.unsplash.com/photo-1630526720753-aa4e71acf67d?w=900&q=80&fm=jpg&fit=crop";
+
+export function sampleCard(template, { lang = "hi", photo = SAMPLE_PHOTO } = {}) {
+  const card = demoInvite(template);
+  const cover = { id: "c", kind: "COUPLE", url: photo };
+  return {
+    ...card,
+    languages: [lang],
+    weddingCity: "Jaipur",
+    hashtag: "AnKaBandhan",
+    cover,
+    photos: [cover],
+    events: [
+      { id: "e1", type: "HALDI", title: "Haldi", startsAt: at(30, 10), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur" },
+      { id: "e2", type: "MEHNDI", title: "Mehndi", startsAt: at(30, 16), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur", dressCode: "Greens and pinks" },
+      { id: "e3", type: "SANGEET", title: "Sangeet", startsAt: at(30, 20), venueName: "Shiv Vilas Resort", venueAddress: "Delhi Road, Jaipur" },
+      { id: "e4", type: "WEDDING", title: "Shubh Vivah", startsAt: at(31, 19), venueName: "Shiv Vilas Resort", venueAddress: "Delhi Road, Jaipur" },
+      { id: "e5", type: "RECEPTION", title: "Reception", startsAt: at(32, 20), venueName: "Rambagh Lawns", venueAddress: "Bhawani Singh Road, Jaipur" },
+    ],
+    guest: { name: "Sharma Family", partySize: 4, rsvps: [] },
+  };
+}
