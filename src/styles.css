@@ -2446,9 +2446,10 @@ button.pricing-card-link {
   .topbar-compact .nav-compact a.nav-cta { padding: 8px 14px; }
 }
 
-.wedding-plans{border:0;padding:0;margin:0 0 6px;display:grid;gap:8px}
-.wedding-plans legend{font-weight:600;margin-bottom:8px}
-.wedding-plan{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;cursor:pointer}
-.wedding-plan.on{border-color:#a98bff;background:rgba(169,139,255,.1)}
-.wedding-plan span{flex:1}
-.wedding-plan strong{white-space:nowrap}
+.wedding-plans{border:0;padding:0;margin:0 0 6px;display:grid;gap:8px;min-width:0}
+.wedding-plans legend{font-weight:600;margin-bottom:8px;padding:0}
+.lead-form .wedding-plan{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;cursor:pointer;color:#e2e8f0;font-size:14px;font-weight:600}
+.lead-form .wedding-plan input{width:18px;height:18px;margin:0;padding:0;flex:none;border:0;box-shadow:none;background:none;accent-color:#a98bff}
+.lead-form .wedding-plan.on{border-color:#a98bff;background:rgba(169,139,255,.12)}
+.lead-form .wedding-plan span{flex:1;text-transform:none;letter-spacing:normal}
+.lead-form .wedding-plan strong{white-space:nowrap}
