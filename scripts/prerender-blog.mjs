@@ -294,6 +294,14 @@ await writeFile(
   )
 );
 
+// The wedding page is where the wedding ads land: it gets its own first paint (headline, price and
+// the two ways to ask), so visitors never see the brand home page while the app loads.
+await mkdir(path.join(distDir, "wedding-invitation-video"), { recursive: true });
+await writeFile(
+  path.join(distDir, "wedding-invitation-video", "index.html"),
+  buildPage(template, weddingSeo(), renderShell(renderWeddingPage()))
+);
+
 await mkdir(path.join(distDir, "short-video-editor"), { recursive: true });
 await writeFile(
   path.join(distDir, "short-video-editor", "index.html"),
@@ -458,6 +466,35 @@ function parseValue(value) {
       .filter(Boolean);
   }
   return value.replace(/^"|"$/g, "");
+}
+
+function weddingSeo() {
+  return {
+    title: "Digital Wedding Invitation at Your Own Link, Made With Your Photos | Dalaillama",
+    description: "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.",
+    path: "/wedding-invitation-video",
+    type: "website",
+    image: DEFAULT_SOCIAL_IMAGE,
+    imageAlt: "Dalaillama wedding invitations",
+  };
+}
+
+function renderWeddingPage() {
+  const whatsapp = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
+  return `
+    <article class="landing-page">
+      <section class="landing-section" id="hero" aria-label="Wedding invitation">
+        <div class="hero-copy">
+          <p class="kicker">Digital wedding invitation for WhatsApp</p>
+          <h1>Your wedding invitation, at your own link.</h1>
+          <div class="hero-body"><p>Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it. Hindi, English or your language. ₹1,999.</p></div>
+          <div class="hero-actions">
+            <a class="creator-primary hero-button" href="#request">Request my invitation</a>
+            <a class="creator-secondary hero-button whatsapp-button" href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+          </div>
+        </div>
+      </section>
+    </article>`;
 }
 
 function inviteAppSeo() {
