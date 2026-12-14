@@ -295,8 +295,33 @@ function Envelope({ invite, w, onOpen }) {
   );
 }
 
+/** As the card comes out of the envelope, marigold and rose petals shower down over it. */
+function PetalShower({ colours }) {
+  const [on, setOn] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setOn(false), 7000); return () => clearTimeout(t); }, []);
+  const petals = useMemo(() => Array.from({ length: 46 }, (_, i) => ({
+    left: (i * 37) % 100 + Math.random() * 3,
+    delay: Math.random() * 1.8,
+    dur: 3.2 + Math.random() * 2.4,
+    size: 10 + Math.random() * 12,
+    drift: (Math.random() - .5) * 120,
+    spin: (Math.random() > .5 ? 1 : -1) * (300 + Math.random() * 400),
+    hue: ["#ff9933", "#f6b81a", "#ffb703", "#e4405f", "#f7a1b5", colours.accent][i % 6],
+  })), [colours.accent]);
+  if (!on || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return null;
+  return (
+    <div className="inv-shower" aria-hidden="true">
+      {petals.map((p, i) => (
+        <i key={i} style={{ left: `${p.left}%`, width: p.size, height: p.size * 1.3, background: p.hue,
+          animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, "--drift": `${p.drift}px`, "--spin": `${p.spin}deg` }} />
+      ))}
+    </div>
+  );
+}
+
 export default function InviteView({ invite, onRsvp, preview = false }) {
   const [opened, setOpened] = useState(preview);
+  const [shower, setShower] = useState(false);
   const spec = invite.template?.spec || {};
   const look = lookOf(invite.design);
   const layout = layoutOf(spec.motif);
@@ -317,8 +342,9 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
   };
 
   return (
-    <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
-      {!opened && <Envelope invite={invite} w={w} onOpen={() => setOpened(true)} />}
+    <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}${shower ? " inv-revealed" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
+      {!opened && <Envelope invite={invite} w={w} onOpen={() => { setOpened(true); setShower(true); }} />}
+      {shower && <PetalShower colours={colours} />}
       <Particles motion={spec.motion} colour={colours.accent} />
       {invite.music?.url && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}

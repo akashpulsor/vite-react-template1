@@ -56,6 +56,16 @@ export function demoInvite(template, palette) {
 // ?lang=<code> and ?photo=<url> swap the design, language and couple photo.
 export const SAMPLE_PHOTO = "https://images.unsplash.com/photo-1630526720753-aa4e71acf67d?w=900&q=80&fm=jpg&fit=crop";
 
+const unsplash = (id) => `https://images.unsplash.com/${id}?w=700&q=75&fm=jpg&fit=crop`;
+// Free Unsplash licence photos (commercial use allowed), loaded from Unsplash, not copied here.
+const SAMPLE_MEMORIES = [
+  { id: "m1", kind: "MEMORY", url: unsplash("photo-1755234993813-054bc8c8a698"), caption: "Mehndi" },
+  { id: "m2", kind: "MEMORY", url: unsplash("photo-1771992228898-79342c9c1c39"), caption: "Haldi and marigolds" },
+  { id: "m3", kind: "MEMORY", url: unsplash("photo-1774020039205-7ea6e6eff43a"), caption: "The rings" },
+  { id: "m4", kind: "MEMORY", url: unsplash("photo-1774024050561-4ee0148c8526"), caption: "Saat janam ka bandhan" },
+  { id: "m5", kind: "MEMORY", url: unsplash("photo-1772127822552-ce9ef537bdcf"), caption: "Where we say yes" },
+];
+
 export function sampleCard(template, { lang = "hi", photo = SAMPLE_PHOTO } = {}) {
   const card = demoInvite(template);
   const cover = { id: "c", kind: "COUPLE", url: photo };
@@ -65,7 +75,7 @@ export function sampleCard(template, { lang = "hi", photo = SAMPLE_PHOTO } = {})
     weddingCity: "Jaipur",
     hashtag: "AnKaBandhan",
     cover,
-    photos: [cover],
+    photos: [cover, ...SAMPLE_MEMORIES],
     events: [
       { id: "e1", type: "HALDI", title: "Haldi", startsAt: at(30, 10), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur" },
       { id: "e2", type: "MEHNDI", title: "Mehndi", startsAt: at(30, 16), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur", dressCode: "Greens and pinks" },

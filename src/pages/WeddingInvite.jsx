@@ -151,6 +151,33 @@ const HEROES = {
   },
 };
 
+/** A live sample card in a phone: the envelope, the petal shower, the photos and the RSVP. */
+function SampleCard() {
+  const [round, setRound] = useState(0);
+  return (
+    <section className="landing-section split-section wedding-sample" id="sample">
+      <div>
+        <p className="kicker">See a sample</p>
+        <h2>Tap the envelope.</h2>
+        <p className="section-lede">This is a real invitation, made the way yours will be. Try it.</p>
+        <ol className="wedding-sample-steps">
+          <li><strong>It arrives sealed.</strong> Each family gets an envelope with their own name on it.</li>
+          <li><strong>Flowers fall as it opens.</strong> Marigold and rose petals shower over your photo.</li>
+          <li><strong>Your story in pictures.</strong> Your photos, mehndi, haldi and every function with a map.</li>
+          <li><strong>They reply on the card.</strong> One tap for each function, and you see who is coming.</li>
+        </ol>
+        <div className="hero-actions">
+          <a className="creator-primary hero-button" href="/w/demo" target="_blank" rel="noopener" data-ga-event="cta_click" data-ga-cta-location="wedding_sample" data-ga-cta-text="Open the sample card">Open the sample card</a>
+          <button type="button" className="creator-secondary hero-button" onClick={() => setRound(round + 1)} data-ga-event="cta_click" data-ga-cta-location="wedding_sample" data-ga-cta-text="Replay">Replay</button>
+        </div>
+      </div>
+      <div className="wedding-phone">
+        <iframe key={round} src="/w/demo" title="Sample wedding invitation: Ananya and Kabir" loading="lazy" />
+      </div>
+    </section>
+  );
+}
+
 function RsvpSection() {
   return (
     <section className="landing-section essay-section" id="rsvp">
@@ -200,6 +227,7 @@ export default function WeddingInvite({ focus = "default" }) {
         </div>
       </section>
 
+      <SampleCard />
       {focus === "rsvp" && <RsvpSection />}
       <section className="landing-section essay-section" id="included">
         <p className="kicker">What's in your invitation</p>
