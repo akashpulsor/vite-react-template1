@@ -1,12 +1,21 @@
 // Wedding invitation requests from /wedding-invitation-video (a consumer test, kept apart from
 // the brand request flow in tenant-service). Each request is saved in KV under wedding-request:* so
 // none is lost, then mailed to the owner through the landing-lead webhook when there is an email.
-// WhatsApp is the main contact, so a phone number is required and email is optional.
+// WhatsApp is the main contact, so a phone number is required and email is optional. Only couples
+// who pick a paid card can send one: the names, date, city and plan are required, so every request
+// is someone ready to pay.
 import { notifyLead } from "./lead-notify.js";
 
 const LIMITS = {
   name: 120, phone: 40, email: 180, coupleNames: 160, weddingDate: 40, city: 80,
-  language: 40, events: 200, message: 1000, website: 200, source: 60, gclid: 200,
+  language: 40, events: 200, message: 1000, website: 200, source: 60, gclid: 200, plan: 20,
+};
+
+/** The paid cards a couple can ask for. There is no free one. */
+export const WEDDING_PLANS = {
+  CARD: "Invitation card, Rs 1,999",
+  GUESTS: "Card + a personal link for every guest, Rs 2,999",
+  VIDEO: "Card + AI wedding video (quoted on WhatsApp)",
 };
 
 /** Only text, trimmed and cut to its limit, so a bad payload can never bloat KV. */
@@ -23,13 +32,17 @@ export function validateWeddingRequest(request) {
   if (!request.name) errors.push("Please add your name.");
   if (request.phone.replace(/\D/g, "").length < 10) errors.push("Please add a WhatsApp number we can reach.");
   if (request.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.push("That email doesn't look right.");
+  if (!request.coupleNames) errors.push("Please add the couple's names.");
+  if (!request.weddingDate) errors.push("Please add the wedding date.");
+  if (!request.city) errors.push("Please add the wedding city.");
+  if (!WEDDING_PLANS[request.plan]) errors.push("Please pick the invitation you want.");
   return errors;
 }
 
 /** The owner mail reuses the landing-lead shape; the name marks it as a wedding request. */
 export function toLeadRecord(id, createdAt, request, referer) {
   const details = [
-    "WEDDING INVITATION request (Rs 1,999). Reply on WhatsApp.",
+    `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "Rs 1,999"}. Reply on WhatsApp.`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
     request.city && `City: ${request.city}`,
@@ -64,7 +77,7 @@ export async function onWeddingRequestPost({ request, env, waitUntil }) {
     const referer = String(request.headers.get("referer") || "").slice(0, 500);
     await env.LEADS_KV.put(`wedding-request:${createdAt}:${id}`, JSON.stringify({
       id, ...wedding, createdAt, referer, country: request.cf?.country || "",
-    }), { metadata: { name: wedding.name, phone: wedding.phone, email: wedding.email, createdAt } });
+    }), { metadata: { name: wedding.name, phone: wedding.phone, email: wedding.email, plan: wedding.plan, createdAt } });
 
     if (wedding.email) {
       const mail = notifyLead(env, toLeadRecord(id, createdAt, wedding, referer));

@@ -2445,3 +2445,10 @@ button.pricing-card-link {
   .topbar-compact .nav-compact a { white-space: nowrap; font-size: 0.85rem; }
   .topbar-compact .nav-compact a.nav-cta { padding: 8px 14px; }
 }
+
+.wedding-plans{border:0;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.wedding-plans legend{font-weight:600;margin-bottom:8px}
+.wedding-plan{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;cursor:pointer}
+.wedding-plan.on{border-color:#a98bff;background:rgba(169,139,255,.1)}
+.wedding-plan span{flex:1}
+.wedding-plan strong{white-space:nowrap}
