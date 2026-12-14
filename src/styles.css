@@ -2454,9 +2454,38 @@ button.pricing-card-link {
 .lead-form .wedding-plan span{flex:1;text-transform:none;letter-spacing:normal}
 .lead-form .wedding-plan strong{white-space:nowrap}
 
-/* Wedding page: the live sample card in a phone frame. */
-.wedding-sample { align-items: center; }
-.wedding-sample-steps { margin: 18px 0 22px; padding-left: 20px; display: grid; gap: 10px; }
-.wedding-phone { justify-self: center; width: min(340px, 100%); aspect-ratio: 9 / 18.5; padding: 12px; border-radius: 44px;
-  background: #16110f; box-shadow: 0 30px 60px rgba(0,0,0,.28), inset 0 0 0 2px #3a302b; }
+/* Wedding page: the live sample card in a phone at the top, screenshots of it further down. */
+.wedding-hero-phone { justify-self: center; display: grid; justify-items: center; gap: 12px; width: 100%; }
+.wedding-phone { width: min(330px, 100%); aspect-ratio: 9 / 18.5; padding: 12px; border-radius: 44px;
+  background: #16110f; box-shadow: 0 30px 60px rgba(0,0,0,.35), 0 0 70px rgba(168, 85, 247, .18), inset 0 0 0 2px #3a302b; }
 .wedding-phone iframe { width: 100%; height: 100%; border: 0; border-radius: 32px; background: #fff8ec; display: block; }
+.wedding-phone-note { margin: 0; color: #cbd5e1; font-size: 14px; text-align: center; }
+.wedding-phone-note button.hero-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.wedding-sample, .wedding-rsvp { align-items: center; }
+.wedding-sample-steps { margin: 18px 0 24px; padding-left: 20px; display: grid; gap: 10px; color: #cbd5e1; }
+.wedding-sample-steps strong { color: #fff; }
+.wedding-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.wedding-shots figure, .wedding-rsvp-shot { margin: 0; text-align: center; }
+.wedding-shots figure:nth-child(2) { margin-top: 28px; }
+.wedding-shots img, .wedding-rsvp-shot img { width: 100%; height: auto; display: block; border-radius: 22px; border: 6px solid #16110f;
+  box-shadow: 0 20px 40px rgba(0,0,0,.35), 0 0 0 1px rgba(226, 232, 240, .12); }
+.wedding-shots figcaption, .wedding-rsvp-shot figcaption { margin-top: 10px; color: #cbd5e1; font-size: 13px; }
+.wedding-rsvp-shot { justify-self: center; width: min(290px, 100%); }
+.wedding-rsvp .crew-grid { margin-top: 24px; }
+@media (max-width: 860px) {
+  .wedding-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wedding-shots figure:nth-child(2) { margin-top: 14px; }
+  .wedding-shots figcaption { font-size: 11px; }
+}
+@media (min-width: 861px) { .wedding-rsvp { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); } }
+.wedding-prices { display: grid; gap: 10px; margin-top: 24px; max-width: 520px; }
+.wedding-prices div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, .12); background: rgba(255, 255, 255, .03); }
+.wedding-prices span { color: #fff; font-weight: 700; }
+.wedding-prices b { color: #e9d5ff; }
+.wedding-prices small { grid-column: 1 / -1; color: #94a3b8; font-size: 13px; }
+.wedding-next { margin: 22px 0 0; padding-left: 20px; display: grid; gap: 8px; color: #cbd5e1; max-width: 520px; }
+.wedding-next b { color: #fff; }
+.wedding-guide { display: flex; flex-direction: column; text-decoration: none; transition: border-color .2s, transform .2s; }
+.wedding-guide:hover { border-color: rgba(168, 85, 247, .5); transform: translateY(-2px); }
+.wedding-guide .hero-link { margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 700; }

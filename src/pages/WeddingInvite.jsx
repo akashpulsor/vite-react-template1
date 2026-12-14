@@ -41,6 +41,7 @@ const included = [
   ["Your family, in the right order", "Names of the couple, parents and grandparents, the blessing line and the opening your family uses."],
   ["Every event and venue", "Dates, times and venues for the wedding day, with the events you want listed."],
   ["Your language", "Hindi, English or a regional language, in the words your family uses."],
+  ["Envelope, flowers and music", "It opens from an envelope with the family's name, petals fall, and your song plays as guests scroll."],
 ];
 
 const steps = [
@@ -151,28 +152,48 @@ const HEROES = {
   },
 };
 
-/** A live sample card in a phone: the envelope, the petal shower, the photos and the RSVP. */
-function SampleCard() {
+/** The live sample card in a phone, for the top of the page. Replay starts it again. */
+function SamplePhone() {
   const [round, setRound] = useState(0);
+  return (
+    <div className="wedding-hero-phone">
+      <div className="wedding-phone">
+        <iframe key={round} src="/w/demo" title="Sample wedding invitation: Ananya and Kabir" />
+      </div>
+      <p className="wedding-phone-note">
+        A real sample: tap the envelope ·{" "}
+        <button type="button" className="hero-link" onClick={() => setRound(round + 1)} data-ga-event="cta_click" data-ga-cta-location="wedding_hero_phone" data-ga-cta-text="Replay">Replay</button>{" · "}
+        <a className="hero-link" href="/w/demo" target="_blank" rel="noopener" data-ga-event="cta_click" data-ga-cta-location="wedding_hero_phone" data-ga-cta-text="Open full screen">Open full screen</a>
+      </p>
+    </div>
+  );
+}
+
+const SAMPLE_SHOTS = [
+  ["/wedding/sample-petals.webp", "Petals fall as it opens"],
+  ["/wedding/sample-memories.webp", "Your memories on a rolling film"],
+  ["/wedding/sample-rsvp.webp", "They reply on the card"],
+];
+
+/** What guests go through, with screenshots from the sample card. */
+function SampleCard() {
   return (
     <section className="landing-section split-section wedding-sample" id="sample">
       <div>
-        <p className="kicker">See a sample</p>
-        <h2>Tap the envelope.</h2>
-        <p className="section-lede">This is a real invitation, made the way yours will be. Try it.</p>
+        <p className="kicker">What your guests see</p>
+        <h2>An invitation they will remember.</h2>
         <ol className="wedding-sample-steps">
           <li><strong>It arrives sealed.</strong> Each family gets an envelope with their own name on it.</li>
           <li><strong>Flowers fall as it opens.</strong> Marigold and rose petals shower over your photo.</li>
           <li><strong>Your story in pictures.</strong> Your photos, mehndi, haldi and every function with a map.</li>
           <li><strong>They reply on the card.</strong> One tap for each function, and you see who is coming.</li>
         </ol>
-        <div className="hero-actions">
-          <a className="creator-primary hero-button" href="/w/demo" target="_blank" rel="noopener" data-ga-event="cta_click" data-ga-cta-location="wedding_sample" data-ga-cta-text="Open the sample card">Open the sample card</a>
-          <button type="button" className="creator-secondary hero-button" onClick={() => setRound(round + 1)} data-ga-event="cta_click" data-ga-cta-location="wedding_sample" data-ga-cta-text="Replay">Replay</button>
-        </div>
+        <a className="creator-primary hero-button" href="/w/demo" target="_blank" rel="noopener" data-ga-event="cta_click" data-ga-cta-location="wedding_sample" data-ga-cta-text="Open the sample card">Open the sample card</a>
       </div>
-      <div className="wedding-phone">
-        <iframe key={round} src="/w/demo" title="Sample wedding invitation: Ananya and Kabir" loading="lazy" />
+      <div className="wedding-shots">
+        {SAMPLE_SHOTS.map(([src, label]) => (
+          <figure key={src}><img src={src} alt={label} loading="lazy" width="348" height="690" /><figcaption>{label}</figcaption></figure>
+        ))}
       </div>
     </section>
   );
@@ -180,7 +201,8 @@ function SampleCard() {
 
 function RsvpSection() {
   return (
-    <section className="landing-section essay-section" id="rsvp">
+    <section className="landing-section split-section wedding-rsvp" id="rsvp">
+      <div>
       <p className="kicker">RSVP</p>
       <h2>Know who is coming, function by function.</h2>
       <div className="crew-grid crew-grid-two crew-grid-pairs">
@@ -191,6 +213,11 @@ function RsvpSection() {
           </div>
         ))}
       </div>
+      </div>
+      <figure className="wedding-rsvp-shot">
+        <img src="/wedding/sample-couple.webp" alt="The couple's list of who is coming to each function" loading="lazy" width="348" height="690" />
+        <figcaption>What you see: every family and function in one list</figcaption>
+      </figure>
     </section>
   );
 }
@@ -212,7 +239,7 @@ export default function WeddingInvite({ focus = "default" }) {
 
   return (
     <article className="landing-page">
-      <section className="landing-section" id="hero" aria-label="Wedding invitation">
+      <section className="landing-hero" id="hero" aria-label="Wedding invitation">
         <div className="hero-copy">
           <p className="kicker">{hero.kicker}</p>
           <h1>{hero.title}</h1>
@@ -225,14 +252,15 @@ export default function WeddingInvite({ focus = "default" }) {
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
         </div>
+        <SamplePhone />
       </section>
 
       <SampleCard />
       {focus === "rsvp" && <RsvpSection />}
-      <section className="landing-section essay-section" id="included">
+      <section className="landing-section" id="included">
         <p className="kicker">What's in your invitation</p>
         <h2>Personal, not a template with your name pasted in.</h2>
-        <div className="crew-grid crew-grid-two crew-grid-pairs">
+        <div className="crew-grid">
           {included.map(([title, body]) => (
             <div className="crew-card creator-panel-muted" key={title}>
               <h3>{title}</h3>
@@ -260,19 +288,31 @@ export default function WeddingInvite({ focus = "default" }) {
       </section>
 
       <section className="landing-section access-section creator-panel" id="request">
-        <p className="kicker">From {WEDDING_PRICE} · Pay after you approve your card</p>
-        <h2>Tell us about your wedding.</h2>
-        <p className="section-lede">
-          Two minutes. We'll message you on WhatsApp to confirm the details. Prefer to talk? Call{" "}
-          <a className="hero-link" href={PHONE_LINK} data-ga-event="call_click" data-ga-cta-location="wedding_form" data-ga-cta-text="Call">{PHONE_DISPLAY}</a>.
-        </p>
+        <div>
+          <p className="kicker">From {WEDDING_PRICE} · Pay after you approve your card</p>
+          <h2>Tell us about your wedding.</h2>
+          <p className="section-lede">
+            Two minutes. We'll message you on WhatsApp to confirm the details. Prefer to talk? Call{" "}
+            <a className="hero-link" href={PHONE_LINK} data-ga-event="call_click" data-ga-cta-location="wedding_form" data-ga-cta-text="Call">{PHONE_DISPLAY}</a>.
+          </p>
+          <div className="wedding-prices">
+            <div><span>Invitation card</span><b>₹1,999</b><small>Envelope, photos, every function with maps, RSVP</small></div>
+            <div><span>Card + a link for every guest</span><b>₹2,999</b><small>Each family greeted by name, sent from your list</small></div>
+            <div><span>Card + AI wedding video</span><b>Quoted</b><small>A short film from your photos, priced on WhatsApp</small></div>
+          </div>
+          <ol className="wedding-next">
+            <li><b>Today:</b> we message you on WhatsApp to confirm names, dates and style.</li>
+            <li><b>Next:</b> your creator makes the invitation and sends it to you to check.</li>
+            <li><b>When you're happy:</b> you pay, it goes live, and you send your link.</li>
+          </ol>
+        </div>
         <RequestForm />
       </section>
 
-      <section className="landing-section essay-section" id="faq">
+      <section className="landing-section" id="faq">
         <p className="kicker">Questions</p>
         <h2>Before you request.</h2>
-        <div className="crew-grid crew-grid-two crew-grid-pairs">
+        <div className="crew-grid">
           {faqs.map(([question, answer]) => (
             <div className="crew-card creator-panel-muted" key={question}>
               <h3>{question}</h3>
@@ -283,11 +323,20 @@ export default function WeddingInvite({ focus = "default" }) {
       </section>
       <section className="landing-section" id="guides">
         <p className="kicker">Guides</p>
-        <ul className="hire-proof">
-          <li><a className="hero-link" href="/blog/wedding-invitation-website-with-rsvp">Wedding invitation website with RSVP: how it works</a></li>
-          <li><a className="hero-link" href="/blog/digital-kankotri">Digital kankotri: a Gujarati wedding invitation for WhatsApp</a></li>
-          <li><a className="hero-link" href="/blog/marathi-wedding-invitation-online">Marathi wedding invitation online: a digital lagna patrika</a></li>
-        </ul>
+        <h2>Planning your invitation.</h2>
+        <div className="crew-grid">
+          {[
+            ["/blog/wedding-invitation-website-with-rsvp", "Wedding invitation website with RSVP", "How RSVP works for an Indian wedding with many functions, and how you see who is coming."],
+            ["/blog/digital-kankotri", "Digital kankotri", "What goes on a Gujarati kankotri, from the Ganesh blessing to the functions, and sending it on WhatsApp."],
+            ["/blog/marathi-wedding-invitation-online", "Marathi lagna patrika online", "The blessing, the akshata muhurta and every function, on a patrika guests open on their phone."],
+          ].map(([href, title, body]) => (
+            <a className="crew-card creator-panel-muted wedding-guide" href={href} key={href}>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <span className="hero-link">Read the guide →</span>
+            </a>
+          ))}
+        </div>
       </section>
       {whatsappButton("wedding_float", "whatsapp-float")}
     </article>
