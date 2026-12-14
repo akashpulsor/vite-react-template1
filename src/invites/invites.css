@@ -596,3 +596,30 @@
 .inv-roll figure.front { filter: none; }
 .inv-roll img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; pointer-events: none; }
 .inv-roll-caption { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; font-family: var(--inv-display); font-size: 1.2rem; color: var(--inv-deep); }
+
+/* ==== Sample RSVP view for the couple (/w/demo?view=rsvps) =================================== */
+.sr-page { min-height: 100vh; background: var(--inv-paper); color: var(--inv-deep); font-family: "Lora", Georgia, serif; padding: 28px 16px 40px; box-sizing: border-box; }
+.sr-page * { box-sizing: border-box; }
+.sr-head { text-align: center; margin-bottom: 18px; }
+.sr-head p { margin: 0; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; color: var(--inv-accent); font-weight: 700; }
+.sr-head h1 { margin: 4px 0 0; font-family: "Yatra One", Georgia, serif; font-weight: 400; font-size: 2.2rem; }
+.sr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.sr-stat { background: var(--inv-deep); color: var(--inv-paper); border-radius: 16px; padding: 12px 6px; text-align: center; }
+.sr-stat b { display: block; font-size: 1.9rem; line-height: 1.1; color: var(--inv-accent); font-family: "Yatra One", Georgia, serif; font-weight: 400; }
+.sr-stat span { font-size: .78rem; opacity: .9; }
+.sr-card { background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.07); border: 1px solid color-mix(in srgb, var(--inv-accent) 35%, transparent); }
+.sr-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.sr-card table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.sr-card th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; opacity: .65; font-weight: 700; text-align: center; padding: 4px; }
+.sr-card td { padding: 8px 4px; border-top: 1px dashed color-mix(in srgb, var(--inv-accent) 50%, transparent); text-align: center; }
+.sr-card td:first-child { text-align: left; font-weight: 700; }
+.sr-card tbody tr { animation: sr-in .5s ease both; }
+.sr-yes { color: #1f7a3d; font-weight: 700; }
+.sr-note { margin: 10px 0 0; font-size: .85rem; color: var(--inv-deep); background: color-mix(in srgb, var(--inv-paper) 70%, var(--inv-accent)); border-radius: 10px; padding: 8px 10px; }
+.sr-card ul { list-style: none; margin: 0; padding: 0; }
+.sr-card li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px dashed color-mix(in srgb, var(--inv-accent) 50%, transparent); animation: sr-in .5s ease both; }
+.sr-card li small { display: block; opacity: .75; font-size: .8rem; }
+.sr-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 7px; flex: none; }
+.sr-yes, .sr-dot.sr-yes { background: none; } .sr-dot.sr-yes { background: #1f9d4a; } .sr-dot.sr-maybe { background: #e0a100; } .sr-dot.sr-no { background: #c0392b; }
+.sr-foot { text-align: center; font-size: .8rem; opacity: .7; } .sr-foot a { color: inherit; }
+@keyframes sr-in { from { opacity: 0; transform: translateY(10px); } }

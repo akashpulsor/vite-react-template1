@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import InviteView from "./InviteView.jsx";
 import { api } from "./inviteApi.js";
 import { sampleCard } from "./demo.js";
+import SampleRsvps from "./SampleRsvps.jsx";
+import { paletteOf } from "./themes.jsx";
 import "./invites.css";
 
 // dalaillama.in/w/<link>[?g=<guest>]. The Worker sends links that makers published by hand
@@ -27,6 +29,9 @@ function SampleCard() {
     });
   }, []);
   if (!invite) return <div className="inv-message"><div className="inv-spinner" aria-label="Loading" /></div>;
+  if (new URLSearchParams(window.location.search).get("view") === "rsvps") {
+    return <SampleRsvps colours={paletteOf(invite.template?.spec || {}, invite.palette)} />;
+  }
   return <InviteView invite={invite} onRsvp={async () => ({})} />;
 }
 
