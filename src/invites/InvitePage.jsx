@@ -14,7 +14,10 @@ function SampleCard() {
   useEffect(() => {
     if (window.self !== window.top) document.documentElement.style.scrollbarWidth = "none"; // inside the wedding page's phone
     const q = new URLSearchParams(window.location.search);
-    api.templates("INVITATION").then((list) => {
+    // Never a spinner for ever: give the designs 6 seconds, then ask again (three tries).
+    const load = (tries) => Promise.race([api.templates("INVITATION"), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 6000))])
+      .catch((e) => (tries > 1 ? load(tries - 1) : Promise.reject(e)));
+    load(3).then((list) => {
       const template = list.find((t) => t.code === q.get("design")) || list.find((t) => t.code === "shubh-aarambh") || list[0];
       const opts = {};
       if (q.get("lang")) opts.lang = q.get("lang");

@@ -1,5 +1,5 @@
 import { SECTIONS, HEADING_WORD, lookOf } from "./look.js";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.jsx";
 
 // Renders one invitation in its template. Used for the live page at /w/<link> and, with
@@ -295,6 +295,42 @@ function Envelope({ invite, w, onOpen }) {
   );
 }
 
+/** The memories on a slowly turning 3D ring, like frames on a film roll. Guests can drag or swipe
+ * to spin it; the frame facing them shows its caption. Reduced motion gets a still grid. */
+function MemoryRoll({ photos }) {
+  const n = photos.length;
+  const step = 360 / n;
+  const width = 150;
+  const radius = Math.round(width / 2 / Math.tan(Math.PI / n)) + 18;
+  const [angle, setAngle] = useState(0);
+  const drag = useRef(null);
+  const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    if (still) return undefined;
+    let raf; let last = performance.now();
+    const tick = (t) => { if (!drag.current) setAngle((a) => a - (t - last) * 0.012); last = t; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [still]);
+  if (still) return <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>;
+  const front = ((Math.round(-angle / step) % n) + n) % n;
+  const down = (e) => { drag.current = { x: e.clientX, a: angle }; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move = (e) => { if (drag.current) setAngle(drag.current.a + (e.clientX - drag.current.x) * 0.45); };
+  const up = () => { drag.current = null; };
+  return (
+    <div className="inv-roll" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className="inv-roll-ring" style={{ transform: `translateZ(${-radius}px) rotateY(${angle}deg)` }}>
+        {photos.map((p, i) => (
+          <figure key={p.id} className={i === front ? "front" : ""} style={{ width, marginLeft: -width / 2, transform: `rotateY(${i * step}deg) translateZ(${radius}px)` }}>
+            <img src={p.url} alt={p.caption || ""} draggable="false" />
+          </figure>
+        ))}
+      </div>
+      <p className="inv-roll-caption">{photos[front]?.caption || " "}</p>
+    </div>
+  );
+}
+
 /** As the card comes out of the envelope, marigold and rose petals shower down over it. */
 function PetalShower({ colours }) {
   const [on, setOn] = useState(true);
@@ -363,7 +399,9 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
         if (k === "gallery") return photos.length > 1 ? (
           <section key={k} className="inv-section">
             <h3>{w.gallery}</h3>
-            <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>
+            {photos.length >= 3
+              ? <MemoryRoll photos={photos} />
+              : <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>}
           </section>
         ) : null;
         return <Rsvp key={k} invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} />;
