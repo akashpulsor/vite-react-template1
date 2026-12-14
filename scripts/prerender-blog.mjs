@@ -301,6 +301,11 @@ await writeFile(
   path.join(distDir, "wedding-invitation-video", "index.html"),
   buildPage(template, weddingSeo(), renderShell(renderWeddingPage()))
 );
+await mkdir(path.join(distDir, "wedding-invitation-with-rsvp"), { recursive: true });
+await writeFile(
+  path.join(distDir, "wedding-invitation-with-rsvp", "index.html"),
+  buildPage(template, weddingRsvpSeo(), renderShell(renderWeddingPage("rsvp")))
+);
 
 await mkdir(path.join(distDir, "short-video-editor"), { recursive: true });
 await writeFile(
@@ -479,20 +484,52 @@ function weddingSeo() {
   };
 }
 
-function renderWeddingPage() {
+function weddingRsvpSeo() {
+  return {
+    title: "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama",
+    description: "A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ₹1,999.",
+    path: "/wedding-invitation-with-rsvp",
+    type: "website",
+    image: DEFAULT_SOCIAL_IMAGE,
+    imageAlt: "Wedding invitation website with RSVP",
+  };
+}
+
+function renderWeddingPage(focus = "default") {
+// The first screen as plain HTML (search engines and slow phones read this before the app loads).
+  const WEDDING_HEROES = {
+  default: ["Digital wedding invitation for WhatsApp", "Your wedding invitation, at your own link.",
+    "Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it, with RSVP built in. Hindi, English or your language. ₹1,999."],
+  rsvp: ["Wedding invitation website with RSVP", "Your wedding invitation, with RSVP built in.",
+    "An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want. From ₹1,999."],
+};
+  const WEDDING_RSVP_POINTS = [
+  ["Guests answer on the invitation", "Every invitation has an RSVP: guests tap yes or no for each function, right on the card. No app, no sign-up."],
+  ["A personal link for every guest", "With guest links (₹2,999), each family gets their own link that greets them by name and shows only the functions they're invited to."],
+  ["One list of who is coming", "You see every answer in one table: who said yes, how many people, and for which function, so catering counts are easy."],
+  ["Works on WhatsApp", "Send the link on WhatsApp like any message. Guests open it on their phone and answer in a few seconds."],
+];
+
   const whatsapp = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
+  const [kicker, title, body] = WEDDING_HEROES[focus];
+  const rsvp = WEDDING_RSVP_POINTS.map(([h, p]) => `<div class="crew-card creator-panel-muted"><h3>${escapeHtml(h)}</h3><p>${escapeHtml(p)}</p></div>`).join("");
   return `
     <article class="landing-page">
       <section class="landing-section" id="hero" aria-label="Wedding invitation">
         <div class="hero-copy">
-          <p class="kicker">Digital wedding invitation for WhatsApp</p>
-          <h1>Your wedding invitation, at your own link.</h1>
-          <div class="hero-body"><p>Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it. Hindi, English or your language. ₹1,999.</p></div>
+          <p class="kicker">${escapeHtml(kicker)}</p>
+          <h1>${escapeHtml(title)}</h1>
+          <div class="hero-body"><p>${escapeHtml(body)}</p></div>
           <div class="hero-actions">
             <a class="creator-primary hero-button" href="#request">Request my invitation</a>
             <a class="creator-secondary hero-button whatsapp-button" href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
         </div>
+      </section>
+      <section class="landing-section essay-section" id="rsvp">
+        <p class="kicker">RSVP</p>
+        <h2>Know who is coming, function by function.</h2>
+        <div class="crew-grid crew-grid-two crew-grid-pairs">${rsvp}</div>
       </section>
     </article>`;
 }
@@ -1177,6 +1214,18 @@ function buildSitemap(allPosts) {
       lastmod: CURRENT_LASTMOD,
       changefreq: "weekly",
       priority: "1.0",
+    },
+    {
+      loc: "/wedding-invitation-video",
+      lastmod: CURRENT_LASTMOD,
+      changefreq: "weekly",
+      priority: "0.9",
+    },
+    {
+      loc: "/wedding-invitation-with-rsvp",
+      lastmod: CURRENT_LASTMOD,
+      changefreq: "weekly",
+      priority: "0.9",
     },
     {
       loc: "/short-video-editor",

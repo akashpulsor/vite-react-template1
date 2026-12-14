@@ -21,9 +21,18 @@ export const WEDDING_PLANS = [
 
 const proofPoints = [
   `${WEDDING_PRICE} for your invitation`,
+  "RSVP built in: see who is coming to each function",
   "Your photos, names and family details",
   "Your own link with your names, ready for WhatsApp",
   "Hindi, English and regional languages",
+];
+
+// What the RSVP does, in the words people search with ("wedding invitation website with rsvp").
+export const RSVP_POINTS = [
+  ["Guests answer on the invitation", "Every invitation has an RSVP: guests tap yes or no for each function, right on the card. No app, no sign-up."],
+  ["A personal link for every guest", "With guest links (₹2,999), each family gets their own link that greets them by name and shows only the functions they're invited to."],
+  ["One list of who is coming", "You see every answer in one table: who said yes, how many people, and for which function, so catering counts are easy."],
+  ["Works on WhatsApp", "Send the link on WhatsApp like any message. Guests open it on their phone and answer in a few seconds."],
 ];
 
 const included = [
@@ -45,6 +54,7 @@ const faqs = [
   ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
   ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ₹2,999 with a personal link for every guest) before it goes live. We don't make free cards.`],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
+  ["Can guests RSVP on the invitation?", "Yes. Guests answer yes or no for each function on the invitation itself, and you see all the answers in one list. With personal guest links, each family's answers come in under their name."],
   ["Which languages?", "Hindi, English, and regional languages like Marathi, Gujarati, Punjabi, Bengali, Tamil and Telugu."],
 ];
 
@@ -128,7 +138,38 @@ function RequestForm() {
   );
 }
 
-export default function WeddingInvite() {
+const HEROES = {
+  default: {
+    kicker: "Digital wedding invitation for WhatsApp",
+    title: "Your wedding invitation, at your own link.",
+    body: `Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it, with RSVP built in. Hindi, English or your language. ${WEDDING_PRICE}.`,
+  },
+  rsvp: {
+    kicker: "Wedding invitation website with RSVP",
+    title: "Your wedding invitation, with RSVP built in.",
+    body: `An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want. From ${WEDDING_PRICE}.`,
+  },
+};
+
+function RsvpSection() {
+  return (
+    <section className="landing-section essay-section" id="rsvp">
+      <p className="kicker">RSVP</p>
+      <h2>Know who is coming, function by function.</h2>
+      <div className="crew-grid crew-grid-two crew-grid-pairs">
+        {RSVP_POINTS.map(([title, body]) => (
+          <div className="crew-card creator-panel-muted" key={title}>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function WeddingInvite({ focus = "default" }) {
+  const hero = HEROES[focus] || HEROES.default;
   const formButton = (location) => (
     <a className="creator-primary hero-button" href="#request"
        data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Request my invitation">
@@ -146,14 +187,9 @@ export default function WeddingInvite() {
     <article className="landing-page">
       <section className="landing-section" id="hero" aria-label="Wedding invitation">
         <div className="hero-copy">
-          <p className="kicker">Digital wedding invitation for WhatsApp</p>
-          <h1>Your wedding invitation, at your own link.</h1>
-          <div className="hero-body">
-            <p>
-              Your photos, your names, your family and your venues, on an invitation page made just for you,
-              at a link with your names in it. Hindi, English or your language. {WEDDING_PRICE}.
-            </p>
-          </div>
+          <p className="kicker">{hero.kicker}</p>
+          <h1>{hero.title}</h1>
+          <div className="hero-body"><p>{hero.body}</p></div>
           <div className="hero-actions">
             {formButton("wedding_hero")}
             {whatsappButton("wedding_hero")}
@@ -164,6 +200,7 @@ export default function WeddingInvite() {
         </div>
       </section>
 
+      {focus === "rsvp" && <RsvpSection />}
       <section className="landing-section essay-section" id="included">
         <p className="kicker">What's in your invitation</p>
         <h2>Personal, not a template with your name pasted in.</h2>
@@ -177,6 +214,7 @@ export default function WeddingInvite() {
         </div>
       </section>
 
+      {focus !== "rsvp" && <RsvpSection />}
       <section className="landing-section split-section" id="how">
         <div>
           <p className="kicker">How it works</p>
@@ -214,6 +252,14 @@ export default function WeddingInvite() {
             </div>
           ))}
         </div>
+      </section>
+      <section className="landing-section" id="guides">
+        <p className="kicker">Guides</p>
+        <ul className="hire-proof">
+          <li><a className="hero-link" href="/blog/wedding-invitation-website-with-rsvp">Wedding invitation website with RSVP: how it works</a></li>
+          <li><a className="hero-link" href="/blog/digital-kankotri">Digital kankotri: a Gujarati wedding invitation for WhatsApp</a></li>
+          <li><a className="hero-link" href="/blog/marathi-wedding-invitation-online">Marathi wedding invitation online: a digital lagna patrika</a></li>
+        </ul>
       </section>
       {whatsappButton("wedding_float", "whatsapp-float")}
     </article>

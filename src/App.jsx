@@ -42,6 +42,10 @@ const WEDDING_TITLE = "Digital Wedding Invitation at Your Own Link, Made With Yo
 const WEDDING_DESCRIPTION =
   "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.";
 
+const WEDDING_RSVP_TITLE = "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama";
+const WEDDING_RSVP_DESCRIPTION =
+  "A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ₹1,999.";
+
 function routeFromPath(pathname) {
   if (pathname === "/invite-studio" || pathname === "/invite-studio/") return { page: "inviteStudio" };
   const invite = pathname.match(/^\/w\/([a-z0-9-]+)\/?$/i);
@@ -54,6 +58,7 @@ function routeFromPath(pathname) {
   if (pathname === "/hire-ai-video-creator" || pathname === "/hire-ai-video-creator/") return { page: "hire" };
   if (pathname === "/ai-video-ad-agency" || pathname === "/ai-video-ad-agency/") return { page: "agency" };
   if (pathname === "/wedding-invitation-video" || pathname === "/wedding-invitation-video/") return { page: "wedding" };
+  if (pathname === "/wedding-invitation-with-rsvp" || pathname === "/wedding-invitation-with-rsvp/") return { page: "wedding", focus: "rsvp" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
     return { page: "post", slug: pathname.replace("/blog/", "").replace(/\/$/, "") };
@@ -107,6 +112,7 @@ function Site({ route }) {
             </nav>
           ) : route.page === "wedding" ? (
             <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#rsvp" data-ga-event="nav_click" data-ga-label="RSVP">RSVP</a>
               <a href="#included" data-ga-event="nav_click" data-ga-label="What's included">What's included</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
@@ -142,7 +148,7 @@ function Site({ route }) {
           {route.page === "home" && <Home />}
           {route.page === "hire" && <HireCreator />}
           {route.page === "agency" && <AiVideoAgency />}
-          {route.page === "wedding" && <WeddingInvite />}
+          {route.page === "wedding" && <WeddingInvite focus={route.focus} />}
           {route.page === "inviteStudio" && (
             <Suspense fallback={<div className="inv-spinner" aria-label="Loading" />}><InviteStudio inSite /></Suspense>
           )}
@@ -182,6 +188,16 @@ function seoForRoute(route, post, videoRepurposingPage) {
       path: "/hire-ai-video-creator",
       image: DEFAULT_SOCIAL_IMAGE,
       imageAlt: "Hire an AI video creator on Dalaillama",
+    };
+  }
+
+  if (route.page === "wedding" && route.focus === "rsvp") {
+    return {
+      title: WEDDING_RSVP_TITLE,
+      description: WEDDING_RSVP_DESCRIPTION,
+      path: "/wedding-invitation-with-rsvp",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Wedding invitation website with RSVP",
     };
   }
 
