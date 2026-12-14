@@ -307,6 +307,13 @@ await writeFile(
   buildPage(template, weddingRsvpSeo(), renderShell(renderWeddingPage("rsvp")))
 );
 
+// The AI video ads land here: its own first paint and title, not the brand home page.
+await mkdir(path.join(distDir, "hire-ai-video-creator"), { recursive: true });
+await writeFile(
+  path.join(distDir, "hire-ai-video-creator", "index.html"),
+  buildPage(template, hireSeo(), renderShell(renderHirePage()))
+);
+
 await mkdir(path.join(distDir, "short-video-editor"), { recursive: true });
 await writeFile(
   path.join(distDir, "short-video-editor", "index.html"),
@@ -471,6 +478,41 @@ function parseValue(value) {
       .filter(Boolean);
   }
   return value.replace(/^"|"$/g, "");
+}
+
+function hireSeo() {
+  return {
+    title: "Hire an AI Video Creator for Your Brand's Ads | Dalaillama",
+    description: "Hire an AI video creator who makes ads for brands like yours: D2C product ads, edtech course promos and UGC-style Reels. A priced brief usually the same day, from ₹1,999 for a 60-second ad.",
+    path: "/hire-ai-video-creator",
+    type: "website",
+    image: DEFAULT_SOCIAL_IMAGE,
+    imageAlt: "Hire an AI video creator on Dalaillama",
+  };
+}
+
+function renderHirePage() {
+  const whatsapp = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like an AI video ad for my brand.")}`;
+  const points = ["From ₹1,999 for a 60-second ad", "A priced brief, usually the same day", "Approve the storyboard before it's made", "Hindi, English and more"];
+  return `
+    <article class="landing-page">
+      <section class="landing-hero" id="hero" aria-label="Hire an AI video creator">
+        <div class="hero-copy">
+          <p class="kicker">For D2C, edtech and consumer brands</p>
+          <h1>Hire an AI video creator for your next ad.</h1>
+          <div class="hero-body">
+            <p>Say what the ad should do. A creator who makes ads for brands like yours sends you a priced brief, usually the same day. From ₹1,999.</p>
+            <p>No open calls, no chasing portfolios, no price after three calls.</p>
+          </div>
+          <div class="hero-actions">
+            <a class="creator-primary hero-button" href="#request">Request a video</a>
+            <a class="creator-secondary hero-button whatsapp-button" href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+            <a class="creator-secondary hero-button" href="tel:+918779916646">Call +91 87799 16646</a>
+          </div>
+          <ul class="hire-proof">${points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+        </div>
+      </section>
+    </article>`;
 }
 
 function weddingSeo() {
@@ -1214,6 +1256,12 @@ function buildSitemap(allPosts) {
       lastmod: CURRENT_LASTMOD,
       changefreq: "weekly",
       priority: "1.0",
+    },
+    {
+      loc: "/hire-ai-video-creator",
+      lastmod: CURRENT_LASTMOD,
+      changefreq: "weekly",
+      priority: "0.9",
     },
     {
       loc: "/wedding-invitation-video",
