@@ -77,11 +77,11 @@ export function sampleCard(template, { lang = "hi", photo = SAMPLE_PHOTO } = {})
     cover,
     photos: [cover, ...SAMPLE_MEMORIES],
     events: [
-      { id: "e1", type: "HALDI", title: "Haldi", startsAt: at(30, 10), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur" },
-      { id: "e2", type: "MEHNDI", title: "Mehndi", startsAt: at(30, 16), venueName: "Mehta Niwas", venueAddress: "C-Scheme, Jaipur", dressCode: "Greens and pinks" },
-      { id: "e3", type: "SANGEET", title: "Sangeet", startsAt: at(30, 20), venueName: "Shiv Vilas Resort", venueAddress: "Delhi Road, Jaipur" },
-      { id: "e4", type: "WEDDING", title: "Shubh Vivah", startsAt: at(31, 19), venueName: "Shiv Vilas Resort", venueAddress: "Delhi Road, Jaipur" },
-      { id: "e5", type: "RECEPTION", title: "Reception", startsAt: at(32, 20), venueName: "Rambagh Lawns", venueAddress: "Bhawani Singh Road, Jaipur" },
+      { id: "e1", type: "HALDI", title: "Haldi", startsAt: at(30, 10), venueName: "Narain Niwas Palace", venueAddress: "Kanota Bagh, Narain Singh Road, Jaipur" },
+      { id: "e2", type: "MEHNDI", title: "Mehndi", startsAt: at(30, 16), venueName: "Narain Niwas Palace", venueAddress: "Kanota Bagh, Narain Singh Road, Jaipur", dressCode: "Greens and pinks" },
+      { id: "e3", type: "SANGEET", title: "Sangeet", startsAt: at(30, 20), venueName: "Jai Mahal Palace", venueAddress: "Jacob Road, Civil Lines, Jaipur" },
+      { id: "e4", type: "WEDDING", title: "Shubh Vivah", startsAt: at(31, 19), venueName: "Rambagh Palace", venueAddress: "Bhawani Singh Road, Jaipur" },
+      { id: "e5", type: "RECEPTION", title: "Reception", startsAt: at(32, 20), venueName: "Jai Mahal Palace", venueAddress: "Jacob Road, Civil Lines, Jaipur" },
     ],
     guest: { name: "Sharma Family", partySize: 4, rsvps: [] },
   };
