@@ -1,27 +1,13 @@
 // Client for the invitation studio API (pre-production-service, /v1/public/invites/**).
-// Couples sign in through the creator app (one Keycloak login); the studio session it opens is the credential here.
+// A couple's studio session (from an earlier sign-in here) is the credential. Creators and couples
+// signed in to the creator app use the studio there, natively, with their own sign-in.
 export const API_BASE = (import.meta.env?.VITE_INVITES_API || "https://api.dalaillama.in") + "/v1/public/invites";
 const SESSION_KEY = "inv_session";
-const CREATOR_KEY = "inv_creator_session";
-
-// Opened from the creator app: the creator's studio session arrives in the URL fragment (never
-// sent to any server) and lives in this tab only, so it never replaces a couple's own sign-in.
-if (typeof window !== "undefined") {
-  const m = window.location.hash.match(/[#&]cs=([A-Za-z0-9_-]+)/);
-  // A couple signed in to the creator app (wedding mode): their own studio session.
-  const c = window.location.hash.match(/[#&]ss=([A-Za-z0-9_-]+)/);
-  if (m) sessionStorage.setItem(CREATOR_KEY, m[1]);
-  if (c) { sessionStorage.removeItem(CREATOR_KEY); localStorage.setItem(SESSION_KEY, c[1]); }
-  if (m || c) history.replaceState(null, "", window.location.pathname + window.location.search);
-}
 
 export const session = {
-  get: () => sessionStorage.getItem(CREATOR_KEY) || localStorage.getItem(SESSION_KEY) || "",
+  get: () => localStorage.getItem(SESSION_KEY) || "",
   set: (t) => localStorage.setItem(SESSION_KEY, t),
-  clear: () => { sessionStorage.removeItem(CREATOR_KEY); localStorage.removeItem(SESSION_KEY); },
-  isCreator: () => !!sessionStorage.getItem(CREATOR_KEY),
-  /** Inside the creator app's frame, which has its own sign-in and sign-out. */
-  isEmbedded: () => !!sessionStorage.getItem(CREATOR_KEY) || window.self !== window.top,
+  clear: () => localStorage.removeItem(SESSION_KEY),
 };
 
 export class ApiError extends Error {

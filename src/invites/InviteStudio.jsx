@@ -4,7 +4,7 @@ import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
-import { INVITE_SIGN_IN_URL } from "./links.js";
+import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -43,19 +43,18 @@ const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p
 // ---- sign in ----------------------------------------------------------------------------------
 
 // Sign-in lives in the creator app (one Keycloak login): ?from=wedding opens it in wedding mode,
-// on the couple's invitation. A design picked here waits in this site's storage, which the studio
-// embedded there shares (same site), so it opens as their first card.
-const SIGN_IN_URL = INVITE_SIGN_IN_URL;
-
+// on the couple's invitation. The design picked here rides along in the link and opens there as
+// their first card.
 function SignIn({ chosen, onBack }) {
+  const signInUrl = inviteSignInUrl({ code: chosen?.code, palette: chosen?.palette, via: sharedBy.get() });
   return (
     <div className="st-signin">
       <div className="st-signin-card">
         <Ornament motif={chosen?.spec?.motif || "ganesha"} colour="#d4af37" size={72} />
         <h1>{chosen?.name ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
         <p className="st-muted">{chosen?.name ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
-        <a className="st-primary st-signin-go" href={SIGN_IN_URL}>Sign in</a>
-        <a className="st-secondary st-signin-go" href={SIGN_IN_URL}>Create an account</a>
+        <a className="st-primary st-signin-go" href={signInUrl}>Sign in</a>
+        <a className="st-secondary st-signin-go" href={signInUrl}>Create an account</a>
         <p className="st-muted st-small">New here? Choose <b>Register</b> on the next page and sign up with your email and a password. It takes a minute.</p>
         {onBack && <button type="button" className="st-link" onClick={onBack}>← Back to the designs</button>}
       </div>
@@ -158,7 +157,7 @@ function PublicStudio({ templates, inSite }) {
   const use = (t, palette) => {
     sharedBy.remember(); // again at the moment they choose, in case the first load missed it
     localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
-    setChosen(t);
+    setChosen({ ...t, palette });
   };
   return (
     <div className="st-app">
@@ -762,41 +761,13 @@ function PortraitsTab({ inv, wallet, run, busy, reload, openWallet }) {
   );
 }
 
-const MUSIC_IDEAS = [
-  "Soft shehnai and sitar, joyful and warm, Indian wedding celebration",
-  "Romantic Bollywood-style instrumental with gentle strings and tabla",
-  "Festive dhol and nadaswaram, bright and celebratory",
-  "Calm flute and santoor, elegant and graceful",
-];
-
-/** The card's song: plays while guests open the card and move through it. Anyone can upload their
- * own; inside the creator app the creator can have one made with AI (charged to their account). */
+/** The card's song: plays while guests open the card and move through it. Couples upload their
+ * own here; in the creator app a creator can also have one made with AI. */
 function MusicTab({ inv, run, busy, reload }) {
   const music = inv.media.find((m) => m.kind === "MUSIC");
-  const canMake = session.isCreator() && window.self !== window.top;
-  const [prompt, setPrompt] = useState(MUSIC_IDEAS[0]);
-  const [making, setMaking] = useState(false);
-  const [note, setNote] = useState("");
   const fileRef = useRef(null);
 
   const upload = (file) => file && run(async () => { await api.uploadMusic(inv.id, file); await reload(); });
-  useEffect(() => {
-    if (!canMake) return undefined;
-    const onMessage = async (e) => {
-      if (e.origin !== CREATOR_APP_ORIGIN || e.data?.type !== "dl:card-music" || e.data.invitationId !== inv.id) return;
-      setMaking(false);
-      if (e.data.error) { setNote(e.data.error); return; }
-      setNote("");
-      const blob = await (await fetch(e.data.audio)).blob();
-      upload(new File([blob], "ai-song.mp3", { type: blob.type || "audio/mpeg" }));
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [canMake, inv.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const make = () => {
-    setMaking(true); setNote("");
-    window.parent.postMessage({ type: "dl:make-card-music", invitationId: inv.id, prompt, durationSeconds: 60 }, CREATOR_APP_ORIGIN);
-  };
 
   return (
     <div>
@@ -808,36 +779,14 @@ function MusicTab({ inv, run, busy, reload }) {
           <button type="button" className="st-link" disabled={busy} onClick={() => run(async () => { await api.removeMusic(inv.id); await reload(); })}>Remove song</button>
         </div>
       ) : <p className="st-muted st-small">No song yet.</p>}
-      {canMake && (
-        <div className="st-card">
-          <h3>Make a song with AI</h3>
-          <div className="st-chips">{MUSIC_IDEAS.map((m) => <button key={m} type="button" className={prompt === m ? "on" : ""} onClick={() => setPrompt(m)}>{m.split(",")[0]}</button>)}</div>
-          <textarea rows={2} value={prompt} maxLength={400} onChange={(e) => setPrompt(e.target.value)} />
-          <button type="button" className="st-primary" disabled={making || busy || !prompt.trim()} onClick={make}>{making ? "Making the song… (about a minute)" : music ? "Make a new song" : "Make the song"}</button>
-          <p className="st-muted st-small">One minute of music, instrumental. Charged to your creator account like any AI music.</p>
-        </div>
-      )}
       <div className="st-card">
-        <h3>{canMake ? "Or use your own song" : "Use your own song"}</h3>
+        <h3>Use your own song</h3>
         <input ref={fileRef} type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/aac,audio/ogg,.mp3,.m4a,.wav,.aac,.ogg" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}>Upload MP3 / M4A (up to 15 MB)</button>
         <p className="st-muted st-small">Use music you have the right to share.</p>
       </div>
-      {note && <p className="st-error" role="alert">{note}</p>}
     </div>
   );
-}
-
-/** Creator app only: hand this card's details to the creator app's quote form (it sits around us). */
-const CREATOR_APP_ORIGIN = "https://creator.dalaillama.in";
-function quoteWeddingVideo(inv) {
-  const first = inv.events.find((e) => e.type === "WEDDING") || inv.events[0];
-  const card = {
-    bride: inv.brideName || "", groom: inv.groomName || "", city: inv.weddingCity || "",
-    date: first ? new Date(first.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : "",
-    functions: inv.events.map((e) => e.title).join(", "),
-  };
-  window.parent.postMessage({ type: "dl:quote-wedding-video", card }, CREATOR_APP_ORIGIN);
 }
 
 function VideoTab({ inv, wallet, run, busy }) {
@@ -849,13 +798,6 @@ function VideoTab({ inv, wallet, run, busy }) {
   return (
     <div>
       <p className="st-muted">A short video invitation made from your photos and details, to send on WhatsApp and post as a Reel. Ready within 24 hours.</p>
-      {session.isCreator() && window.self !== window.top && (
-        <div className="st-card st-share">
-          <h3>Complete AI wedding film for this couple</h3>
-          <p className="st-muted st-small">Quote one full video made from their photos: their names, date and functions are filled in for you. You get a pay link to send them.</p>
-          <button type="button" className="st-primary" onClick={() => quoteWeddingVideo(inv)}>Quote &amp; send pay link</button>
-        </div>
-      )}
       <div className="st-tpl-grid st-tpl-small">
         {templates.map((t) => (
           <div key={t.code} className="st-style">
@@ -1140,20 +1082,18 @@ export default function InviteStudio({ inSite = false }) {
   // The card needs no wallet: it shows once there is money in it (AI portraits top up from their tab).
   // A creator never pays: the couple's card and AI are charged to the couple.
   const showWallet = wallet && !account.creatorUserId && wallet.balancePaise > 0;
-  const embedded = session.isEmbedded();
   return (
-    <div className={`st-app${inSite ? " st-in-site" : ""}${embedded ? " st-embedded" : ""}`}>
-      {(!embedded || showWallet) && <header className="st-header">
+    <div className={`st-app${inSite ? " st-in-site" : ""}`}>
+      <header className="st-header">
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <div className="st-actions">
           {showWallet && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
-          {/* Inside the creator app, its own sign-out applies. */}
-          {!embedded && <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
+          <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>
         </div>
-      </header>}
+      </header>
       <main className="st-main">
         {/* Asked on the home screen only: in the editor it would push the form down on phones. */}
-        {view.name === "home" && !account.phone && !session.isCreator() && <PhoneAsk account={account} onSaved={setAccount} />}
+        {view.name === "home" && !account.phone && <PhoneAsk account={account} onSaved={setAccount} />}
         {view.name === "home" && account.creatorUserId && <CreatorRequests onTaken={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
         {view.name === "home" && (
           <div>
