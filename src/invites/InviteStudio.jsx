@@ -224,12 +224,13 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
   );
 }
 
-function DesignGallery({ templates, onPick, title, intro }) {
+function DesignGallery({ templates, onPick, title, intro, extra }) {
   return (
     <div>
       <div className="st-gallery-head">
         <h1>{title}</h1>
         <p className="st-muted">{intro}</p>
+        {extra}
       </div>
       <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} onPick={() => onPick(t.code)} />)}</div>
     </div>
@@ -262,8 +263,8 @@ function PublicStudio({ templates, inSite, onGuest }) {
       <main className="st-main">
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
-          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. Pay ₹1,999 to publish it at dalaillama.in/w/your-names." />
-        <p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p>
+          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. Pay ₹1,999 to publish it at dalaillama.in/w/your-names."
+          extra={<p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p>} />
       </main>
       {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} busy={busy} />}
       {error && <div className="st-demo-error"><Err text={error} /></div>}
