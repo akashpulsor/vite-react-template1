@@ -75,8 +75,17 @@ function KeepCard({ account, onSignedIn, title, intro }) {
   const [phone, setPhone] = useState(account.phone || "");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
+  const [wait, setWait] = useState(0);
   const { busy, error, run } = useAsync();
-  const ask = (e) => { e.preventDefault(); run(async () => { await api.requestCode(email.trim(), phone, account.name || undefined); setSent(true); }); };
+  // Mail can take a minute or two to arrive (the mail server's queue, not ours): say so, and let
+  // them ask again after a short wait rather than leave the page.
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+  const send = () => run(async () => { await api.requestCode(email.trim(), phone, account.name || undefined); setSent(true); setWait(30); });
+  const ask = (e) => { e.preventDefault(); send(); };
   const check = (e) => { e.preventDefault(); run(async () => { const s = await api.verify(email.trim(), code.trim()); session.set(s.token); onSignedIn(s.account); }); };
   return (
     <div className="st-card st-keep">
@@ -91,7 +100,9 @@ function KeepCard({ account, onSignedIn, title, intro }) {
       ) : (
         <form onSubmit={check}>
           <label>The 6-digit code we mailed to {email}<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required /></label>
+          <p className="st-muted st-small">It can take a minute or two to arrive. Check Spam and Promotions too.</p>
           <button className="st-primary" disabled={busy}>Sign in</button>
+          <button type="button" className="st-link" disabled={busy || wait > 0} onClick={send}>{wait > 0 ? `Send it again in ${wait}s` : "Send it again"}</button>
           <button type="button" className="st-link" onClick={() => { setSent(false); setCode(""); }}>Use another email</button>
         </form>
       )}
