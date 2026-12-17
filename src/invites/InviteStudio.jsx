@@ -1032,7 +1032,11 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
         <div className="st-phone-wrap">
           <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={preview} preview /></div>
-          {unpaid && <div className="st-watermark" aria-hidden="true" />}
+          {unpaid && (
+            <div className="st-watermark" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, i) => <span key={i}>Preview · {rupees(publishPrice)} to publish</span>)}
+            </div>
+          )}
         </div>
         {unpaid && <p className="st-muted st-small st-watermark-note">Preview. Pay {rupees(publishPrice)} to publish it at your link, without this mark.</p>}
       </div>
