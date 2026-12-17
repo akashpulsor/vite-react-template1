@@ -51,61 +51,100 @@ function Err({ text }) {
 // Sign-in lives in the creator app (one Keycloak login): ?from=wedding opens it in wedding mode,
 // on the couple's invitation. The design picked here rides along in the link and opens there as
 // their first card.
-function SignIn({ chosen, onBack }) {
+function SignIn({ chosen, onBack, onSignedIn }) {
   const signInUrl = inviteSignInUrl({ code: chosen?.code, palette: chosen?.palette, via: sharedBy.get() });
   return (
     <div className="st-signin">
       <div className="st-signin-card">
         <Ornament motif={chosen?.spec?.motif || "ganesha"} colour="#d4af37" size={72} />
-        <h1>{chosen?.name ? `Make it yours: ${chosen.name}` : "Your wedding invitation, your own link"}</h1>
-        <p className="st-muted">{chosen?.name ? "Sign in to add your names, families, functions and photos. Designing is free; you pay only when you publish." : "20 designs, every function with its own date, a guest list that knows who's invited to what, and RSVPs that come to you."}</p>
-        <a className="st-primary st-signin-go" href={signInUrl}>Sign in</a>
-        <a className="st-secondary st-signin-go" href={signInUrl}>Create an account</a>
-        <p className="st-muted st-small">New here? Choose <b>Register</b> on the next page and sign up with your email and a password. It takes a minute.</p>
+        <h1>Welcome back</h1>
+        <KeepCard account={null} onSignedIn={onSignedIn} start="login" />
+        <p className="st-muted st-small">Creators and couples who signed up in the Dalaillama app: <a href={signInUrl}>sign in there</a>.</p>
         {onBack && <button type="button" className="st-link" onClick={onBack}>← Back to the designs</button>}
       </div>
     </div>
   );
 }
 
-/** A guest (made, paid and published before signing in) signs in with a code mailed to them: the
- * cards they made move to that email, so they can open them from any phone. */
-function KeepCard({ account, onSignedIn, title, intro }) {
+/** Saving a guest's cards (made, maybe paid and published, before signing in) to an account.
+ * register: email + password on the spot, no mail to wait for. login: an email that already has
+ * a password; the cards join it. code: a mailed code, for accounts with no password or a
+ * forgotten one. Without an account (the site's Sign in page) it starts at login. */
+function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
+  const [mode, setMode] = useState(start);
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState(account.phone || "");
+  const [phone, setPhone] = useState(account?.phone || "");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
   const [wait, setWait] = useState(0);
-  const { busy, error, run } = useAsync();
-  // Mail can take a minute or two to arrive (the mail server's queue, not ours): say so, and let
-  // them ask again after a short wait rather than leave the page.
+  const { busy, error, setError, run } = useAsync();
   useEffect(() => {
     if (wait <= 0) return undefined;
     const t = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
-  const send = () => run(async () => { await api.requestCode(email.trim(), phone, account.name || undefined); setSent(true); setWait(30); });
-  const ask = (e) => { e.preventDefault(); send(); };
-  const check = (e) => { e.preventDefault(); run(async () => { const s = await api.verify(email.trim(), code.trim()); session.set(s.token); onSignedIn(s.account); }); };
+  const done = (s) => { session.set(s.token); onSignedIn(s.account); };
+  const go = (next, why = "") => { setMode(next); setNote(why); setError(""); setSent(false); setCode(""); };
+  const register = (e) => {
+    e.preventDefault();
+    run(async () => {
+      try { done(await api.register(email.trim(), password, phone, account?.name || undefined)); } catch (err) {
+        if (err.code !== "EMAIL_IN_USE") throw err;
+        go("login", "This email already has an account. Sign in to add this card to it.");
+      }
+    });
+  };
+  const login = (e) => { e.preventDefault(); run(async () => done(await api.login(email.trim(), password))); };
+  const send = () => run(async () => { await api.requestCode(email.trim(), phone, account?.name || undefined); setSent(true); setWait(30); });
+  const verify = (e) => { e.preventDefault(); run(async () => done(await api.verify(email.trim(), code.trim()))); };
+  const emailField = <label>Your email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></label>;
+  const passwordField = (autoComplete) => (
+    <label>Password
+      <span className="st-pass">
+        <input type={show ? "text" : "password"} autoComplete={autoComplete} minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <button type="button" className="st-link" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
+      </span>
+    </label>
+  );
+  const phoneField = <label>WhatsApp number<input inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} /></label>;
   return (
     <div className="st-card st-keep">
-      <h3>{title}</h3>
-      <p className="st-muted">{intro}</p>
-      {!sent ? (
-        <form onSubmit={ask}>
-          <label>Your email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></label>
-          <label>WhatsApp number<input inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} /></label>
+      <h3>{mode === "register" ? title : mode === "login" ? "Sign in" : "Sign in with a mailed code"}</h3>
+      {mode === "register" && <p className="st-muted">{intro}</p>}
+      {note && <p className="st-ok">{note}</p>}
+      {mode === "register" && (
+        <form onSubmit={register}>
+          {emailField}{phoneField}{passwordField("new-password")}
+          <small className="st-muted">At least 8 characters.</small>
+          <button className="st-primary" disabled={busy}>Save my invitation</button>
+          <button type="button" className="st-link" onClick={() => go("login")}>I already have an account</button>
+        </form>
+      )}
+      {mode === "login" && (
+        <form onSubmit={login}>
+          {emailField}{passwordField("current-password")}
+          <button className="st-primary" disabled={busy}>Sign in</button>
+          <button type="button" className="st-link" onClick={() => go("code")}>Forgot it, or no password? Mail me a code</button>
+          {account?.guest && <button type="button" className="st-link" onClick={() => go("register")}>New here? Save with a new email</button>}
+        </form>
+      )}
+      {mode === "code" && (!sent ? (
+        <form onSubmit={(e) => { e.preventDefault(); send(); }}>
+          {emailField}{phoneField}
           <button className="st-primary" disabled={busy}>Mail me a code</button>
+          <button type="button" className="st-link" onClick={() => go("login")}>Back to password</button>
         </form>
       ) : (
-        <form onSubmit={check}>
+        <form onSubmit={verify}>
           <label>The 6-digit code we mailed to {email}<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required /></label>
           <p className="st-muted st-small">It can take a minute or two to arrive. Check Spam and Promotions too.</p>
           <button className="st-primary" disabled={busy}>Sign in</button>
           <button type="button" className="st-link" disabled={busy || wait > 0} onClick={send}>{wait > 0 ? `Send it again in ${wait}s` : "Send it again"}</button>
-          <button type="button" className="st-link" onClick={() => { setSent(false); setCode(""); }}>Use another email</button>
         </form>
-      )}
+      ))}
       <Err text={error} />
     </div>
   );
@@ -203,7 +242,7 @@ function PublicStudio({ templates, inSite, onGuest }) {
   const [chosen, setChosen] = useState(null);
   const { busy, error, run } = useAsync();
   if (chosen) {
-    return <SignIn chosen={chosen} onBack={() => setChosen(null)} />;
+    return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onGuest} />;
   }
   // No sign-in to start: a guest studio opens on the chosen design. They sign in after paying.
   const use = (t, palette) => run(async () => {
@@ -224,6 +263,7 @@ function PublicStudio({ templates, inSite, onGuest }) {
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
           intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. Pay ₹1,999 to publish it at dalaillama.in/w/your-names." />
+        <p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p>
       </main>
       {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} busy={busy} />}
       {error && <div className="st-demo-error"><Err text={error} /></div>}
@@ -902,8 +942,8 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
   if (inv.status === "PUBLISHED") {
     return (
       <div className="st-card st-live">
-        {account.guest && <KeepCard account={account} onSignedIn={onSignedIn} title="Last step: keep your invitation"
-          intro="Sign in with your email, so you can open your card from any phone, change it, send it to guests and see who's coming. Until you do, it lives only in this browser." />}
+        {account.guest && <KeepCard account={account} onSignedIn={onSignedIn} title="Last step: save your invitation"
+          intro="Choose an email and password, so you can open your card from any phone, change it, send it to guests and see who's coming. Until you do, it lives only in this browser." />}
         <h3>Your invitation is live 🎉</h3>
         <a className="st-url" href={inv.url} target="_blank" rel="noopener noreferrer">{inv.url}</a>
         <div className="st-actions">
@@ -961,7 +1001,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
             </div>
           )}
           <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
-          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you sign in with your email to keep it." : ""}</p>
+          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you save it with your email and a password." : ""}</p>
         </>
       )}
     </div>
@@ -1213,8 +1253,8 @@ export default function InviteStudio({ inSite = false }) {
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
       {keepOpen && account.guest && (
         <div className="st-modal" role="dialog" aria-label="Sign in" onClick={(e) => { if (e.target === e.currentTarget) setKeepOpen(false); }}>
-          <KeepCard account={account} onSignedIn={(a) => { setAccount(a); setKeepOpen(false); }} title="Sign in to keep your invitations"
-            intro="We mail you a code. The cards you made here move to your email, so you can open them from any phone." />
+          <KeepCard account={account} onSignedIn={(a) => { setAccount(a); setKeepOpen(false); }} title="Save your invitations"
+            intro="Choose an email and password, so you can open the cards you made here from any phone." />
         </div>
       )}
     </div>
