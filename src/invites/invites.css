@@ -288,6 +288,8 @@
   .st-preview { display: none; position: static; }
   .st-preview.show { display: block; position: fixed; inset: 60px 0 0; z-index: 6; background: #faf7f2; padding: 10px; }
   .st-preview.show .st-phone { height: 100%; max-height: none; border-width: 0; border-radius: 0; }
+  .st-preview.show .st-phone-wrap { height: 100%; }
+  .st-preview.show .st-watermark-note { display: none; }
   .st-preview-toggle { display: inline-block; position: relative; z-index: 7; }
 }
 
@@ -477,7 +479,7 @@
   .st-tabs button { flex: 0 0 auto; padding: 12px 12px; }
   /* Preview: a button that floats over the form, and a full-screen card behind it. */
   .st-preview-toggle { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 8;
-    border-radius: 999px; padding: 12px 18px; font-weight: 700; }
+    border-radius: 8px; padding: 9px 16px; font-size: .9rem; font-weight: 600; background: #15121f; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
   .st-preview.show { inset: 0; padding: 0; }
   .st-tab-body { padding-bottom: 8px; }
   .st-next { width: 100%; margin: 22px 0 76px; padding: 13px; }
@@ -625,8 +627,11 @@
 @keyframes sr-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* Guests: the price in view from the first step, a marked preview, and sign-in after paying. */
-.st-paybar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #fff3d6; border: 1px solid #f0d58a; font-size: .92rem; }
-.st-paybar .st-primary { padding: 8px 14px; }
+.st-paybar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 14px; padding: 12px 14px;
+  border-radius: 10px; background: rgba(124, 58, 237, 0.1); border: 1px solid rgba(167, 139, 250, 0.3); color: var(--st-text); font-size: .92rem; line-height: 1.4; }
+.st-paybar span { color: var(--st-muted); }
+.st-paybar b { color: var(--st-text); font-weight: 650; }
+.st-paybar .st-primary { padding: 9px 16px; font-size: .9rem; font-weight: 600; box-shadow: none; }
 .st-phone-wrap { position: relative; }
 .st-watermark { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; border-radius: inherit;
   display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around; gap: 34px 18px; padding: 10px 0; }
@@ -635,8 +640,8 @@
 .st-watermark-note { text-align: center; margin-top: 8px; }
 .st-demo-price { text-align: center; margin: 4px 0 0; }
 .st-demo-error { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 60; background: #fff; border-radius: 12px; padding: 4px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-.st-keep { border: 2px solid #7c3aed; background: #faf5ff; margin-bottom: 14px; }
+.st-keep { border: 1px solid rgba(167, 139, 250, 0.45); background: rgba(124, 58, 237, 0.1); margin-bottom: 14px; }
 .st-keep form { display: grid; gap: 4px; }
 .st-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(20,8,14,.55); }
-.st-modal .st-keep { width: min(440px, 100%); }
+.st-modal .st-keep { width: min(440px, 100%); background: #0b0c12; }
 .inv-footer .inv-make-own { display: inline-block; padding: 10px 18px; border-radius: 999px; background: #7c3aed; color: #fff; font-weight: 700; text-decoration: none; }

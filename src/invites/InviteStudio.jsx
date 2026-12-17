@@ -1001,7 +1001,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
         <div className="st-toolbar">
           <button className="st-link" onClick={back}>← All invitations</button>
           <span className={`st-tag st-${inv.status.toLowerCase()}`}>{inv.status.toLowerCase()}</span>
-          <button className="st-primary st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "✎ Edit" : "👁 Preview"}</button>
+          <button className="st-secondary st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "Back to editing" : "Preview"}</button>
         </div>
         {unpaid && inv.ownerAccountId === account.id && (
           <div className="st-paybar">
