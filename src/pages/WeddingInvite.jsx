@@ -1,26 +1,30 @@
 import { useState } from "react";
 import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
+import { LAUNCH_ENDS_LABEL, inr, priceNow, riseNote } from "../invites/price.js";
 
 // A consumer test: a personalised digital wedding invitation, made by a Dalaillama creator and
-// published at the couple's own named link, at a fixed Rs 1,999, sold through Google Search ads
+// published at the couple's own named link, at a fixed price (see invites/price.js), sold through Google Search ads
 // to see how many requests come in. Requests go to /api/wedding-requests
 // (KV + owner mail), not to the brand request flow. The success event reuses
 // "inquiry_submit_success" so Google Ads counts it as a conversion for this campaign too.
-export const WEDDING_PRICE = "₹1,999";
+export const WEDDING_PRICE = inr(priceNow("LINK"));
+export const WEDDING_GUESTS_PRICE = inr(priceNow("GUESTS"));
+// "launch price till 31 Dec, ₹2,500 from 1 Jan" while it runs; empty once the price has risen.
+const LAUNCH_NOTE = riseNote("LINK") ? `launch price till ${LAUNCH_ENDS_LABEL}, ${riseNote("LINK")}` : "";
 export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
 
 // The paid cards a couple can request (the server accepts only these codes). "FREE" is offered only
 // so that people after a free template find out here, and never send a request.
 export const WEDDING_PLANS = [
   ["CARD", "Invitation card", WEDDING_PRICE],
-  ["GUESTS", "Card + a personal link for every guest", "₹2,999"],
+  ["GUESTS", "Card + a personal link for every guest", WEDDING_GUESTS_PRICE],
   ["VIDEO", "Card + AI wedding video", "Quoted on WhatsApp"],
   ["FREE", "I'm looking for a free card", ""],
 ];
 
 const proofPoints = [
-  `${WEDDING_PRICE} for your invitation`,
+  LAUNCH_NOTE ? `${WEDDING_PRICE} for your invitation (${LAUNCH_NOTE})` : `${WEDDING_PRICE} for your invitation`,
   "RSVP built in: see who is coming to each function",
   "Your photos, names and family details",
   "Your own link with your names, ready for WhatsApp",
@@ -53,7 +57,7 @@ const steps = [
 const faqs = [
   ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
   ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
-  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ₹2,999 with a personal link for every guest) before it goes live. We don't make free cards.`],
+  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ${WEDDING_GUESTS_PRICE} with a personal link for every guest) before it goes live. We don't make free cards.`],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
   ["Can guests RSVP on the invitation?", "Yes. Guests answer yes or no for each function on the invitation itself, and you see all the answers in one list. With personal guest links, each family's answers come in under their name."],
   ["Which languages?", "Hindi, English, and regional languages like Marathi, Gujarati, Punjabi, Bengali, Tamil and Telugu."],
@@ -296,15 +300,15 @@ export default function WeddingInvite({ focus = "default" }) {
 
       <section className="landing-section access-section creator-panel" id="request">
         <div>
-          <p className="kicker">From {WEDDING_PRICE} · Pay after you approve your card</p>
+          <p className="kicker">From {WEDDING_PRICE}{LAUNCH_NOTE && ` · Launch price till ${LAUNCH_ENDS_LABEL}`} · Pay after you approve your card</p>
           <h2>Tell us about your wedding.</h2>
           <p className="section-lede">
             Two minutes. We'll message you on WhatsApp to confirm the details. Prefer to talk? Call{" "}
             <a className="hero-link" href={PHONE_LINK} data-ga-event="call_click" data-ga-cta-location="wedding_form" data-ga-cta-text="Call">{PHONE_DISPLAY}</a>.
           </p>
           <div className="wedding-prices">
-            <div><span>Invitation card</span><b>₹1,999</b><small>Envelope, photos, every function with maps, RSVP</small></div>
-            <div><span>Card + a link for every guest</span><b>₹2,999</b><small>Each family greeted by name, sent from your list</small></div>
+            <div><span>Invitation card</span><b>{WEDDING_PRICE}</b><small>Envelope, photos, every function with maps, RSVP{riseNote("LINK") && ` · ${riseNote("LINK")}`}</small></div>
+            <div><span>Card + a link for every guest</span><b>{WEDDING_GUESTS_PRICE}</b><small>Each family greeted by name, sent from your list{riseNote("GUESTS") && ` · ${riseNote("GUESTS")}`}</small></div>
             <div><span>Card + AI wedding video</span><b>Quoted</b><small>A short film from your photos, priced on WhatsApp</small></div>
           </div>
           <ol className="wedding-next">

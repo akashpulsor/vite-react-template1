@@ -1,6 +1,7 @@
 import { SECTIONS, HEADING_WORD, lookOf } from "./look.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.jsx";
+import { LAUNCH_ENDS_LABEL, inr, launchOn, priceNow } from "./price.js";
 
 // Renders one invitation in its template. Used for the live page at /w/<link> and, with
 // preview=true, inside the studio while the couple edits (same component, so what they see
@@ -410,7 +411,7 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
         {invite.hashtag && <div className="inv-hashtag">#{invite.hashtag.replace(/^#/, "")}</div>}
         {/* The sample sends people on to make their own; a couple's card just says where it's from. */}
         {invite.handle === "demo"
-          ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free to try, ₹1,999 to publish</a>
+          ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free to try, {inr(priceNow())} to publish{launchOn() ? ` till ${LAUNCH_ENDS_LABEL}` : ""}</a>
           : <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>}
       </footer>
     </div>

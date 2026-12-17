@@ -3,7 +3,7 @@ import { trackPageView } from "./analytics.js";
 import Home from "./pages/Home.jsx";
 import HireCreator, { WHATSAPP_LINK } from "./pages/HireCreator.jsx";
 import AiVideoAgency, { AGENCY_WHATSAPP_LINK } from "./pages/AiVideoAgency.jsx";
-import WeddingInvite, { WEDDING_WHATSAPP_LINK } from "./pages/WeddingInvite.jsx";
+import WeddingInvite, { WEDDING_PRICE, WEDDING_WHATSAPP_LINK } from "./pages/WeddingInvite.jsx";
 import { INVITE_SIGN_IN_URL } from "./invites/links.js";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
@@ -40,11 +40,11 @@ const AGENCY_DESCRIPTION =
 
 const WEDDING_TITLE = "Digital Wedding Invitation at Your Own Link, Made With Your Photos | Dalaillama";
 const WEDDING_DESCRIPTION =
-  "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.";
+  `A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ${WEDDING_PRICE}.`;
 
 const WEDDING_RSVP_TITLE = "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama";
 const WEDDING_RSVP_DESCRIPTION =
-  "A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ₹1,999.";
+  `A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ${WEDDING_PRICE}.`;
 
 function routeFromPath(pathname) {
   if (pathname === "/invite-studio" || pathname === "/invite-studio/") return { page: "inviteStudio" };

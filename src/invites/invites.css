@@ -653,3 +653,8 @@
 .st-keep .st-link { justify-self: start; margin-top: 4px; }
 .st-signin-card .st-keep { text-align: left; margin: 14px 0; }
 .st-returning { margin-top: 8px; }
+
+/* The launch price: what it costs till 31 Dec and what from 1 Jan (never a struck-out "was" price). */
+.st-launch { display: inline-block; margin: 6px 0 0; padding: 6px 12px; border-radius: 8px; background: #fdecef; color: #7a1d3a; font-size: .92rem; }
+.st-launch b { font-weight: 700; }
+.st-rise { display: block; font-size: .78rem; font-weight: 400; color: #9a8a93; }
