@@ -38,7 +38,13 @@ function useAsync() {
   return { busy, error, setError, run };
 }
 
-const Err = ({ text }) => (text ? <p className="st-error" role="alert">{text}</p> : null);
+/** Scrolls itself into view: on a phone the visitor is often far down the form (at the Pay button)
+ * when the message appears at the top, and would otherwise see nothing happen. */
+function Err({ text }) {
+  const ref = useRef(null);
+  useEffect(() => { if (text) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [text]);
+  return text ? <p ref={ref} className="st-error" role="alert">{text}</p> : null;
+}
 
 // ---- sign in ----------------------------------------------------------------------------------
 
@@ -857,7 +863,7 @@ function VideoTab({ inv, wallet, run, busy }) {
   );
 }
 
-function PublishTab({ inv, account, template, run, busy, reload, pricing, onSignedIn }) {
+function PublishTab({ inv, account, template, run, busy, reload, pricing, onSignedIn, goTo }) {
   const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
@@ -903,6 +909,12 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
     );
   }
   const handleOk = !check || check.available;
+  // What publishing needs, said here beside the Pay button rather than after a refused payment.
+  const missing = [
+    !inv.brideName?.trim() && ["the bride's name", "couple"],
+    !inv.groomName?.trim() && ["the groom's name", "couple"],
+    !inv.events?.length && ["at least one function (the wedding, haldi, sangeet…)", "events"],
+  ].filter(Boolean);
   return (
     <div className="st-card">
       <h3>Choose your link</h3>
@@ -931,7 +943,13 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
             </button>
           </div>
           {extra > 0 && <p className="st-muted">Includes {rupees(extra)} for the {template.name} design.</p>}
-          <button className="st-primary" disabled={busy || !handleOk} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
+          {missing.length > 0 && (
+            <div className="st-needs">
+              <b>Before you pay, add:</b>
+              <ul>{missing.map(([what, tab]) => <li key={what}>{what} <button type="button" className="st-link" onClick={() => goTo(tab)}>Add →</button></li>)}</ul>
+            </div>
+          )}
+          <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
           <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you sign in with your email to keep it." : ""}</p>
         </>
       )}
@@ -1022,7 +1040,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
           {tab === "portraits" && <PortraitsTab {...props} reload={() => { reload(); refreshWallet(); }} />}
           {tab === "video" && <VideoTab {...props} />}
           {tab === "music" && <MusicTab {...props} />}
-          {tab === "publish" && <PublishTab {...props} template={template} />}
+          {tab === "publish" && <PublishTab {...props} template={template} goTo={goTo} />}
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}
         </div>
