@@ -408,7 +408,10 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       })}
       <footer className="inv-footer">
         {invite.hashtag && <div className="inv-hashtag">#{invite.hashtag.replace(/^#/, "")}</div>}
-        <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>
+        {/* The sample sends people on to make their own; a couple's card just says where it's from. */}
+        {invite.handle === "demo"
+          ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free to try, ₹1,999 to publish</a>
+          : <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>}
       </footer>
     </div>
   );

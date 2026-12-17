@@ -29,7 +29,9 @@ test("/wedding-invitation-video routes to the wedding page at Rs 1,999, posting 
 
 test("wedding page sells an invitation at the couple's own link, made by a creator, not a video", () => {
   const wedding = read("./WeddingInvite.jsx");
-  assert.match(wedding, /Request my invitation\s*</);
+  assert.match(wedding, /"Request my invitation"/); // the request form's button
+  // The main call to action: make it in the studio, no sign-up, pay to publish.
+  assert.match(wedding, /href="\/invite-studio"[^>]*data-ga-cta-text="Create my invitation"/);
   assert.match(wedding, /link with your names/);
   assert.match(wedding, /creator profile/);
   assert.doesNotMatch(wedding, /Request my (invitation )?video/);

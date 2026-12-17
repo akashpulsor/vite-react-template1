@@ -62,6 +62,38 @@ function SignIn({ chosen, onBack }) {
   );
 }
 
+/** A guest (made, paid and published before signing in) signs in with a code mailed to them: the
+ * cards they made move to that email, so they can open them from any phone. */
+function KeepCard({ account, onSignedIn, title, intro }) {
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState(account.phone || "");
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const { busy, error, run } = useAsync();
+  const ask = (e) => { e.preventDefault(); run(async () => { await api.requestCode(email.trim(), phone, account.name || undefined); setSent(true); }); };
+  const check = (e) => { e.preventDefault(); run(async () => { const s = await api.verify(email.trim(), code.trim()); session.set(s.token); onSignedIn(s.account); }); };
+  return (
+    <div className="st-card st-keep">
+      <h3>{title}</h3>
+      <p className="st-muted">{intro}</p>
+      {!sent ? (
+        <form onSubmit={ask}>
+          <label>Your email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></label>
+          <label>WhatsApp number<input inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} /></label>
+          <button className="st-primary" disabled={busy}>Mail me a code</button>
+        </form>
+      ) : (
+        <form onSubmit={check}>
+          <label>The 6-digit code we mailed to {email}<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required /></label>
+          <button className="st-primary" disabled={busy}>Sign in</button>
+          <button type="button" className="st-link" onClick={() => { setSent(false); setCode(""); }}>Use another email</button>
+        </form>
+      )}
+      <Err text={error} />
+    </div>
+  );
+}
+
 /** Keycloak sign-up asks no phone; we ask once, so the maker and payments can reach them. */
 function PhoneAsk({ account, onSaved }) {
   const [phone, setPhone] = useState("");
@@ -116,8 +148,9 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
           <li>Your photos, plus AI portraits in 20 styles</li>
           <li>Personal links: each guest sees only their functions and RSVPs</li>
         </ul>
-        <p className="st-muted">Free to fill in and preview. Pay {rupees(199900 + (t.pricePaise || 0))} to get your link, or {rupees(299900 + (t.pricePaise || 0))} with a personal card for every guest. AI portraits of the two of you are optional, paid as you make them.</p>
-        <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Use this design</button>
+        <p className="st-muted">No sign-up to start: make it and preview it free. Pay {rupees(199900 + (t.pricePaise || 0))} to publish it at your link, or {rupees(299900 + (t.pricePaise || 0))} with a personal card for every guest. AI portraits of the two of you are optional, paid as you make them.</p>
+        <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Create my invitation</button>
+        <p className="st-muted st-small st-demo-price">Free to make · {rupees(199900 + (t.pricePaise || 0))} to publish</p>
         <div className="st-demo-nav">
           <button className="st-secondary" onClick={() => step(-1)}>← Previous</button>
           <button className="st-secondary" onClick={() => step(1)}>Next →</button>
@@ -128,7 +161,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
       </div>
       <div className="st-demo-bar">
         <button className="st-secondary" onClick={() => step(-1)} aria-label="Previous design">←</button>
-        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Use {t.name}</button>
+        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Create with {t.name} · {rupees(199900 + (t.pricePaise || 0))} to publish</button>
         <button className="st-secondary" onClick={() => step(1)} aria-label="Next design">→</button>
       </div>
     </div>
@@ -147,18 +180,22 @@ function DesignGallery({ templates, onPick, title, intro }) {
   );
 }
 
-function PublicStudio({ templates, inSite }) {
+function PublicStudio({ templates, inSite, onGuest }) {
   const initial = new URLSearchParams(window.location.search).get("design");
   const [demo, setDemo] = useState(initial);
   const [chosen, setChosen] = useState(null);
+  const { busy, error, run } = useAsync();
   if (chosen) {
     return <SignIn chosen={chosen} onBack={() => setChosen(null)} />;
   }
-  const use = (t, palette) => {
+  // No sign-in to start: a guest studio opens on the chosen design. They sign in after paying.
+  const use = (t, palette) => run(async () => {
     sharedBy.remember(); // again at the moment they choose, in case the first load missed it
     localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
-    setChosen({ ...t, palette });
-  };
+    const guest = await api.guest();
+    session.set(guest.token);
+    onGuest(guest.account);
+  });
   return (
     <div className="st-app">
       {/* Inside the site, its header carries Sign in; a second bar would only repeat it. */}
@@ -169,9 +206,10 @@ function PublicStudio({ templates, inSite }) {
       <main className="st-main">
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
-          intro="Tap any design to see it working with a sample couple. Pick one, add your details and photos, then publish at dalaillama.in/w/your-names." />
+          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. Pay ₹1,999 to publish it at dalaillama.in/w/your-names." />
       </main>
-      {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} />}
+      {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} busy={busy} />}
+      {error && <div className="st-demo-error"><Err text={error} /></div>}
     </div>
   );
 }
@@ -819,7 +857,7 @@ function VideoTab({ inv, wallet, run, busy }) {
   );
 }
 
-function PublishTab({ inv, account, template, run, busy, reload, pricing }) {
+function PublishTab({ inv, account, template, run, busy, reload, pricing, onSignedIn }) {
   const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
@@ -847,6 +885,8 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing }) {
   if (inv.status === "PUBLISHED") {
     return (
       <div className="st-card st-live">
+        {account.guest && <KeepCard account={account} onSignedIn={onSignedIn} title="Last step: keep your invitation"
+          intro="Sign in with your email, so you can open your card from any phone, change it, send it to guests and see who's coming. Until you do, it lives only in this browser." />}
         <h3>Your invitation is live 🎉</h3>
         <a className="st-url" href={inv.url} target="_blank" rel="noopener noreferrer">{inv.url}</a>
         <div className="st-actions">
@@ -892,7 +932,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing }) {
           </div>
           {extra > 0 && <p className="st-muted">Includes {rupees(extra)} for the {template.name} design.</p>}
           <button className="st-primary" disabled={busy || !handleOk} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
-          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.</p>
+          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you sign in with your email to keep it." : ""}</p>
         </>
       )}
     </div>
@@ -912,7 +952,7 @@ function RsvpTab({ inv }) {
 
 // ---- editor -----------------------------------------------------------------------------------
 
-function Editor({ id, fresh = false, account, templates, pricing, wallet, refreshWallet, openWallet, back }) {
+function Editor({ id, fresh = false, account, templates, pricing, wallet, refreshWallet, openWallet, back, onSignedIn }) {
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState(fresh ? "couple" : "design");
   const [showPreview, setShowPreview] = useState(false);
@@ -930,9 +970,10 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   };
   const { busy, error, run } = useAsync();
   const reload = useCallback(() => api.get(id).then(setInv), [id]);
+  // account.id too: a guest who signs in now owns the card under their own account.
   useEffect(() => {
     api.get(id).then(setInv);
-  }, [id]);
+  }, [id, account.id]);
   const save = (patch) => run(async () => setInv(await api.update(id, patch)));
   const template = templates.find((t) => t.code === inv?.templateCode);
 
@@ -949,7 +990,11 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
 
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
-  const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet, seeAs };
+  const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet, seeAs, onSignedIn };
+  // Unpaid: the price is in view from the first step, and the preview is marked, so a screenshot
+  // of it is no use as the invitation.
+  const unpaid = !inv.plan && inv.status !== "PUBLISHED";
+  const publishPrice = (pricing?.plansPaise?.LINK || 199900) + (template?.pricePaise || 0);
   return (
     <div className="st-editor">
       <div className="st-pane">
@@ -958,6 +1003,12 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
           <span className={`st-tag st-${inv.status.toLowerCase()}`}>{inv.status.toLowerCase()}</span>
           <button className="st-primary st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "✎ Edit" : "👁 Preview"}</button>
         </div>
+        {unpaid && inv.ownerAccountId === account.id && (
+          <div className="st-paybar">
+            <span>Draft · free to make and preview · <b>{rupees(publishPrice)} to publish</b></span>
+            {tab !== "publish" && <button className="st-primary" onClick={() => goTo("publish")}>Pay & publish</button>}
+          </div>
+        )}
         <nav className="st-tabs">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}</button>)}</nav>
         <Err text={error} />
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
@@ -979,7 +1030,11 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
-        <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={preview} preview /></div>
+        <div className="st-phone-wrap">
+          <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={preview} preview /></div>
+          {unpaid && <div className="st-watermark" aria-hidden="true" />}
+        </div>
+        {unpaid && <p className="st-muted st-small st-watermark-note">Preview. Pay {rupees(publishPrice)} to publish it at your link, without this mark.</p>}
       </div>
     </div>
   );
@@ -1054,6 +1109,7 @@ export default function InviteStudio({ inSite = false }) {
   const [wallet, setWallet] = useState(null);
   const [walletOpen, setWalletOpen] = useState(false);
   const [pricing, setPricing] = useState(null);
+  const [keepOpen, setKeepOpen] = useState(false);
 
   useEffect(() => {
     sharedBy.remember();
@@ -1077,7 +1133,7 @@ export default function InviteStudio({ inSite = false }) {
   }, [account, refreshList]);
 
   if (checking) return <div className="inv-message"><div className="inv-spinner" /></div>;
-  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} inSite={inSite} /></div>;
+  if (!account) return <div className={inSite ? "st-in-site" : ""}><PublicStudio templates={templates} inSite={inSite} onGuest={setAccount} /></div>;
 
   // The card needs no wallet: it shows once there is money in it (AI portraits top up from their tab).
   // A creator never pays: the couple's card and AI are charged to the couple.
@@ -1088,16 +1144,19 @@ export default function InviteStudio({ inSite = false }) {
         <a href="/invite-studio" className="st-brand">Dalaillama <span>Invitations</span></a>
         <div className="st-actions">
           {showWallet && <button className="st-wallet" onClick={() => setWalletOpen(true)}>Wallet {rupees(wallet.balancePaise)} · Add money</button>}
-          <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>
+          {/* A guest's cards live only in this browser until they sign in: no Sign out to lose them. */}
+          {account.guest
+            ? <button className="st-link" onClick={() => setKeepOpen(true)}>Sign in</button>
+            : <button className="st-link" onClick={() => { api.logout().catch(() => {}); session.clear(); setAccount(null); }}>Sign out</button>}
         </div>
       </header>
       <main className="st-main">
         {/* Asked on the home screen only: in the editor it would push the form down on phones. */}
-        {view.name === "home" && !account.phone && <PhoneAsk account={account} onSaved={setAccount} />}
+        {view.name === "home" && !account.phone && !account.guest && <PhoneAsk account={account} onSaved={setAccount} />}
         {view.name === "home" && account.creatorUserId && <CreatorRequests onTaken={(id) => { refreshList(); setView({ name: "edit", id }); }} />}
         {view.name === "home" && (
           <div>
-            <div className="st-toolbar"><h2>Namaste {account.name?.split(" ")[0] || ""} 🙏</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
+            <div className="st-toolbar"><h2>{account.guest ? "Your invitations" : `Namaste ${account.name?.split(" ")[0] || ""} 🙏`}</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
             {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
             {account.creatorUserId && <ShareDesigns accountId={account.id} />}
             <ul className="st-inv-list">
@@ -1116,9 +1175,15 @@ export default function InviteStudio({ inSite = false }) {
           </div>
         )}
         {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id, fresh: true }); }} />}
-        {view.name === "edit" && <Editor key={view.id} id={view.id} fresh={view.fresh} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} />}
+        {view.name === "edit" && <Editor key={view.id} id={view.id} fresh={view.fresh} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} onSignedIn={setAccount} />}
       </main>
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
+      {keepOpen && account.guest && (
+        <div className="st-modal" role="dialog" aria-label="Sign in" onClick={(e) => { if (e.target === e.currentTarget) setKeepOpen(false); }}>
+          <KeepCard account={account} onSignedIn={(a) => { setAccount(a); setKeepOpen(false); }} title="Sign in to keep your invitations"
+            intro="We mail you a code. The cards you made here move to your email, so you can open them from any phone." />
+        </div>
+      )}
     </div>
   );
 }

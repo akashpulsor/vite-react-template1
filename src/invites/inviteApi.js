@@ -14,9 +14,10 @@ export class ApiError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
 
-async function call(path, { method = "GET", body, form, auth = true } = {}) {
+async function call(path, { method = "GET", body, form, auth = true, carrySession = false } = {}) {
   const headers = {};
-  if (auth && session.get()) headers["X-Invite-Session"] = session.get();
+  // carrySession: send the session without letting a 401 (a wrong code) sign the guest out.
+  if ((auth || carrySession) && session.get()) headers["X-Invite-Session"] = session.get();
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(API_BASE + path, { method, headers, body: form || (body !== undefined ? JSON.stringify(body) : undefined) });
   if (res.status === 204) return null;
@@ -48,7 +49,10 @@ export const designLinkFor = (accountId) => `https://dalaillama.in/invite-studio
 
 export const api = {
   requestCode: (email, phone, name) => call("/auth/code", { method: "POST", body: { email, phone, name }, auth: false }),
-  verify: (email, code) => call("/auth/verify", { method: "POST", body: { email, code }, auth: false }),
+  // A guest's session rides along, so the cards they made (and paid for) move to this account.
+  verify: (email, code) => call("/auth/verify", { method: "POST", body: { email, code }, auth: false, carrySession: true }),
+  /** Try the studio before signing in: a guest session; sign in after paying to keep the cards. */
+  guest: () => call("/auth/guest", { method: "POST", auth: false }),
   me: () => call("/auth/me"),
   updateMe: (name, phone) => call("/auth/me", { method: "PUT", body: { name, phone } }),
   logout: () => call("/auth/logout", { method: "POST" }),

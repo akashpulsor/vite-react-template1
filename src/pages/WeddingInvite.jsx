@@ -224,10 +224,17 @@ function RsvpSection() {
 
 export default function WeddingInvite({ focus = "default" }) {
   const hero = HEROES[focus] || HEROES.default;
+  // Make it yourself first: no sign-up, free to make and preview, pay to publish.
+  const createButton = (location) => (
+    <a className="creator-primary hero-button" href="/invite-studio"
+       data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Create my invitation">
+      Create my invitation
+    </a>
+  );
   const formButton = (location) => (
-    <a className="creator-primary hero-button" href="#request"
+    <a className="creator-secondary hero-button" href="#request"
        data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Request my invitation">
-      Request my invitation
+      Have us make it
     </a>
   );
   const whatsappButton = (location, className = "creator-secondary hero-button whatsapp-button") => (
@@ -245,8 +252,8 @@ export default function WeddingInvite({ focus = "default" }) {
           <h1>{hero.title}</h1>
           <div className="hero-body"><p>{hero.body}</p></div>
           <div className="hero-actions">
+            {createButton("wedding_hero")}
             {formButton("wedding_hero")}
-            {whatsappButton("wedding_hero")}
           </div>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
@@ -275,7 +282,7 @@ export default function WeddingInvite({ focus = "default" }) {
         <div>
           <p className="kicker">How it works</p>
           <h2>Three steps, all on WhatsApp.</h2>
-          <div className="hero-actions">{formButton("wedding_how")}{whatsappButton("wedding_how")}</div>
+          <div className="hero-actions">{createButton("wedding_how")}{formButton("wedding_how")}</div>
         </div>
         <div className="stage-list">
           {steps.map(([title, body], index) => (
