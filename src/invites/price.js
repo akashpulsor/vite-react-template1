@@ -18,3 +18,13 @@ export const inr = (rupees) => "₹" + rupees.toLocaleString("en-IN");
 /** "₹2,500 from 1 Jan" while the launch price runs, "" after. Never a struck-out "was" price. */
 export const riseNote = (plan = "LINK", now = Date.now()) =>
   launchOn(now) ? `${inr(REGULAR_PRICE[plan])} from ${RISE_LABEL}` : "";
+
+// The invitation video made by our team within 24 hours, bought with the card: server's
+// InvitationProperties.videoWithCardPaise. Card + video = ₹3,499 at the launch price.
+export const VIDEO_ADDON = 1500;
+export const withVideoNow = (plan = "LINK", now = Date.now()) => priceNow(plan, now) + VIDEO_ADDON;
+export const withVideoRiseNote = (plan = "LINK", now = Date.now()) =>
+  launchOn(now) ? `${inr(REGULAR_PRICE[plan] + VIDEO_ADDON)} from ${RISE_LABEL}` : "";
+
+// Set by the video page's buttons, so the studio's pay step opens on "Card with video".
+export const WANT_VIDEO_KEY = "inv_want_video";

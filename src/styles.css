@@ -2460,6 +2460,12 @@ button.pricing-card-link {
   background: #16110f; box-shadow: 0 30px 60px rgba(0,0,0,.35), 0 0 70px rgba(168, 85, 247, .18), inset 0 0 0 2px #3a302b; }
 .wedding-phone iframe { width: 100%; height: 100%; border: 0; border-radius: 32px; background: #fff8ec; display: block; }
 .wedding-phone-note { margin: 0; color: #cbd5e1; font-size: 14px; text-align: center; }
+.wedding-phone video { width: 100%; height: 100%; border-radius: 32px; object-fit: cover; background: #000; display: block; }
+.wedding-video { margin: 0; display: grid; justify-items: center; gap: 10px; }
+.wedding-video figcaption { color: #cbd5e1; font-size: 13px; text-align: center; max-width: 330px; }
+.wedding-video-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin: 24px 0; }
+/* On phones the hero video should not fill the whole screen and hide the buttons below it. */
+@media (max-width: 640px) { .wedding-hero-phone .wedding-phone { width: min(250px, 72vw); } }
 .wedding-phone-note button.hero-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .wedding-sample, .wedding-rsvp { align-items: center; }
 .wedding-sample-steps { margin: 18px 0 24px; padding-left: 20px; display: grid; gap: 10px; color: #cbd5e1; }

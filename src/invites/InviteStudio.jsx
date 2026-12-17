@@ -3,7 +3,7 @@ import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
-import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote } from "./price.js";
+import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote, WANT_VIDEO_KEY } from "./price.js";
 import { payWith } from "./razorpay.js";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
@@ -172,8 +172,6 @@ function PhoneAsk({ account, onSaved }) {
 // ---- try the designs before signing in ------------------------------------------------------
 
 const PENDING_KEY = "inv_pending_design";
-// Set when someone arrives from the video landing page, so the pay step offers the card with video first.
-export const WANT_VIDEO_KEY = "inv_want_video";
 
 /** One design, running live with a sample couple, with its colours and a "use it" button. */
 function DesignDemo({ templates, code, onClose, onUse, busy }) {

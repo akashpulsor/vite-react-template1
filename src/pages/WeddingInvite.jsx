@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
-import { LAUNCH_ENDS_LABEL, inr, priceNow, riseNote } from "../invites/price.js";
+import { LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote, withVideoNow, withVideoRiseNote } from "../invites/price.js";
 
 // A consumer test: a personalised digital wedding invitation, made by a Dalaillama creator and
 // published at the couple's own named link, at a fixed price (see invites/price.js), sold through Google Search ads
@@ -10,6 +10,7 @@ import { LAUNCH_ENDS_LABEL, inr, priceNow, riseNote } from "../invites/price.js"
 // "inquiry_submit_success" so Google Ads counts it as a conversion for this campaign too.
 export const WEDDING_PRICE = inr(priceNow("LINK"));
 export const WEDDING_GUESTS_PRICE = inr(priceNow("GUESTS"));
+export const WEDDING_VIDEO_PRICE = inr(withVideoNow("LINK"));
 // "launch price till 31 Dec, ₹2,500 from 1 Jan" while it runs; empty once the price has risen.
 const LAUNCH_NOTE = riseNote("LINK") ? `launch price till ${LAUNCH_ENDS_LABEL}, ${riseNote("LINK")}` : "";
 export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
@@ -19,11 +20,12 @@ export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeUR
 export const WEDDING_PLANS = [
   ["CARD", "Invitation card", WEDDING_PRICE],
   ["GUESTS", "Card + a personal link for every guest", WEDDING_GUESTS_PRICE],
-  ["VIDEO", "Card + AI wedding video", "Quoted on WhatsApp"],
+  ["VIDEO", "Card + invitation video", WEDDING_VIDEO_PRICE],
   ["FREE", "I'm looking for a free card", ""],
 ];
 
 const proofPoints = [
+  `Invitation video + card ${WEDDING_VIDEO_PRICE}, ready in 24 hours`,
   LAUNCH_NOTE ? `${WEDDING_PRICE} for your invitation (${LAUNCH_NOTE})` : `${WEDDING_PRICE} for your invitation`,
   "RSVP built in: see who is coming to each function",
   "Your photos, names and family details",
@@ -55,7 +57,8 @@ const steps = [
 ];
 
 const faqs = [
-  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
+  ["How does the invitation video work?", `Make your card, pick "Card with video" (${WEDDING_VIDEO_PRICE}) and choose a video style. Our team makes a short vertical video from your photos, names and dates within 24 hours. It plays at the top of your card, and you can download it and send it on WhatsApp on its own.`],
+  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation, ${WEDDING_VIDEO_PRICE} with an invitation video. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
   ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
   ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ${WEDDING_GUESTS_PRICE} with a personal link for every guest) before it goes live. We don't make free cards.`],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
@@ -145,9 +148,9 @@ function RequestForm() {
 
 const HEROES = {
   default: {
-    kicker: "Digital wedding invitation for WhatsApp",
-    title: "Your wedding invitation, at your own link.",
-    body: `Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it, with RSVP built in. Hindi, English or your language. ${WEDDING_PRICE}.`,
+    kicker: "Wedding invitation video + digital card",
+    title: "Your wedding invitation video, ready in 24 hours.",
+    body: `Our team makes a short invitation video from your photos, names and dates. It plays on your own invitation card with RSVP, or you send the video alone on WhatsApp. Card with video ${WEDDING_VIDEO_PRICE}, card alone ${WEDDING_PRICE}.`,
   },
   rsvp: {
     kicker: "Wedding invitation website with RSVP",
@@ -155,6 +158,47 @@ const HEROES = {
     body: `An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want. From ${WEDDING_PRICE}.`,
   },
 };
+
+// Sample invitation videos, newest first. Each is shown with the creator's or couple's permission;
+// AI-made people are said to be so.
+export const SAMPLE_VIDEOS = [
+  { src: "/wedding/wedding-film-1.mp4", poster: "/wedding/wedding-film-1.webp", title: "Haldi to vidaai", note: "Made in our AI studio · the people are AI-generated" },
+];
+
+/** A sample video in a phone: plays muted on its own, sound on a tap. */
+function VideoPhone({ video, autoPlay = false }) {
+  // React never writes the muted attribute, and browsers only autoplay muted video, so set it here.
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!autoPlay || !el) return;
+    el.muted = true;
+    el.play().catch(() => { /* data saver or low power: the poster and controls stay */ });
+  }, [autoPlay]);
+  return (
+    <figure className="wedding-video">
+      <div className="wedding-phone">
+        <video ref={ref} src={video.src} poster={video.poster} controls playsInline muted={autoPlay} autoPlay={autoPlay} loop={autoPlay}
+          preload={autoPlay ? "auto" : "none"} aria-label={`Sample invitation video: ${video.title}`} />
+      </div>
+      <figcaption><b>{video.title}</b> · {video.note}</figcaption>
+    </figure>
+  );
+}
+
+function VideoSamples({ videoButton }) {
+  return (
+    <section className="landing-section wedding-videos" id="videos">
+      <p className="kicker">Sample invitation videos</p>
+      <h2>A video your guests will watch to the end.</h2>
+      <p className="section-lede">Vertical, under a minute, made for WhatsApp status and family groups. We make yours from your own photos within 24 hours.</p>
+      <div className="wedding-video-row">
+        {SAMPLE_VIDEOS.map((video) => <VideoPhone key={video.src} video={video} />)}
+      </div>
+      <div className="hero-actions">{videoButton("wedding_videos")}</div>
+    </section>
+  );
+}
 
 /** The live sample card in a phone, for the top of the page. Replay starts it again. */
 function SamplePhone() {
@@ -229,10 +273,17 @@ function RsvpSection() {
 export default function WeddingInvite({ focus = "default" }) {
   const hero = HEROES[focus] || HEROES.default;
   // Make it yourself first: no sign-up, free to make and preview, pay to publish.
-  const createButton = (location) => (
-    <a className="creator-primary hero-button" href="/invite-studio"
+  const createButton = (location, label = "Create my invitation", className = "creator-primary hero-button") => (
+    <a className={className} href="/invite-studio" onClick={() => { try { sessionStorage.removeItem(WANT_VIDEO_KEY); } catch { /* private mode */ } }}
        data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Create my invitation">
-      Create my invitation
+      {label}
+    </a>
+  );
+  // Into the studio with "Card with video" picked at the pay step.
+  const videoButton = (location) => (
+    <a className="creator-primary hero-button" href="/invite-studio" onClick={() => { try { sessionStorage.setItem(WANT_VIDEO_KEY, "1"); } catch { /* private mode */ } }}
+       data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Get my invitation video">
+      Get my invitation video · {WEDDING_VIDEO_PRICE}
     </a>
   );
   const formButton = (location) => (
@@ -256,16 +307,17 @@ export default function WeddingInvite({ focus = "default" }) {
           <h1>{hero.title}</h1>
           <div className="hero-body"><p>{hero.body}</p></div>
           <div className="hero-actions">
-            {createButton("wedding_hero")}
-            {formButton("wedding_hero")}
+            {focus === "rsvp" ? createButton("wedding_hero") : videoButton("wedding_hero")}
+            {focus === "rsvp" ? formButton("wedding_hero") : createButton("wedding_hero_card", `Card only · ${WEDDING_PRICE}`, "creator-secondary hero-button")}
           </div>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
         </div>
-        <SamplePhone />
+        {focus === "rsvp" ? <SamplePhone /> : <div className="wedding-hero-phone"><VideoPhone video={SAMPLE_VIDEOS[0]} autoPlay /></div>}
       </section>
 
+      {focus !== "rsvp" && <VideoSamples videoButton={videoButton} />}
       <SampleCard />
       {focus === "rsvp" && <RsvpSection />}
       <section className="landing-section" id="included">
@@ -309,7 +361,7 @@ export default function WeddingInvite({ focus = "default" }) {
           <div className="wedding-prices">
             <div><span>Invitation card</span><b>{WEDDING_PRICE}</b><small>Envelope, photos, every function with maps, RSVP{riseNote("LINK") && ` · ${riseNote("LINK")}`}</small></div>
             <div><span>Card + a link for every guest</span><b>{WEDDING_GUESTS_PRICE}</b><small>Each family greeted by name, sent from your list{riseNote("GUESTS") && ` · ${riseNote("GUESTS")}`}</small></div>
-            <div><span>Card + AI wedding video</span><b>Quoted</b><small>A short film from your photos, priced on WhatsApp</small></div>
+            <div><span>Card + invitation video</span><b>{WEDDING_VIDEO_PRICE}</b><small>Made by our team from your photos within 24 hours{withVideoRiseNote("LINK") && ` · ${withVideoRiseNote("LINK")}`}</small></div>
           </div>
           <ol className="wedding-next">
             <li><b>Today:</b> we message you on WhatsApp to confirm names, dates and style.</li>

@@ -27,12 +27,15 @@ test("/wedding-invitation-video routes to the wedding page at the card price, po
   assert.match(read("../worker.js"), /\/api\/wedding-requests/);
 });
 
-test("wedding page sells an invitation at the couple's own link, made by a creator, not a video", () => {
+test("wedding page leads with the invitation video and still sells the card alone", () => {
   const wedding = read("./WeddingInvite.jsx");
   assert.match(wedding, /"Request my invitation"/); // the request form's button
-  // The main call to action: make it in the studio, no sign-up, pay to publish.
-  assert.match(wedding, /href="\/invite-studio"[^>]*data-ga-cta-text="Create my invitation"/);
+  // Both ways into the studio: the card with video (picked at the pay step) and the card alone.
+  assert.match(wedding, /sessionStorage\.setItem\(WANT_VIDEO_KEY, "1"\)/);
+  assert.match(wedding, /data-ga-cta-text="Get my invitation video"/);
+  assert.match(wedding, /href="\/invite-studio"[\s\S]{0,200}data-ga-cta-text="Create my invitation"/);
+  assert.match(wedding, /WEDDING_VIDEO_PRICE = inr\(withVideoNow\("LINK"\)\)/);
   assert.match(wedding, /link with your names/);
-  assert.match(wedding, /creator profile/);
-  assert.doesNotMatch(wedding, /Request my (invitation )?video/);
+  // Sample videos are labelled when the people in them are AI-made.
+  assert.match(wedding, /the people are AI-generated/);
 });
