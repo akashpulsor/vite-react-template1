@@ -172,6 +172,8 @@ function PhoneAsk({ account, onSaved }) {
 // ---- try the designs before signing in ------------------------------------------------------
 
 const PENDING_KEY = "inv_pending_design";
+// Set when someone arrives from the video landing page, so the pay step offers the card with video first.
+export const WANT_VIDEO_KEY = "inv_want_video";
 
 /** One design, running live with a sample couple, with its colours and a "use it" button. */
 function DesignDemo({ templates, code, onClose, onUse, busy }) {
@@ -915,8 +917,12 @@ function VideoTab({ inv, wallet, run, busy }) {
         {jobs.map((j) => (
           <li key={j.id}>
             <b>{templates.find((t) => t.code === j.templateCode)?.name || j.templateCode}</b> <span className={`st-tag st-${j.status.toLowerCase()}`}>{j.status.toLowerCase()}</span>
+            {(j.status === "QUEUED" || j.status === "RUNNING") && <small className="st-muted"> Our team is making it · ready by {new Date(new Date(j.createdAt).getTime() + 24 * 3600 * 1000).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>}
             {j.error && <small className="st-muted"> {j.error} (refunded)</small>}
-            {j.output && <video src={j.output.url} controls playsInline className="st-video" />}
+            {j.output && <>
+              <video src={j.output.url} controls playsInline className="st-video" />
+              <a className="st-secondary" href={j.output.url} download>Download for WhatsApp</a>
+            </>}
           </li>
         ))}
       </ul>
@@ -936,6 +942,16 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
   const [plan, setPlan] = useState("GUESTS");
+  // The invitation video, made by our team within 24 hours, bought with the card (ads for video land here wanting it).
+  const [videos, setVideos] = useState([]);
+  const [videoCode, setVideoCode] = useState(null);
+  useEffect(() => {
+    if (inv.plan || inv.status === "PUBLISHED") return;
+    api.templates("VIDEO").then((list) => {
+      setVideos(list);
+      if (sessionStorage.getItem(WANT_VIDEO_KEY) && list[0]) setVideoCode(list[0].code);
+    }).catch(() => {});
+  }, [inv.plan, inv.status]);
   const [check, setCheck] = useState(null);
   const [note, setNote] = useState("");
   useEffect(() => {
@@ -944,10 +960,12 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
     return () => clearTimeout(t);
   }, [handle, inv.id, inv.status]);
   const extra = template?.pricePaise || 0;
+  const chosenVideo = videos.find((v) => v.code === videoCode);
+  const videoPrice = chosenVideo ? (pricing?.videoWithCardPaise || 0) + (chosenVideo.pricePaise || 0) : 0;
   const planPrice = (p) => (pricing?.plansPaise?.[p] || 0) + extra;
   const share = encodeURIComponent(`${(inv.brideName || "").split(" ")[0]} & ${(inv.groomName || "").split(" ")[0]} are getting married! Our invitation: ${inv.url}`);
   const pay = (purpose, chosenPlan, chosenHandle) => run(async () => {
-    const result = await payWith(await api.checkout(inv.id, purpose, chosenPlan, chosenHandle));
+    const result = await payWith(await api.checkout(inv.id, purpose, chosenPlan, chosenHandle, purpose === "CARD" ? videoCode : null));
     if (result?.publishProblem) setNote(`Paid ✓. ${result.publishProblem}`);
     reload();
   });
@@ -1010,6 +1028,27 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
               <small>Everything above, plus your guest list: each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied.</small>
             </button>
           </div>
+          {videos.length > 0 && (
+            <>
+              <h3>Add an invitation video?</h3>
+              <div className="st-plans">
+                <button type="button" className={!videoCode ? "on" : ""} onClick={() => setVideoCode(null)}>
+                  <b>Card only</b><span className="st-price">+₹0</span>
+                  <small>Your card at your link, as you see it in the preview.</small>
+                </button>
+                <button type="button" className={videoCode ? "on" : ""} onClick={() => setVideoCode(videoCode || videos[0].code)}>
+                  <b>Card with video</b><span className="st-price">+{rupees(pricing?.videoWithCardPaise || 0)}</span>
+                  <small>Our team makes a short invitation video from your photos, names and dates within 24 hours. It plays at the top of your card, and you can send it on WhatsApp on its own.</small>
+                </button>
+              </div>
+              {videoCode && (
+                <div className="st-chips st-video-designs">
+                  {videos.map((v) => <button key={v.code} type="button" className={v.code === videoCode ? "on" : ""} onClick={() => setVideoCode(v.code)}>{v.name}</button>)}
+                </div>
+              )}
+              {videoCode && !inv.media?.some?.((m) => m.kind === "COUPLE" || m.kind === "MEMORY") && <p className="st-muted">Add a few photos of the two of you in the Photos tab, so we can make your video.</p>}
+            </>
+          )}
           {extra > 0 && <p className="st-muted">Includes {rupees(extra)} for the {template.name} design.</p>}
           {missing.length > 0 && (
             <div className="st-needs">
@@ -1017,7 +1056,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
               <ul>{missing.map(([what, tab]) => <li key={what}>{what} <button type="button" className="st-link" onClick={() => goTo(tab)}>Add →</button></li>)}</ul>
             </div>
           )}
-          <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan))} & get my link</button>
+          <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan) + videoPrice)} & get my link</button>
           <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you save it with your email and a password." : ""}</p>
         </>
       )}

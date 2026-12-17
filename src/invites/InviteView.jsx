@@ -387,6 +387,13 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
+      {/* The couple's invitation video, when they bought the card with one. */}
+      {invite.video?.url && (
+        <section className="inv-section inv-film">
+          <video src={invite.video.url} poster={cover || undefined} controls playsInline preload="metadata" />
+          <a className="inv-film-save" href={invite.video.url} download>Save the video</a>
+        </section>
+      )}
       <Countdown events={events} w={w} />
       {look.order.filter((k) => !look.hidden.includes(k)).map((k) => {
         if (k === "story") return invite.story ? <section key={k} className="inv-section inv-story"><h3>{w.story}</h3><p>{invite.story}</p></section> : null;

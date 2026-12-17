@@ -109,7 +109,7 @@ export const api = {
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),
   publish: (id, handle, idempotencyKey) => call(inv(id, "/publish"), { method: "POST", body: { handle, idempotencyKey } }),
   pricing: () => call("/pricing", { auth: false }),
-  checkout: (id, purpose, plan, handle) => call(inv(id, "/checkout"), { method: "POST", body: { purpose, plan, handle } }),
+  checkout: (id, purpose, plan, handle, videoTemplate = null) => call(inv(id, "/checkout"), { method: "POST", body: { purpose, plan, handle, videoTemplate } }),
   walletCheckout: (amountPaise) => call("/studio/wallet/checkout", { method: "POST", body: { amountPaise } }),
   confirmPayment: (paymentId, gatewayPaymentId, signature) => call(`/studio/payments/${paymentId}/confirm`, { method: "POST", body: { gatewayPaymentId, signature } }),
   payment: (paymentId) => call(`/studio/payments/${paymentId}`),
