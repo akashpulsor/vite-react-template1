@@ -43,14 +43,8 @@ Elders read the blessing and family names in Marathi. Friends from outside Mahar
 
 Many couples search for a Marathi wedding invitation video to send on WhatsApp status. A video is good for a first announcement. A link is better as the invitation itself: guests can come back to it for times and maps, and RSVP on it. You can have both: the invitation link, plus a short AI wedding video made from your photos.
 
-## Getting one made
+## Making yours on Dalaillama
 
-On Dalaillama, a creator makes your digital lagna patrika from your photos and family details, published at your own link and ready for WhatsApp.
+Make your digital lagna patrika yourself in our studio: write the blessing and names in Marathi, add every function and venue, and preview it free. You pay only when you publish it at your own link, ready for WhatsApp. Add a personal link for every family, and an invitation video our team makes from your photos within 24 hours.
 
-- **Lagna patrika with RSVP:** ₹1,999.
-- **With a personal link for every family:** ₹2,999.
-- **With an AI wedding video:** quoted on WhatsApp.
-
-Send your names, wedding date and city, and we confirm the rest on WhatsApp. You approve the patrika, then pay before it goes live.
-
-[Request your lagna patrika](/wedding-invitation-video#request) or [see how RSVP works](/wedding-invitation-with-rsvp).
+[Make your lagna patrika free](/invite-studio) or [see how RSVP works](/wedding-invitation-with-rsvp).

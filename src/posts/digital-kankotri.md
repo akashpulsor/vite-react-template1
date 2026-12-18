@@ -40,13 +40,8 @@ A printed card can't do these:
 
 Many families want the blessing and family names in Gujarati and the details in English, so younger relatives and friends can read it too. A digital kankotri can do either, or both together.
 
-## Getting one made
+## Making yours on Dalaillama
 
-On Dalaillama, a creator makes your digital kankotri from your photos and family details. It's published at your own link, like dalaillama.in/w/riya-weds-arjun, ready to send on WhatsApp.
+Make your digital kankotri yourself in our studio: write the blessing and family names in Gujarati, add every function and venue, and preview it free. You pay only when you publish it at your own link, like dalaillama.in/w/riya-weds-arjun, ready to send on WhatsApp. Add a personal link for every family, and an invitation video our team makes from your photos within 24 hours.
 
-- **Kankotri with RSVP:** ₹1,999.
-- **With a personal link for every family:** ₹2,999.
-
-Send your names, wedding date and city, and we confirm the rest on WhatsApp. You see the kankotri and ask for changes, then pay before it goes live.
-
-[Request your digital kankotri](/wedding-invitation-video#request) or [see how RSVP works](/wedding-invitation-with-rsvp).
+[Make your kankotri free](/invite-studio) or [see how RSVP works](/wedding-invitation-with-rsvp).

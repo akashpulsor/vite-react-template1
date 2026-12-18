@@ -2,6 +2,10 @@ import planShort from "./how-to-plan-a-youtube-short.md?raw";
 import weddingRsvp from "./wedding-invitation-website-with-rsvp.md?raw";
 import digitalKankotri from "./digital-kankotri.md?raw";
 import marathiWedding from "./marathi-wedding-invitation-online.md?raw";
+import weddingEInvite from "./wedding-e-invite.md?raw";
+import weddingVideoPhotos from "./wedding-invitation-video-with-photos.md?raw";
+import whatsappWedding from "./whatsapp-wedding-invitation.md?raw";
+import hindiWedding from "./hindi-wedding-invitation-online.md?raw";
 import aiVideoAdsD2cBrands from "./ai-video-ads-d2c-brands.md?raw";
 import aiVideoNewsAgencies from "./ai-video-news-agencies.md?raw";
 import aiVideoEdtech from "./ai-video-edtech.md?raw";
@@ -51,6 +55,10 @@ const rawPosts = [
   weddingRsvp,
   digitalKankotri,
   marathiWedding,
+  weddingEInvite,
+  weddingVideoPhotos,
+  whatsappWedding,
+  hindiWedding,
   aiVideoAdsD2cBrands,
   aiVideoAdsAgencyTutorial,
   aiVideoEdtech,

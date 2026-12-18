@@ -392,6 +392,10 @@ export default function WeddingInvite({ focus = "default" }) {
             ["/blog/wedding-invitation-website-with-rsvp", "Wedding invitation website with RSVP", "How RSVP works for an Indian wedding with many functions, and how you see who is coming."],
             ["/blog/digital-kankotri", "Digital kankotri", "What goes on a Gujarati kankotri, from the Ganesh blessing to the functions, and sending it on WhatsApp."],
             ["/blog/marathi-wedding-invitation-online", "Marathi lagna patrika online", "The blessing, the akshata muhurta and every function, on a patrika guests open on their phone."],
+            ["/blog/wedding-invitation-video-with-photos", "Invitation video from your photos", "Which photos make the best video, what it should say, and sending it with your card."],
+            ["/blog/wedding-e-invite", "Wedding e-invite", "What to put on an e-invite for a wedding with many functions, and sending it on WhatsApp."],
+            ["/blog/whatsapp-wedding-invitation", "WhatsApp wedding invitation", "Card, PDF, video or link: what each does well, and sending it so elders read it."],
+            ["/blog/hindi-wedding-invitation-online", "Hindi shaadi card online", "From Shri Ganeshay Namah to the vidaai, on a card guests open on their phone."],
           ].map(([href, title, body]) => (
             <a className="crew-card creator-panel-muted wedding-guide" href={href} key={href}>
               <h3>{title}</h3>

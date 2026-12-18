@@ -62,11 +62,8 @@ There are two ways to get one.
 
 **Made for you** means a creator builds the invitation from your photos and details. You check it, ask for changes, and pay when you're happy with it. That's how Dalaillama works.
 
-## What it costs on Dalaillama
+## Making yours on Dalaillama
 
-- **Invitation with RSVP:** ₹1,999. Guests RSVP on the common link.
-- **With a personal link for every guest:** ₹2,999. Each family gets their own link, greeted by name, with only their functions.
+Make your invitation yourself in our studio: pick a design, add your functions, venues and photos, and preview it free, exactly as guests will see it. You pay only when you publish it at your own link. Add a personal link for every family, so each one is greeted by name and sees only their functions, and an invitation video our team makes from your photos within 24 hours.
 
-You send a request with your names, wedding date and city. We confirm the details on WhatsApp, a creator makes your invitation, and you pay once you've approved it, before it goes live.
-
-[See how the RSVP invitation works](/wedding-invitation-with-rsvp) or [request your invitation](/wedding-invitation-video#request).
+[Make your invitation free](/invite-studio) or [see how the RSVP invitation works](/wedding-invitation-with-rsvp).
