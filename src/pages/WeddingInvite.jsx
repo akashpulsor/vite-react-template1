@@ -148,9 +148,9 @@ function RequestForm() {
 
 const HEROES = {
   default: {
-    kicker: "Wedding invitation video + digital card",
-    title: "Your wedding invitation video, ready in 24 hours.",
-    body: `Our team makes a short invitation video from your photos, names and dates. It plays on your own invitation card with RSVP, or you send the video alone on WhatsApp. Card with video ${WEDDING_VIDEO_PRICE}, card alone ${WEDDING_PRICE}.`,
+    kicker: "Wedding invitation card + video",
+    title: "Make your wedding invitation free. Pay only when you publish.",
+    body: `Pick a design, add your photos, names and functions, and see the finished card before you pay anything. Guests RSVP on your own link. Want a video too? Our team makes it from your photos within 24 hours. Card ${WEDDING_PRICE}, card with video ${WEDDING_VIDEO_PRICE}.`,
   },
   rsvp: {
     kicker: "Wedding invitation website with RSVP",
@@ -280,8 +280,8 @@ export default function WeddingInvite({ focus = "default" }) {
     </a>
   );
   // Into the studio with "Card with video" picked at the pay step.
-  const videoButton = (location) => (
-    <a className="creator-primary hero-button" href="/invite-studio" onClick={() => { try { sessionStorage.setItem(WANT_VIDEO_KEY, "1"); } catch { /* private mode */ } }}
+  const videoButton = (location, className = "creator-primary hero-button") => (
+    <a className={className} href="/invite-studio" onClick={() => { try { sessionStorage.setItem(WANT_VIDEO_KEY, "1"); } catch { /* private mode */ } }}
        data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="Get my invitation video">
       Get my invitation video · {WEDDING_VIDEO_PRICE}
     </a>
@@ -307,9 +307,10 @@ export default function WeddingInvite({ focus = "default" }) {
           <h1>{hero.title}</h1>
           <div className="hero-body"><p>{hero.body}</p></div>
           <div className="hero-actions">
-            {focus === "rsvp" ? createButton("wedding_hero") : videoButton("wedding_hero")}
-            {focus === "rsvp" ? formButton("wedding_hero") : createButton("wedding_hero_card", `Card only · ${WEDDING_PRICE}`, "creator-secondary hero-button")}
+            {createButton("wedding_hero", "Make my invitation free")}
+            {focus === "rsvp" ? formButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
           </div>
+          <p className="hero-note">No sign-up to start · Preview the whole card free · Pay only to publish</p>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>

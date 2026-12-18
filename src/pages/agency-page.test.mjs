@@ -39,3 +39,11 @@ test("wedding page leads with the invitation video and still sells the card alon
   // Sample videos are labelled when the people in them are AI-made.
   assert.match(wedding, /the people are AI-generated/);
 });
+
+test("wedding page hero leads with making the card free and paying only to publish", () => {
+  const wedding = read("./WeddingInvite.jsx");
+  assert.match(wedding, /title: "Make your wedding invitation free\. Pay only when you publish\."/);
+  assert.match(wedding, /\{createButton\("wedding_hero", "Make my invitation free"\)\}/);
+  assert.match(wedding, /videoButton\("wedding_hero_video", "creator-secondary hero-button"\)/);
+  assert.match(wedding, /Pay only to publish<\/p>/);
+});
