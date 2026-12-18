@@ -5,6 +5,7 @@ import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
 import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote, WANT_VIDEO_KEY } from "./price.js";
 import { payWith } from "./razorpay.js";
+import { studioStep } from "./funnel.js";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
 
@@ -87,7 +88,7 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
     const t = setTimeout(() => setWait(wait - 1), 1000);
     return () => clearTimeout(t);
   }, [wait]);
-  const done = (s) => { session.set(s.token); onSignedIn(s.account); };
+  const done = (s) => { session.set(s.token); studioStep("account_saved", { how: mode }); onSignedIn(s.account); };
   const go = (next, why = "") => { setMode(next); setNote(why); setError(""); setSent(false); setCode(""); };
   const register = (e) => {
     e.preventDefault();
@@ -117,7 +118,7 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
       {mode === "register" && <p className="st-muted">{intro}</p>}
       {note && <p className="st-ok">{note}</p>}
       {mode === "register" && (
-        <form onSubmit={register}>
+        <form onSubmit={register} data-clarity-mask="true">
           {emailField}{phoneField}{passwordField("new-password")}
           <small className="st-muted">At least 8 characters.</small>
           <button className="st-primary" disabled={busy}>Save my invitation</button>
@@ -125,7 +126,7 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
         </form>
       )}
       {mode === "login" && (
-        <form onSubmit={login}>
+        <form onSubmit={login} data-clarity-mask="true">
           {emailField}{passwordField("current-password")}
           <button className="st-primary" disabled={busy}>Sign in</button>
           <button type="button" className="st-link" onClick={() => go("code")}>Forgot it, or no password? Mail me a code</button>
@@ -133,13 +134,13 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
         </form>
       )}
       {mode === "code" && (!sent ? (
-        <form onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <form onSubmit={(e) => { e.preventDefault(); send(); }} data-clarity-mask="true">
           {emailField}{phoneField}
           <button className="st-primary" disabled={busy}>Mail me a code</button>
           <button type="button" className="st-link" onClick={() => go("login")}>Back to password</button>
         </form>
       ) : (
-        <form onSubmit={verify}>
+        <form onSubmit={verify} data-clarity-mask="true">
           <label>The 6-digit code we mailed to {email}<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required /></label>
           <p className="st-muted st-small">It can take a minute or two to arrive. Check Spam and Promotions too.</p>
           <button className="st-primary" disabled={busy}>Sign in</button>
@@ -159,7 +160,7 @@ function PhoneAsk({ account, onSaved }) {
   if (skipped) return null;
   const save = (e) => { e.preventDefault(); run(async () => onSaved(await api.updateMe(account.name, phone))); };
   return (
-    <form className="st-card st-phone-ask" onSubmit={save}>
+    <form className="st-card st-phone-ask" onSubmit={save} data-clarity-mask="true">
       <span>Add your phone number, so we can reach you about your card.</span>
       <input inputMode="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} />
       <button className="st-primary" disabled={busy}>Save</button>
@@ -248,9 +249,11 @@ function DesignGallery({ templates, onPick, title, intro, extra }) {
 
 function PublicStudio({ templates, inSite, onGuest }) {
   const initial = new URLSearchParams(window.location.search).get("design");
-  const [demo, setDemo] = useState(initial);
+  const [demo, setDemoCode] = useState(initial);
   const [chosen, setChosen] = useState(null);
   const { busy, error, run } = useAsync();
+  useEffect(() => { studioStep("open", initial ? { template: initial } : {}); }, [initial]);
+  const setDemo = (code) => { if (code) studioStep("design_view", { template: code }); setDemoCode(code); };
   if (chosen) {
     return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onGuest} />;
   }
@@ -258,6 +261,7 @@ function PublicStudio({ templates, inSite, onGuest }) {
   const use = (t, palette) => run(async () => {
     sharedBy.remember(); // again at the moment they choose, in case the first load missed it
     localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette }));
+    studioStep("card_started", { template: t.code, signed_in: false });
     const guest = await api.guest();
     session.set(guest.token);
     onGuest(guest.account);
@@ -1011,7 +1015,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
       {inv.plan ? (
         <>
           <p className="st-ok">Paid ✓ Pick a free link and publish.</p>
-          <button className="st-primary" disabled={busy || !handleOk} onClick={() => run(async () => { await api.publish(inv.id, check?.handle || handle, newKey()); reload(); })}>Publish</button>
+          <button className="st-primary" disabled={busy || !handleOk} onClick={() => run(async () => { await api.publish(inv.id, check?.handle || handle, newKey()); studioStep("published"); reload(); })}>Publish</button>
         </>
       ) : (
         <>
@@ -1080,6 +1084,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   const [tab, setTab] = useState(fresh ? "couple" : "design");
   const [showPreview, setShowPreview] = useState(false);
   const [asGuest, setAsGuest] = useState(null);
+  useEffect(() => { studioStep("tab", { tab }); }, [tab]);
   const step = MAIN_STEPS.indexOf(tab);
   const next = step >= 0 && step < MAIN_STEPS.length - 1 ? TABS.find(([k]) => k === MAIN_STEPS[step + 1]) : null;
   const goTo = (k) => {
@@ -1119,20 +1124,20 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   const unpaid = !inv.plan && inv.status !== "PUBLISHED";
   const publishPrice = (pricing?.plansPaise?.LINK || priceNow("LINK") * 100) + (template?.pricePaise || 0);
   return (
-    <div className="st-editor">
+    <div className="st-editor" data-clarity-mask="true">
       <div className="st-pane">
-        <div className="st-toolbar">
+        <div className="st-toolbar" data-clarity-unmask="true">
           <button className="st-link" onClick={back}>← All invitations</button>
           <span className={`st-tag st-${inv.status.toLowerCase()}`}>{inv.status.toLowerCase()}</span>
-          <button className="st-secondary st-preview-toggle" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "Back to editing" : "Preview"}</button>
+          <button className="st-secondary st-preview-toggle" onClick={() => { if (!showPreview) studioStep("preview", { tab }); setShowPreview(!showPreview); }}>{showPreview ? "Back to editing" : "Preview"}</button>
         </div>
         {unpaid && inv.ownerAccountId === account.id && (
-          <div className="st-paybar">
+          <div className="st-paybar" data-clarity-unmask="true">
             <span>Draft · free to make and preview · <b>{rupees(publishPrice)} to publish</b>{pricing?.priceRisesAt ? ` · launch price till ${LAUNCH_ENDS_LABEL}` : ""}</span>
             {tab !== "publish" && <button className="st-primary" onClick={() => goTo("publish")}>Pay & publish</button>}
           </div>
         )}
-        <nav className="st-tabs">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}</button>)}</nav>
+        <nav className="st-tabs" data-clarity-unmask="true">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}</button>)}</nav>
         <Err text={error} />
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
         <div className="st-tab-body">
@@ -1212,6 +1217,7 @@ function NewInvitation({ templates, onCreated, cancel }) {
   const { busy, error, run } = useAsync();
   const create = (t, palette) => run(async () => {
     const inv = await api.create(t.code, palette || Object.keys(t.spec?.palettes || {})[0], ["hi", "en"]);
+    studioStep("card_started", { template: t.code, signed_in: true });
     sharedBy.clear();
     onCreated(inv.id);
   });
