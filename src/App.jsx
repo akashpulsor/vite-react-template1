@@ -9,6 +9,8 @@ import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
 import VideoRepurposing from "./pages/VideoRepurposing.jsx";
+import WeddingVideoGuide from "./pages/WeddingVideoGuide.jsx";
+import { getWeddingVideoGuide, weddingVideoGuidePath, weddingVideoGuideStructuredData, SAMPLE_FILM } from "./weddingVideoGuides.js";
 import BrandLogo from "./components/BrandLogo.jsx";
 import { getPostBySlug } from "./posts/index.js";
 
@@ -58,6 +60,8 @@ function routeFromPath(pathname) {
   if (pathname === "/hire-ai-video-creator" || pathname === "/hire-ai-video-creator/") return { page: "hire" };
   if (pathname === "/ai-video-ad-agency" || pathname === "/ai-video-ad-agency/") return { page: "agency" };
   if (pathname === "/wedding-invitation-video" || pathname === "/wedding-invitation-video/") return { page: "wedding" };
+  const weddingGuide = pathname.match(/^\/wedding-invitation-video\/([a-z0-9-]+)\/?$/);
+  if (weddingGuide && getWeddingVideoGuide(weddingGuide[1])) return { page: "weddingGuide", slug: weddingGuide[1] };
   if (pathname === "/wedding-invitation-with-rsvp" || pathname === "/wedding-invitation-with-rsvp/") return { page: "wedding", focus: "rsvp" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
@@ -100,7 +104,7 @@ function Site({ route }) {
       <div className="site-shell">
         <header className={`topbar creator-panel-muted${route.page === "inviteStudio" ? " topbar-compact" : ""}`}>
           <a className="wordmark" href="/" aria-label="Dalaillama home">
-            <BrandLogo tagline={route.page === "inviteStudio" || route.page === "wedding" ? "Wedding invitations" : undefined} />
+            <BrandLogo tagline={route.page === "inviteStudio" || route.page === "wedding" || route.page === "weddingGuide" ? "Wedding invitations" : undefined} />
           </a>
           {route.page === "inviteStudio" ? (
             // Couples making their card: one row, two actions. Nothing about brands or creators.
@@ -115,6 +119,13 @@ function Site({ route }) {
               <a href="#rsvp" data-ga-event="nav_click" data-ga-label="RSVP">RSVP</a>
               <a href="#included" data-ga-event="nav_click" data-ga-label="What's included">What's included</a>
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
+              <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
+              <a className="nav-cta" href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
+            </nav>
+          ) : route.page === "weddingGuide" ? (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#how" data-ga-event="nav_click" data-ga-label="How it's made">How it's made</a>
+              <a href="#result" data-ga-event="nav_click" data-ga-label="Sample">Sample</a>
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
               <a className="nav-cta" href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
             </nav>
@@ -149,6 +160,7 @@ function Site({ route }) {
           {route.page === "hire" && <HireCreator />}
           {route.page === "agency" && <AiVideoAgency />}
           {route.page === "wedding" && <WeddingInvite focus={route.focus} />}
+          {route.page === "weddingGuide" && <WeddingVideoGuide slug={route.slug} />}
           {route.page === "inviteStudio" && (
             <Suspense fallback={<div className="inv-spinner" aria-label="Loading" />}><InviteStudio inSite /></Suspense>
           )}
@@ -188,6 +200,18 @@ function seoForRoute(route, post, videoRepurposingPage) {
       path: "/hire-ai-video-creator",
       image: DEFAULT_SOCIAL_IMAGE,
       imageAlt: "Hire an AI video creator on Dalaillama",
+    };
+  }
+
+  if (route.page === "weddingGuide") {
+    const guide = getWeddingVideoGuide(route.slug);
+    return {
+      title: guide.seoTitle,
+      description: guide.description,
+      path: weddingVideoGuidePath(guide),
+      image: SAMPLE_FILM.poster,
+      imageAlt: guide.title,
+      structuredData: weddingVideoGuideStructuredData(guide, SITE_URL),
     };
   }
 

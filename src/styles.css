@@ -2495,3 +2495,19 @@ button.pricing-card-link {
 .wedding-guide { display: flex; flex-direction: column; text-decoration: none; transition: border-color .2s, transform .2s; }
 .wedding-guide:hover { border-color: rgba(168, 85, 247, .5); transform: translateY(-2px); }
 .wedding-guide .hero-link { margin-top: auto; padding-top: 8px; font-size: 14px; font-weight: 700; }
+
+/* Wedding video guides: the five steps, with frames from the sample film. */
+.guide-steps { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 16px; }
+.guide-step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 20px; border-radius: 16px; }
+.guide-step h3 { margin: 4px 0 6px; }
+.guide-step p { margin: 0; color: #cbd5e1; }
+.guide-step-number { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #7c3aed; color: #fff; }
+.guide-scenes { margin: 12px 0 0; padding-left: 18px; color: #cbd5e1; display: grid; gap: 4px; }
+.guide-frames { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.guide-frames img { width: 140px; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 0; list-style: none; }
+.guide-links a { color: #c4b5fd; }
+@media (max-width: 560px) {
+  .guide-step { grid-template-columns: 1fr; }
+  .guide-frames img { width: calc(50% - 5px); }
+}

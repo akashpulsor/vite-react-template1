@@ -8,6 +8,13 @@ import {
   videoRepurposingChildPages,
   videoRepurposingHub,
 } from "../src/videoRepurposingPages.js";
+import {
+  SAMPLE_FILM,
+  guideSteps,
+  weddingVideoGuidePath,
+  weddingVideoGuideStructuredData,
+  weddingVideoGuides,
+} from "../src/weddingVideoGuides.js";
 
 const SITE_URL = "https://dalaillama.in";
 const CURRENT_LASTMOD = "2026-07-01";
@@ -307,6 +314,16 @@ await writeFile(
   buildPage(template, weddingRsvpSeo(), renderShell(renderWeddingPage("rsvp")))
 );
 
+// One page per wedding-video search intent (Bengali, marriage/shadi card, AI): steps, then the sample film.
+for (const guide of weddingVideoGuides) {
+  const outputDir = path.join(distDir, "wedding-invitation-video", guide.slug);
+  await mkdir(outputDir, { recursive: true });
+  await writeFile(
+    path.join(outputDir, "index.html"),
+    buildPage(template, weddingVideoGuideSeo(guide), renderShell(renderWeddingVideoGuide(guide)))
+  );
+}
+
 // The AI video ads land here: its own first paint and title, not the brand home page.
 await mkdir(path.join(distDir, "hire-ai-video-creator"), { recursive: true });
 await writeFile(
@@ -517,8 +534,8 @@ function renderHirePage() {
 
 function weddingSeo() {
   return {
-    title: "Digital Wedding Invitation at Your Own Link, Made With Your Photos | Dalaillama",
-    description: "A personalised digital wedding invitation at a link with your names: your photos, family and venues, in Hindi, English or your language. ₹1,999.",
+    title: "Wedding Invitation Video in 24 Hours, With Your Own Digital Card | Dalaillama",
+    description: "Make your wedding invitation free and pay only when you publish: your photos, functions and RSVP at your own link, with an invitation video made from your photos within 24 hours.",
     path: "/wedding-invitation-video",
     type: "website",
     image: DEFAULT_SOCIAL_IMAGE,
@@ -529,7 +546,7 @@ function weddingSeo() {
 function weddingRsvpSeo() {
   return {
     title: "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama",
-    description: "A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ₹1,999.",
+    description: "A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest.",
     path: "/wedding-invitation-with-rsvp",
     type: "website",
     image: DEFAULT_SOCIAL_IMAGE,
@@ -540,10 +557,10 @@ function weddingRsvpSeo() {
 function renderWeddingPage(focus = "default") {
 // The first screen as plain HTML (search engines and slow phones read this before the app loads).
   const WEDDING_HEROES = {
-  default: ["Digital wedding invitation for WhatsApp", "Your wedding invitation, at your own link.",
-    "Your photos, your names, your family and your venues, on an invitation page made just for you, at a link with your names in it, with RSVP built in. Hindi, English or your language. ₹1,999."],
+  default: ["Wedding invitation card + video", "Make your wedding invitation free. Pay only when you publish.",
+    "Pick a design, add your photos, names and functions, and see the finished card before you pay anything. Guests RSVP on your own link. Want a video too? Our team makes it from your photos within 24 hours."],
   rsvp: ["Wedding invitation website with RSVP", "Your wedding invitation, with RSVP built in.",
-    "An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want. From ₹1,999."],
+    "An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want."],
 };
   const WEDDING_RSVP_POINTS = [
   ["Guests answer on the invitation", "Every invitation has an RSVP: guests tap yes or no for each function, right on the card. No app, no sign-up."],
@@ -563,7 +580,7 @@ function renderWeddingPage(focus = "default") {
           <h1>${escapeHtml(title)}</h1>
           <div class="hero-body"><p>${escapeHtml(body)}</p></div>
           <div class="hero-actions">
-            <a class="creator-primary hero-button" href="#request">Request my invitation</a>
+            <a class="creator-primary hero-button" href="/invite-studio">Make my invitation free</a>
             <a class="creator-secondary hero-button whatsapp-button" href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
         </div>
@@ -572,6 +589,76 @@ function renderWeddingPage(focus = "default") {
         <p class="kicker">RSVP</p>
         <h2>Know who is coming, function by function.</h2>
         <div class="crew-grid crew-grid-two crew-grid-pairs">${rsvp}</div>
+      </section>
+    </article>`;
+}
+
+function weddingVideoGuideSeo(guide) {
+  return {
+    title: guide.seoTitle,
+    description: guide.description,
+    path: weddingVideoGuidePath(guide),
+    type: "website",
+    image: SAMPLE_FILM.poster,
+    imageAlt: guide.title,
+    structuredData: weddingVideoGuideStructuredData(guide, SITE_URL),
+  };
+}
+
+function renderWeddingVideoGuide(guide) {
+  const steps = guideSteps(guide)
+    .map((step, i) => {
+      const scenes = i === 1
+        ? `<ul class="guide-scenes">${guide.scenes.map(([name, line]) => `<li><b>${escapeHtml(name)}</b> · ${escapeHtml(line)}</li>`).join("")}</ul>`
+        : "";
+      const frames = step.images.length
+        ? `<div class="guide-frames">${step.images.map((img) => `<img src="${escapeAttribute(img.src)}" alt="${escapeAttribute(img.alt)}" loading="lazy" width="180" height="320">`).join("")}</div>`
+        : "";
+      return `<li class="guide-step creator-panel-muted" id="step-${i + 1}"><span class="guide-step-number">${i + 1}</span><div><h3>${escapeHtml(step.title)}</h3><p>${escapeHtml(step.body)}</p>${scenes}${frames}</div></li>`;
+    })
+    .join("");
+  const cards = (items) => items.map(([h, p]) => `<div class="crew-card creator-panel-muted"><h3>${escapeHtml(h)}</h3><p>${escapeHtml(p)}</p></div>`).join("");
+  const others = weddingVideoGuides
+    .filter((g) => g.slug !== guide.slug)
+    .map((g) => `<li><a href="${weddingVideoGuidePath(g)}">${escapeHtml(g.title)}</a></li>`)
+    .join("");
+  const cta = `<a class="creator-primary hero-button" href="/invite-studio">Get my invitation video</a>`;
+  return `
+    <article class="landing-page wedding-video-guide">
+      <section class="landing-hero" id="hero" aria-label="${escapeAttribute(guide.title)}">
+        <div class="hero-copy">
+          <p class="kicker">${escapeHtml(guide.kicker)}</p>
+          <h1>${escapeHtml(guide.headline)}</h1>
+          <div class="hero-body">${guide.intro.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</div>
+          <div class="hero-actions">${cta}<a class="creator-secondary hero-button" href="#result">Watch the sample</a></div>
+        </div>
+      </section>
+      <section class="landing-section" id="how">
+        <p class="kicker">How it's made</p>
+        <h2>From your photos to the finished video, in five steps.</h2>
+        <ol class="guide-steps">${steps}</ol>
+      </section>
+      <section class="landing-section wedding-videos" id="result">
+        <p class="kicker">The result</p>
+        <h2>The finished video.</h2>
+        <p class="section-lede">${escapeHtml(guide.sampleNote)}</p>
+        <figure class="wedding-video"><div class="wedding-phone"><video src="${escapeAttribute(SAMPLE_FILM.src)}" poster="${escapeAttribute(SAMPLE_FILM.poster)}" controls playsinline preload="none"></video></div>
+          <figcaption><b>${escapeHtml(SAMPLE_FILM.title)}</b> · ${escapeHtml(SAMPLE_FILM.note)}</figcaption></figure>
+        <div class="hero-actions">${cta}</div>
+      </section>
+      <section class="landing-section" id="included">
+        <p class="kicker">In yours</p>
+        <h2>Made for your wedding.</h2>
+        <div class="crew-grid crew-grid-two">${cards(guide.extras)}</div>
+      </section>
+      <section class="landing-section" id="faq">
+        <p class="kicker">Questions</p>
+        <h2>Before you start.</h2>
+        <div class="crew-grid">${cards(guide.faq)}</div>
+      </section>
+      <section class="landing-section" id="more">
+        <p class="kicker">More</p>
+        <ul class="guide-links">${others}<li><a href="/wedding-invitation-video">Wedding invitation card + video</a></li><li><a href="/wedding-invitation-with-rsvp">Wedding invitation with RSVP</a></li></ul>
       </section>
     </article>`;
 }
@@ -1275,6 +1362,12 @@ function buildSitemap(allPosts) {
       changefreq: "weekly",
       priority: "0.9",
     },
+    ...weddingVideoGuides.map((guide) => ({
+      loc: weddingVideoGuidePath(guide),
+      lastmod: "2026-12-19",
+      changefreq: "monthly",
+      priority: "0.85",
+    })),
     {
       loc: "/short-video-editor",
       lastmod: CURRENT_LASTMOD,

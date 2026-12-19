@@ -166,7 +166,7 @@ export const SAMPLE_VIDEOS = [
 ];
 
 /** A sample video in a phone: plays muted on its own, sound on a tap. */
-function VideoPhone({ video, autoPlay = false }) {
+export function VideoPhone({ video, autoPlay = false }) {
   // React never writes the muted attribute, and browsers only autoplay muted video, so set it here.
   const ref = useRef(null);
   useEffect(() => {
@@ -397,6 +397,9 @@ export default function WeddingInvite({ focus = "default" }) {
             ["/blog/wedding-e-invite", "Wedding e-invite", "What to put on an e-invite for a wedding with many functions, and sending it on WhatsApp."],
             ["/blog/whatsapp-wedding-invitation", "WhatsApp wedding invitation", "Card, PDF, video or link: what each does well, and sending it so elders read it."],
             ["/blog/hindi-wedding-invitation-online", "Hindi shaadi card online", "From Shri Ganeshay Namah to the vidaai, on a card guests open on their phone."],
+            ["/wedding-invitation-video/bengali-wedding-invitation-video", "Bengali wedding invitation video", "From gaye holud to sindoor daan: how the video is made, step by step, and a sample."],
+            ["/wedding-invitation-video/marriage-invitation-video", "Marriage invitation video", "The shadi card as a short video: one scene per function, and how we make it."],
+            ["/wedding-invitation-video/ai-wedding-invitation-video", "AI wedding invitation video", "Film-like scenes made from your photos in our AI studio, with each step shown."],
           ].map(([href, title, body]) => (
             <a className="crew-card creator-panel-muted wedding-guide" href={href} key={href}>
               <h3>{title}</h3>
