@@ -5,7 +5,8 @@ import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
 import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote, WANT_VIDEO_KEY } from "./price.js";
 import { payWith } from "./razorpay.js";
-import { studioStep } from "./funnel.js";
+import { studioStep, watchLeaving } from "./funnel.js";
+import HelpAsk from "./HelpAsk.jsx";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
 
@@ -175,19 +176,27 @@ function PhoneAsk({ account, onSaved }) {
 const PENDING_KEY = "inv_pending_design";
 
 /** One design, running live with a sample couple, with its colours and a "use it" button. */
-function DesignDemo({ templates, code, onClose, onUse, busy }) {
+function DesignDemo({ templates, code, onClose, onUse, busy, onShown }) {
   const index = Math.max(0, templates.findIndex((t) => t.code === code));
   const [i, setI] = useState(index);
   const t = templates[i];
   const palettes = Object.entries(t?.spec?.palettes || {});
   const [palette, setPalette] = useState(palettes[0]?.[0]);
   useEffect(() => { setPalette(Object.keys(t?.spec?.palettes || {})[0]); }, [t?.code]);
-  const step = (d) => setI((i + d + templates.length) % templates.length);
+  useEffect(() => { if (t?.code) onShown?.(t.name); }, [t?.code, t?.name, onShown]);
+  // Flicking through: each design they move to is a view, so Clarity shows how far they browsed.
+  const step = (d) => {
+    const next = templates[(i + d + templates.length) % templates.length];
+    studioStep("design_view", { template: next.code, how: d > 0 ? "next" : "previous" });
+    setI((i + d + templates.length) % templates.length);
+  };
+  const pickColour = (name) => { studioStep("design_colour", { template: t.code, palette: name }); setPalette(name); };
+  const close = () => { studioStep("design_close", { template: t.code }); onClose(); };
   if (!t) return null;
   return (
     <div className="st-demo" role="dialog" aria-label={`${t.name} design preview`}>
       <aside className="st-demo-side">
-        <button className="st-link" onClick={onClose}>← All designs</button>
+        <button className="st-link" onClick={close}>← All designs</button>
         <small className="st-muted">Design {i + 1} of {templates.length}</small>
         <h2>{t.name}</h2>
         <p className="st-demo-mood">{t.mood}</p>
@@ -195,7 +204,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
         <h3>Colours</h3>
         <div className="st-chips">
           {palettes.map(([name, cols]) => (
-            <button key={name} type="button" className={palette === name ? "on" : ""} onClick={() => setPalette(name)}>
+            <button key={name} type="button" className={palette === name ? "on" : ""} onClick={() => pickColour(name)}>
               <span className="st-swatches">{cols.map((c) => <i key={c} style={{ background: c }} />)}</span> {name}
             </button>
           ))}
@@ -220,7 +229,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy }) {
       </div>
       <div className="st-demo-bar">
         <button className="st-secondary" onClick={() => step(-1)} aria-label="Previous design">←</button>
-        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Create with {t.name} · {rupees(priceNow("LINK") * 100 + (t.pricePaise || 0))} to publish</button>
+        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Create with {t.name} · free to make</button>
         <button className="st-secondary" onClick={() => step(1)} aria-label="Next design">→</button>
       </div>
     </div>
@@ -254,6 +263,7 @@ function PublicStudio({ templates, inSite, onGuest }) {
   const { busy, error, run } = useAsync();
   useEffect(() => { studioStep("open", initial ? { template: initial } : {}); }, [initial]);
   const setDemo = (code) => { if (code) studioStep("design_view", { template: code }); setDemoCode(code); };
+  const [designName, setDesignName] = useState("");
   if (chosen) {
     return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onGuest} />;
   }
@@ -276,11 +286,12 @@ function PublicStudio({ templates, inSite, onGuest }) {
       <main className="st-main">
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
-          intro={`Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. Pay ₹${priceNow("LINK").toLocaleString("en-IN")} to publish it at dalaillama.in/w/your-names.`}
-          extra={<><LaunchNote /><p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p></>} />
+          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. You pay only when you publish it at dalaillama.in/w/your-names."
+          extra={<><p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p></>} />
       </main>
-      {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => setDemo(null)} onUse={use} busy={busy} />}
+      {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => { setDemo(null); setDesignName(""); }} onUse={use} busy={busy} onShown={setDesignName} />}
       {error && <div className="st-demo-error"><Err text={error} /></div>}
+      <HelpAsk design={designName} />
     </div>
   );
 }
@@ -1102,7 +1113,12 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   useEffect(() => {
     api.get(id).then(setInv);
   }, [id, account.id]);
-  const save = (patch) => run(async () => setInv(await api.update(id, patch)));
+  const savedTabs = useRef(new Set());
+  const save = (patch) => run(async () => {
+    setInv(await api.update(id, patch));
+    // The first save on each tab: which parts of the card they actually filled in.
+    if (!savedTabs.current.has(tab)) { savedTabs.current.add(tab); studioStep("saved", { tab }); }
+  });
   const template = templates.find((t) => t.code === inv?.templateCode);
 
   const preview = useMemo(() => inv && ({
@@ -1245,6 +1261,7 @@ export default function InviteStudio({ inSite = false }) {
   const [keepOpen, setKeepOpen] = useState(false);
 
   useEffect(() => {
+    watchLeaving();
     sharedBy.remember();
     if (!inSite) document.title = "Invitation studio | Dalaillama";
     api.templates("INVITATION").then(setTemplates).catch(() => {});
@@ -1310,6 +1327,7 @@ export default function InviteStudio({ inSite = false }) {
         {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id, fresh: true }); }} />}
         {view.name === "edit" && <Editor key={view.id} id={view.id} fresh={view.fresh} account={account} templates={templates} pricing={pricing} wallet={wallet} refreshWallet={refreshWallet} openWallet={() => setWalletOpen(true)} back={() => { refreshList(); setView({ name: "home" }); }} onSignedIn={setAccount} />}
       </main>
+      {!account.creatorUserId && <HelpAsk design={templates.find((t) => t.code === list.find((i) => i.id === view.id)?.templateCode)?.name || ""} />}
       {walletOpen && wallet && <WalletPanel wallet={wallet} onClose={() => setWalletOpen(false)} onChanged={refreshWallet} />}
       {keepOpen && account.guest && (
         <div className="st-modal" role="dialog" aria-label="Sign in" onClick={(e) => { if (e.target === e.currentTarget) setKeepOpen(false); }}>

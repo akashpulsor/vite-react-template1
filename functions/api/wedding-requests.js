@@ -18,6 +18,10 @@ export const WEDDING_PLANS = {
   VIDEO: "Card + AI wedding video (quoted on WhatsApp)",
 };
 
+/** "Talk to a professional" from the studio: someone about to leave asks to be called. Only a
+ * phone number is needed; what they were looking at goes in the message. */
+export const CALLBACK = "CALLBACK";
+
 /** Only text, trimmed and cut to its limit, so a bad payload can never bloat KV. */
 export function normalizeWeddingRequest(payload = {}) {
   const out = {};
@@ -29,8 +33,10 @@ export function normalizeWeddingRequest(payload = {}) {
 
 export function validateWeddingRequest(request) {
   const errors = [];
+  const phoneOk = request.phone.replace(/\D/g, "").length >= 10;
+  if (request.plan === CALLBACK) return phoneOk ? [] : ["Please add a WhatsApp number we can reach."];
   if (!request.name) errors.push("Please add your name.");
-  if (request.phone.replace(/\D/g, "").length < 10) errors.push("Please add a WhatsApp number we can reach.");
+  if (!phoneOk) errors.push("Please add a WhatsApp number we can reach.");
   if (request.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.push("That email doesn't look right.");
   if (!request.coupleNames) errors.push("Please add the couple's names.");
   if (!request.weddingDate) errors.push("Please add the wedding date.");
@@ -41,6 +47,7 @@ export function validateWeddingRequest(request) {
 
 /** The owner mail reuses the landing-lead shape; the name marks it as a wedding request. */
 export function toLeadRecord(id, createdAt, request, referer) {
+  if (request.plan === CALLBACK) return callbackRecord(id, createdAt, request, referer);
   const details = [
     `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "Rs 1,999"}. Reply on WhatsApp.`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
@@ -53,6 +60,24 @@ export function toLeadRecord(id, createdAt, request, referer) {
   return {
     id,
     name: `WEDDING - ${request.name}`.slice(0, 160),
+    email: request.email,
+    phoneNumber: request.phone,
+    country: "India",
+    youtubeHandle: "",
+    message: details.slice(0, 1400),
+    createdAt,
+    request: { referer },
+  };
+}
+
+function callbackRecord(id, createdAt, request, referer) {
+  const details = [
+    "STUDIO HELP: wants a professional to help make their invitation. Call or WhatsApp them now.",
+    request.message && `They were: ${request.message}`,
+  ].filter(Boolean).join("\n");
+  return {
+    id,
+    name: `STUDIO HELP - ${request.name || "no name given"}`.slice(0, 160),
     email: request.email,
     phoneNumber: request.phone,
     country: "India",
@@ -79,11 +104,10 @@ export async function onWeddingRequestPost({ request, env, waitUntil }) {
       id, ...wedding, createdAt, referer, country: request.cf?.country || "",
     }), { metadata: { name: wedding.name, phone: wedding.phone, email: wedding.email, plan: wedding.plan, createdAt } });
 
-    if (wedding.email) {
-      const mail = notifyLead(env, toLeadRecord(id, createdAt, wedding, referer));
-      if (waitUntil) waitUntil(mail);
-      else await mail;
-    }
+    // Every request is mailed, phone-only ones too: most couples leave no email.
+    const mail = notifyLead(env, toLeadRecord(id, createdAt, wedding, referer));
+    if (waitUntil) waitUntil(mail);
+    else await mail;
     return reply({ ok: true, id }, 201);
   } catch (error) {
     console.error("wedding-request: could not save", error instanceof Error ? error.message : String(error));

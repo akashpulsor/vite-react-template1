@@ -13,10 +13,40 @@ export function clarityName(step, params = {}) {
   return `studio_${step}${params.tab ? `_${params.tab}` : ""}`;
 }
 
+let lastStep = "";
+
+/** The furthest named place they reached, e.g. "design_view" or "tab_couple": what "left" reports. */
+export function lastStudioStep() {
+  return lastStep;
+}
+
 export function studioStep(step, params = {}) {
   trackEvent(`studio_${step}`, { event_category: "invite_studio", ...params });
   clarity("event", clarityName(step, params));
   clarity("set", "studio_step", step);
+  // Help and leaving are about the step, not steps themselves: they must not overwrite it.
+  if (!step.startsWith("help_") && step !== "left") lastStep = clarityName(step, params).replace(/^studio_/, "");
+}
+
+/** The Clarity event for leaving at a step, so recordings can be filtered to "left at the couple tab". */
+export function leftName(step) {
+  return `studio_left_${step || "start"}`;
+}
+
+/** Once per page: when they hide the tab or close it, tag the step they were on. */
+export function watchLeaving(win = typeof window === "undefined" ? null : window) {
+  if (!win || win.__studioLeaving) return;
+  win.__studioLeaving = true;
+  let reported = "";
+  const report = () => {
+    if (reported === lastStep) return; // hidden twice on one step: once is enough
+    reported = lastStep;
+    trackEvent("studio_left", { event_category: "invite_studio", step: lastStep || "start" });
+    clarity("event", leftName(lastStep));
+    clarity("set", "studio_left_at", lastStep || "start");
+  };
+  win.document.addEventListener("visibilitychange", () => { if (win.document.visibilityState === "hidden") report(); });
+  win.addEventListener("pagehide", report);
 }
 
 /** A payment that went through: GA4's own purchase event (importable into Google Ads as the

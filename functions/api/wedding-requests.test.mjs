@@ -35,19 +35,32 @@ test("no reachable phone is refused with a message the visitor can act on", () =
   assert.match(validateWeddingRequest(normalizeWeddingRequest({ name: "Asha", phone: "123" }))[0], /WhatsApp number/);
 });
 
-test("a phone-only request is saved under wedding-request:* and not mailed (the webhook needs an email)", async () => {
+test("a phone-only request is saved under wedding-request:* and still mailed", async () => {
   const LEADS_KV = kv();
-  let mailed = false;
+  const mails = [];
   const response = await onWeddingRequestPost({
     request: post({ ...ready, phone: "9876543210" }),
     env: { LEADS_KV, LANDING_LEAD_WEBHOOK_SECRET: "s" },
-    waitUntil: () => { mailed = true; },
+    waitUntil: (p) => { mails.push(p); },
   });
   assert.equal(response.status, 201);
   assert.match(LEADS_KV.puts[0].k, /^wedding-request:/);
   assert.equal(LEADS_KV.puts[0].v.coupleNames, "Asha & Ravi");
   assert.equal(LEADS_KV.puts[0].o.metadata.plan, "CARD");
-  assert.equal(mailed, false);
+  assert.equal(mails.length, 1);
+});
+
+test("a studio visitor asking for help needs only a WhatsApp number", () => {
+  assert.deepEqual(validateWeddingRequest(normalizeWeddingRequest({ plan: "CALLBACK", phone: "98765 43210" })), []);
+  assert.match(validateWeddingRequest(normalizeWeddingRequest({ plan: "CALLBACK", phone: "123" }))[0], /WhatsApp number/);
+});
+
+test("the help request mail says to call them and what they were looking at", () => {
+  const lead = toLeadRecord("1", "t", normalizeWeddingRequest({ plan: "CALLBACK", phone: "9876543210", message: "viewing design Shubh Aarambh" }), "");
+  assert.match(lead.name, /^STUDIO HELP - no name given/);
+  assert.match(lead.message, /Call or WhatsApp them now/);
+  assert.match(lead.message, /viewing design Shubh Aarambh/);
+  assert.equal(lead.phoneNumber, "9876543210");
 });
 
 test("bots that fill the hidden field are accepted quietly and not stored", async () => {

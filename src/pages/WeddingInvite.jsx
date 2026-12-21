@@ -162,6 +162,7 @@ const HEROES = {
 // Sample invitation videos, newest first. Each is shown with the creator's or couple's permission;
 // AI-made people are said to be so.
 export const SAMPLE_VIDEOS = [
+  { src: "/wedding/wedding-film-2.mp4", poster: "/wedding/wedding-film-2.webp", title: "The bride's day", note: "Made in our AI studio · the people and the voice are AI-generated" },
   { src: "/wedding/wedding-film-1.mp4?v=2", poster: "/wedding/wedding-film-1.webp?v=2", title: "Haldi to vidaai", note: "Made in our AI studio · the people are AI-generated" },
 ];
 

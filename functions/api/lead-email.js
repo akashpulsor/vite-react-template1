@@ -7,7 +7,7 @@ export function toWebhookLead(record) {
   return {
     id: record.id,
     name: record.name,
-    email: record.email,
+    email: record.email || null, // phone-only leads carry no email; the backend accepts null
     phoneNumber: record.phoneNumber,
     country: record.country,
     link: record.youtubeHandle,

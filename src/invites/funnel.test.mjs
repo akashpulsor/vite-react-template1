@@ -29,3 +29,23 @@ test("the card's content and the sign-in forms are masked in recordings; steps a
   const maskedForms = studio.split("\n").filter((line) => /<form /.test(line) && line.includes('data-clarity-mask="true"'));
   assert.equal(maskedForms.length, 5);
 });
+
+test("leaving is tagged with the step they were on, and help steps don't move that step", async () => {
+  const funnel = await import("./funnel.js");
+  funnel.studioStep("design_view", { template: "royal" });
+  funnel.studioStep("tab", { tab: "couple" });
+  funnel.studioStep("help_offered", { why: "idle" });
+  assert.equal(funnel.lastStudioStep(), "tab_couple");
+  assert.equal(funnel.leftName(funnel.lastStudioStep()), "studio_left_tab_couple");
+  assert.equal(funnel.leftName(""), "studio_left_start");
+});
+
+test("the studio reports browsing, colours, closing, saving and leaving", () => {
+  const studio = read("./InviteStudio.jsx");
+  for (const step of ["design_colour", "design_close", "saved"]) assert.match(studio, new RegExp(`studioStep\\("${step}"`), step);
+  assert.match(studio, /studioStep\("design_view", \{ template: next\.code, how:/);
+  assert.match(studio, /watchLeaving\(\);/);
+  const help = read("./HelpAsk.jsx");
+  for (const step of ["help_offered", "help_open", "help_sent", "help_dismissed", "help_whatsapp"]) assert.match(help, new RegExp(`studioStep\\("${step}"`), step);
+  assert.match(help, /<form onSubmit=\{send\} data-clarity-mask="true">/);
+});
