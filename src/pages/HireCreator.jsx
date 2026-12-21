@@ -1,3 +1,5 @@
+import { brandWork } from "../brandWork.js";
+import BrandPoll from "../components/BrandPoll.jsx";
 import { BRAND_VIDEO_BASE, HeroReel, WorkGrid, brandAnswers, brandSteps, useFilmPlayer, useLandingFilms } from "./Home.jsx";
 
 // The page our Google Search ads land on: brands only, one action. It sells work for the creators
@@ -33,7 +35,10 @@ const faqs = [
 ];
 
 export default function HireCreator() {
-  const { heroItems, workItems } = useLandingFilms();
+  const films = useLandingFilms();
+  // Brands see brand ads only: no weddings, file-named films or other companies' ads.
+  const workItems = brandWork(films.workItems);
+  const heroItems = brandWork(films.heroItems).length ? brandWork(films.heroItems) : workItems.slice(0, 1);
   const { requestVideo, play, modals } = useFilmPlayer();
   const requestButton = (location) => (
     <button type="button" className="creator-primary hero-button" onClick={() => requestVideo({ source: "hire_page" })}
@@ -152,6 +157,7 @@ export default function HireCreator() {
         </div>
       </section>
       {modals}
+      <BrandPoll page="hire" priceFrom={PRICE_FROM} whatsappLink={WHATSAPP_LINK} onRequest={() => requestVideo({ source: "hire_poll" })} />
       {whatsappButton("hire_float", "whatsapp-float")}
     </article>
   );

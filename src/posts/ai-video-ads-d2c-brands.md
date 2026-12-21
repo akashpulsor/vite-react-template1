@@ -114,7 +114,7 @@ On Dalaillama you don't hire anyone or learn the tools. You describe the ad, and
 - **Price:** a 60-second video starts from ₹1,999 in India ($20 elsewhere). The creator's quote covers the rest of the work, and you see it before you commit.
 - **Storyboard first:** you approve the storyboard before the film is made, so a wrong direction costs nothing to fix.
 - **Payment:** a share upfront to start, the rest when you approve the final ad.
-- **Proof of work:** every film on a creator's profile was delivered to a client who paid for it.
+- **See the work first:** every creator has a public page with the films they've made, so you judge their style before you ask for a price.
 
 Creators work in a studio built for AI-assisted production, where a change to one shot re-renders that shot, not the whole film. That's what keeps variations cheap.
 

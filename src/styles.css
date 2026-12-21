@@ -2511,3 +2511,15 @@ button.pricing-card-link {
   .guide-step { grid-template-columns: 1fr; }
   .guide-frames img { width: calc(50% - 5px); }
 }
+
+/* One-tap poll on the brand pages ("What brought you here?"): a small card, never a full-screen pop-up. */
+.brand-poll { position: fixed; left: 16px; bottom: 16px; z-index: 40; width: min(360px, calc(100vw - 32px)); padding: 16px 18px;
+  border-radius: 16px; background: #10121a; border: 1px solid rgba(229,231,235,.14); box-shadow: 0 12px 32px rgba(0,0,0,.45); color: #f8fafc; }
+.brand-poll p { margin: 0 24px 10px 0; line-height: 1.45; }
+.brand-poll-q { font-weight: 700; }
+.brand-poll-options { display: flex; flex-direction: column; gap: 8px; }
+.brand-poll-options button, .brand-poll-options a { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(229,231,235,.18);
+  background: rgba(255,255,255,.04); color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+.brand-poll-options .creator-primary { text-align: center; }
+.brand-poll-close { position: absolute; top: 6px; right: 10px; border: 0; background: none; color: inherit; font-size: 1.4rem; cursor: pointer; }
+@media (max-width: 640px) { .brand-poll { left: 10px; right: 10px; bottom: 84px; width: auto; } }

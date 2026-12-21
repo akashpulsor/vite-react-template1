@@ -1,3 +1,5 @@
+import { brandWork } from "../brandWork.js";
+import BrandPoll from "../components/BrandPoll.jsx";
 import { BRAND_VIDEO_BASE, HeroReel, WorkGrid, useFilmPlayer, useLandingFilms } from "./Home.jsx";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
 
@@ -40,7 +42,10 @@ const faqs = [
 ];
 
 export default function AiVideoAgency() {
-  const { heroItems, workItems } = useLandingFilms();
+  const films = useLandingFilms();
+  // Brands see brand ads only: no weddings, file-named films or other companies' ads.
+  const workItems = brandWork(films.workItems);
+  const heroItems = brandWork(films.heroItems).length ? brandWork(films.heroItems) : workItems.slice(0, 1);
   const { requestVideo, play, modals } = useFilmPlayer();
   const briefButton = (location) => (
     <button type="button" className="creator-primary hero-button" onClick={() => requestVideo({ source: "agency_page" })}
@@ -145,6 +150,7 @@ export default function AiVideoAgency() {
         </div>
       </section>
       {modals}
+      <BrandPoll page="agency" priceFrom={PRICE_FROM} whatsappLink={AGENCY_WHATSAPP_LINK} onRequest={() => requestVideo({ source: "agency_poll" })} />
       {whatsappButton("agency_float", "whatsapp-float")}
     </article>
   );

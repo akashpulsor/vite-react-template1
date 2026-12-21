@@ -31,7 +31,7 @@ const brandProblems = [
 
 export const brandAnswers = [
   ["Matched to your industry", "Tell us what the video should do. We route it to an active creator who makes videos for brands like yours, or you pick one yourself."],
-  ["Every film is client work", "Each film on a creator's page was made on Dalai Llama and delivered to a client who paid for it."],
+  ["See their work first", "Every creator has a public page with the films they've made, so you see their style before you ask for a price."],
   ["A priced brief, straight away", "Your request comes back as a brief with the price on it. Review it, change anything, pay the upfront share to start."],
   ["One place from brief to delivery", "The brief, the storyboard review and the final video live in one link, not in a thread."],
 ];

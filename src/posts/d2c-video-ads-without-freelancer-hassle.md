@@ -22,7 +22,7 @@ Post a requirement and you get fifty portfolios. Most are wedding films, music v
 
 Sorting through them takes days, and you still don't know who can deliver a skincare ad that converts, as opposed to a pretty video.
 
-**On Dalaillama:** you describe the video, and the request is routed to an active creator who makes videos for brands in your industry. Or you pick one yourself from their profile. Every film on a creator's profile was made on the platform and delivered to a client who paid for it, so the portfolio is proof of delivered work, not a showreel.
+**On Dalaillama:** you describe the video, and the request is routed to an active creator who makes videos for brands in your industry. Or you pick one yourself from their profile. Every creator has a public page with the films they've made, so you can judge their style before you ask for a price.
 
 ## Hassle 2: The price comes last
 

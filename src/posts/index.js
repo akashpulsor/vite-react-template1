@@ -7,6 +7,9 @@ import weddingVideoPhotos from "./wedding-invitation-video-with-photos.md?raw";
 import whatsappWedding from "./whatsapp-wedding-invitation.md?raw";
 import hindiWedding from "./hindi-wedding-invitation-online.md?raw";
 import aiVideoAdsD2cBrands from "./ai-video-ads-d2c-brands.md?raw";
+import howToHireAiVideoCreator from "./how-to-hire-an-ai-video-creator.md?raw";
+import aiVideoCreatorForBrands from "./ai-video-creator-for-brands.md?raw";
+import aiVideoCreatorOrTool from "./ai-video-creator-or-ai-video-tool.md?raw";
 import aiVideoNewsAgencies from "./ai-video-news-agencies.md?raw";
 import aiVideoEdtech from "./ai-video-edtech.md?raw";
 import aiVideoAdsAgencyTutorial from "./ai-video-ads-agency-tutorial.md?raw";
@@ -99,6 +102,9 @@ const rawPosts = [
   audioQuality,
   phoneFootageProfessional,
   creatorWorkflow,
+  howToHireAiVideoCreator,
+  aiVideoCreatorForBrands,
+  aiVideoCreatorOrTool,
 ];
 
 const markdownPosts = rawPosts.map(parsePost);
