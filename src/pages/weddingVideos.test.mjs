@@ -25,3 +25,14 @@ test("sample videos keep their 9:16 shape, so the card's text is never cropped a
   const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(css, /\.wedding-video \.wedding-phone video \{ height: auto; aspect-ratio: 9 \/ 16; object-fit: contain; \}/);
 });
+
+test("every sample video on the wedding page has music, not a silent or missing track", async () => {
+  const { spawnSync } = await import("node:child_process");
+  for (const video of [HERO_VIDEO, ...SAMPLE_VIDEOS]) {
+    const file = new URL(`../../public${video.src.split("?")[0]}`, import.meta.url);
+    // ffmpeg reports the loudness on stderr.
+    const out = spawnSync("ffmpeg", ["-i", file.pathname.replace(/^\/([A-Z]:)/, "$1"), "-af", "volumedetect", "-f", "null", "-"], { encoding: "utf8" }).stderr;
+    const mean = Number((/mean_volume: (-?[\d.]+) dB/.exec(out) || [])[1]);
+    assert.ok(mean > -40, `${video.src} sounds silent (${mean} dB)`);
+  }
+});
