@@ -4,6 +4,14 @@ import { api } from "./inviteApi.js";
 import { studioPaid, studioStep } from "./funnel.js";
 
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
+const E2E_KEY = "rzp_e2e_local";
+const E2E_PROOF = "e2e-paid";
+
+/** Local end-to-end testing only: a dev build talking to a local server whose Razorpay is stood in
+ * (profile e2e, dallai-llama-backend/e2e) confirms at once. A production build never does. */
+export function usesLocalStandIn(env, keyId) {
+  return Boolean(env?.DEV) && keyId === E2E_KEY;
+}
 
 function loadScript() {
   if (window.Razorpay) return Promise.resolve();
@@ -19,6 +27,9 @@ function loadScript() {
  * null if the couple closed the sheet (we still ask the server, in case the money went through). */
 export async function payWith(checkout) {
   studioStep("checkout_open", { value: Math.round(checkout.amountPaise || 0) / 100, currency: "INR" });
+  if (usesLocalStandIn(import.meta.env, checkout.keyId)) {
+    return api.confirmPayment(checkout.paymentId, `pay_e2e_${Date.now()}`, E2E_PROOF);
+  }
   await loadScript();
   const paid = (result) => {
     if (result) studioPaid({ paymentId: checkout.paymentId, amountPaise: checkout.amountPaise, description: checkout.description });
