@@ -37,7 +37,7 @@ test("wedding page leads with the invitation video and still sells the card alon
   assert.match(wedding, /WEDDING_VIDEO_PRICE = inr\(withVideoNow\("LINK"\)\)/);
   assert.match(wedding, /link with your names/);
   // Sample videos are labelled when the people in them are AI-made.
-  assert.match(wedding, /the people are AI-generated/);
+  assert.match(read("./weddingVideos.js"), /the people are AI-generated/);
 });
 
 test("wedding page hero leads with making the card free and paying only to publish", () => {

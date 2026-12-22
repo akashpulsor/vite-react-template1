@@ -7,7 +7,7 @@
 export const WEDDING_VIDEO_BASE_PATH = "/wedding-invitation-video";
 
 export const SAMPLE_FILM = {
-  src: "/wedding/wedding-film-1.mp4?v=2",
+  src: "/wedding/wedding-film-1.mp4?v=3",
   poster: "/wedding/wedding-film-1.webp?v=2",
   title: "Haldi to vidaai",
   note: "Made in our AI studio · the people are AI-generated",

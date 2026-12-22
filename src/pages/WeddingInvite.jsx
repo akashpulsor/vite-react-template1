@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { useAfterLoad } from "../afterLoad.js";
+import { HERO_VIDEO, SAMPLE_VIDEOS } from "./weddingVideos.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
 import { LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote, withVideoNow, withVideoRiseNote } from "../invites/price.js";
 
@@ -160,13 +161,6 @@ const HEROES = {
   },
 };
 
-// Sample invitation videos, newest first. Each is shown with the creator's or couple's permission;
-// AI-made people are said to be so.
-export const SAMPLE_VIDEOS = [
-  { src: "/wedding/wedding-film-2.mp4", poster: "/wedding/wedding-film-2.webp", title: "The bride's day", note: "Made in our AI studio · the people and the voice are AI-generated" },
-  { src: "/wedding/wedding-film-1.mp4?v=2", poster: "/wedding/wedding-film-1.webp?v=2", title: "Haldi to vidaai", note: "Made in our AI studio · the people are AI-generated" },
-];
-
 /** A sample video in a phone: plays muted on its own, sound on a tap. */
 export function VideoPhone({ video, autoPlay = false }) {
   // React never writes the muted attribute, and browsers only autoplay muted video, so set it here.
@@ -324,7 +318,7 @@ export default function WeddingInvite({ focus = "default" }) {
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
         </div>
-        {focus === "rsvp" ? <SamplePhone /> : <div className="wedding-hero-phone"><VideoPhone video={SAMPLE_VIDEOS[0]} autoPlay /></div>}
+        {focus === "rsvp" ? <SamplePhone /> : <div className="wedding-hero-phone"><VideoPhone video={HERO_VIDEO} autoPlay /></div>}
       </section>
 
       {focus !== "rsvp" && <VideoSamples videoButton={videoButton} />}
