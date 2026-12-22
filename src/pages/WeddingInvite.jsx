@@ -60,9 +60,9 @@ const steps = [
 
 const faqs = [
   ["How does the invitation video work?", `Make your card, pick "Card with video" (${WEDDING_VIDEO_PRICE}) and choose a video style. Our team makes a short vertical video from your photos, names and dates within 24 hours. It plays at the top of your card, and you can download it and send it on WhatsApp on its own.`],
-  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation, ${WEDDING_VIDEO_PRICE} with an invitation video. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
+  ["What does it cost?", `Making your card yourself in the studio and publishing it is free (with a small Dalaillama mark). Made for you by a creator: ${WEDDING_PRICE} for one wedding invitation, ${WEDDING_VIDEO_PRICE} with an invitation video. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
   ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
-  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ${WEDDING_GUESTS_PRICE} with a personal link for every guest) before it goes live. We don't make free cards.`],
+  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ${WEDDING_GUESTS_PRICE} with a personal link for every guest) before it goes live. If you'd rather make it yourself, the studio is free.`],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
   ["Can guests RSVP on the invitation?", "Yes. Guests answer yes or no for each function on the invitation itself, and you see all the answers in one list. With personal guest links, each family's answers come in under their name."],
   ["Which languages?", "Hindi, English, and regional languages like Marathi, Gujarati, Punjabi, Bengali, Tamil and Telugu."],
@@ -121,8 +121,8 @@ function RequestForm() {
       </fieldset>
       {wantsFree ? (
         <p className="form-note" role="status">
-          We only make paid invitations: a creator makes yours from your own photos and family details, from {WEDDING_PRICE}.
-          If that works for you, pick a card above.
+          You can make your card yourself and publish it free: <a href="/invite-studio">start here</a>.
+          Here, a creator makes yours for you from your own photos and family details, from {WEDDING_PRICE}. If that works for you, pick a card above.
         </p>
       ) : (<>
       <label>Your name<input value={form.name} onChange={update("name")} required autoComplete="name" /></label>
@@ -151,8 +151,8 @@ function RequestForm() {
 const HEROES = {
   default: {
     kicker: "Wedding invitation card + video",
-    title: "Make your wedding invitation free. Pay only when you publish.",
-    body: `Pick a design, add your photos, names and functions, and see the finished card before you pay anything. Guests RSVP on your own link. Want a video too? Our team makes it from your photos within 24 hours. Card ${WEDDING_PRICE}, card with video ${WEDDING_VIDEO_PRICE}.`,
+    title: "Make your wedding invitation free, and publish it free.",
+    body: `Pick a design, add your photos, names and functions, and publish it at your own link at no cost. Guests RSVP on your link. Without our small mark it's ${WEDDING_PRICE}. Want a video too? Our team makes it from your photos within 24 hours.`,
   },
   rsvp: {
     kicker: "Wedding invitation website with RSVP",
@@ -313,7 +313,7 @@ export default function WeddingInvite({ focus = "default" }) {
             {createButton("wedding_hero", "Make my invitation free")}
             {focus === "rsvp" ? formButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
           </div>
-          <p className="hero-note">No sign-up to start · Preview the whole card free · Pay only to publish</p>
+          <p className="hero-note">No sign-up to start · Make it and publish it free · Sign up only when you publish</p>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
