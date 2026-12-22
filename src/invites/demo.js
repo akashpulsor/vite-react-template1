@@ -54,9 +54,9 @@ export function demoInvite(template, palette) {
 // dalaillama.in/w/demo: a full sample card for ads and for couples to try, with a guest's own
 // link (the Sharma family) so the RSVP can be shown. Nothing is saved. ?design=<code>,
 // ?lang=<code> and ?photo=<url> swap the design, language and couple photo.
-export const SAMPLE_PHOTO = "https://images.unsplash.com/photo-1630526720753-aa4e71acf67d?w=900&q=80&fm=jpg&fit=crop";
+export const SAMPLE_PHOTO = "https://images.unsplash.com/photo-1630526720753-aa4e71acf67d?w=640&q=70&fm=jpg&fit=crop";
 
-const unsplash = (id) => `https://images.unsplash.com/${id}?w=700&q=75&fm=jpg&fit=crop`;
+const unsplash = (id) => `https://images.unsplash.com/${id}?w=520&q=70&fm=jpg&fit=crop`;
 // Free Unsplash licence photos (commercial use allowed), loaded from Unsplash, not copied here.
 const SAMPLE_MEMORIES = [
   { id: "m1", kind: "MEMORY", url: unsplash("photo-1755234993813-054bc8c8a698"), caption: "Mehndi" },

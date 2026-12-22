@@ -25,7 +25,7 @@ export function studioStep(step, params = {}) {
   clarity("event", clarityName(step, params));
   clarity("set", "studio_step", step);
   // Help and leaving are about the step, not steps themselves: they must not overwrite it.
-  if (!step.startsWith("help_") && step !== "left") lastStep = clarityName(step, params).replace(/^studio_/, "");
+  if (!step.startsWith("help_") && !step.startsWith("exit_") && step !== "left") lastStep = clarityName(step, params).replace(/^studio_/, "");
 }
 
 /** The Clarity event for leaving at a step, so recordings can be filtered to "left at the couple tab". */

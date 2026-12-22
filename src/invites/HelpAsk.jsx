@@ -4,9 +4,14 @@
 // (phones have no "mouse left"). A small button keeps it in reach the whole time.
 import { useCallback, useEffect, useState } from "react";
 import { lastStudioStep, studioStep } from "./funnel.js";
+import { REASONS, reasonOf } from "./exitReasons.js";
+import { callbackBody } from "./HelpAskBody.js";
+
+export { callbackBody, helpContext } from "./HelpAskBody.js";
 
 const OFFERED_KEY = "inv_help_offered";
 const SENT_KEY = "inv_help_sent";
+const REASON_KEY = "inv_exit_reason";
 export const IDLE_SECONDS = 45;
 /** Away this long and back again: they were comparing elsewhere, so offer help. */
 export const AWAY_SECONDS = 8;
@@ -17,22 +22,18 @@ const flag = {
   set: (k) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode */ } },
 };
 
-/** What we tell the maker they were doing, from the step and the design in view. */
-export function helpContext(step, design) {
-  const where = step ? step.replace(/_/g, " ") : "the design gallery";
-  return [`Left at: ${where}`, design && `Design: ${design}`].filter(Boolean).join(" · ");
-}
-
-export function callbackBody({ phone, name, step, design }) {
-  return { plan: "CALLBACK", phone: phone.trim(), name: name.trim(), message: helpContext(step, design), source: "invite_studio", website: "" };
-}
-
 export default function HelpAsk({ design = "" }) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [state, setState] = useState(() => (flag.get(SENT_KEY) ? "sent" : "idle"));
   const [error, setError] = useState("");
+  const [reason, setReason] = useState(() => flag.get(REASON_KEY) || "");
+  const pickReason = (key) => {
+    studioStep(`exit_${key}`);
+    try { sessionStorage.setItem(REASON_KEY, key); } catch { /* private mode */ }
+    setReason(key);
+  };
 
   const offer = useCallback((why) => {
     if (flag.get(OFFERED_KEY) || flag.get(SENT_KEY)) return;
@@ -72,7 +73,7 @@ export default function HelpAsk({ design = "" }) {
       const res = await fetch("/api/wedding-requests", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(callbackBody({ phone, name, step: lastStudioStep(), design })),
+        body: JSON.stringify(callbackBody({ phone, name, step: lastStudioStep(), design, reason })),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.message || "Could not send. Please WhatsApp us instead.");
@@ -105,8 +106,18 @@ export default function HelpAsk({ design = "" }) {
               </>
             ) : (
               <form onSubmit={send} data-clarity-mask="true">
+                {!reason && (
+                  <div className="st-exit-q" data-clarity-unmask="true">
+                    <h2>What's holding you back?</h2>
+                    <p className="st-muted st-small">One tap helps us make this better for you.</p>
+                    <div className="st-exit-reasons">
+                      {REASONS.map((r) => <button key={r.key} type="button" className="st-exit-reason" onClick={() => pickReason(r.key)}>{r.label}</button>)}
+                    </div>
+                  </div>
+                )}
+                {reason && <p className="st-exit-reply" data-clarity-unmask="true">{reasonOf(reason)?.reply}</p>}
                 <h2>Talk to a professional</h2>
-                <p className="st-muted">Not sure where to start? Our invitation maker will help you pick a design, add your names and photos, and set up RSVP. Give us your number and we'll call you.</p>
+                {!reason && <p className="st-muted">Not sure where to start? Our invitation maker will help you pick a design, add your names and photos, and set up RSVP. Give us your number and we'll call you.</p>}
                 <label>WhatsApp number<input inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={20} /></label>
                 <label>Your name (optional)<input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
                 <button className="st-primary" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Call me"}</button>

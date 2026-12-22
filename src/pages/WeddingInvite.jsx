@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { trackEvent, trackMetaEvent } from "../analytics.js";
+import { useAfterLoad } from "../afterLoad.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
 import { LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote, withVideoNow, withVideoRiseNote } from "../invites/price.js";
 
@@ -170,17 +171,20 @@ export const SAMPLE_VIDEOS = [
 export function VideoPhone({ video, autoPlay = false }) {
   // React never writes the muted attribute, and browsers only autoplay muted video, so set it here.
   const ref = useRef(null);
+  // The film (3 MB+) starts only once the page has shown: until then the poster stands in.
+  const loaded = useAfterLoad();
   useEffect(() => {
     const el = ref.current;
-    if (!autoPlay || !el) return;
+    if (!autoPlay || !loaded || !el) return;
     el.muted = true;
+    el.preload = "auto";
     el.play().catch(() => { /* data saver or low power: the poster and controls stay */ });
-  }, [autoPlay]);
+  }, [autoPlay, loaded]);
   return (
     <figure className="wedding-video">
       <div className="wedding-phone">
-        <video ref={ref} src={video.src} poster={video.poster} controls playsInline muted={autoPlay} autoPlay={autoPlay} loop={autoPlay}
-          preload={autoPlay ? "auto" : "none"} aria-label={`Sample invitation video: ${video.title}`} />
+        <video ref={ref} src={video.src} poster={video.poster} controls playsInline muted={autoPlay} loop={autoPlay}
+          preload="none" aria-label={`Sample invitation video: ${video.title}`} />
       </div>
       <figcaption><b>{video.title}</b> · {video.note}</figcaption>
     </figure>
@@ -204,10 +208,14 @@ function VideoSamples({ videoButton }) {
 /** The live sample card in a phone, for the top of the page. Replay starts it again. */
 function SamplePhone() {
   const [round, setRound] = useState(0);
+  // The live card is a whole second page: it loads after this one has shown, a picture meanwhile.
+  const loaded = useAfterLoad();
   return (
     <div className="wedding-hero-phone">
       <div className="wedding-phone">
-        <iframe key={round} src="/w/demo" title="Sample wedding invitation: Ananya and Kabir" />
+        {loaded
+          ? <iframe key={round} src="/w/demo" title="Sample wedding invitation: Ananya and Kabir" />
+          : <img src="/wedding/sample-couple.webp" alt="Sample wedding invitation: Ananya and Kabir" width="360" height="720" />}
       </div>
       <p className="wedding-phone-note">
         A real sample: tap the envelope ·{" "}

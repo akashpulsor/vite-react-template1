@@ -5,9 +5,10 @@ import { normalizeWeddingRequest, validateWeddingRequest } from "../../functions
 
 // HelpAsk.jsx is JSX; its two pure helpers are checked through the source and the server's own rules.
 const source = readFileSync(new URL("./HelpAsk.jsx", import.meta.url), "utf8");
+const bodySource = readFileSync(new URL("./HelpAskBody.js", import.meta.url), "utf8");
 
 test("the help form asks for a WhatsApp number and posts a CALLBACK the server accepts", () => {
-  assert.match(source, /plan: "CALLBACK"/);
+  assert.match(bodySource, /plan: "CALLBACK"/);
   assert.match(source, /fetch\("\/api\/wedding-requests"/);
   assert.match(source, /<input inputMode="tel".*setPhone.* required/);
   const body = { plan: "CALLBACK", phone: "98765 43210", name: "", message: "Left at: tab couple · Design: Shubh Aarambh", source: "invite_studio", website: "" };

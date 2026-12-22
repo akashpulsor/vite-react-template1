@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { clarityName } from "./funnel.js";
+import { clarityName, lastStudioStep, studioStep } from "./funnel.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -48,4 +48,10 @@ test("the studio reports browsing, colours, closing, saving and leaving", () => 
   const help = read("./HelpAsk.jsx");
   for (const step of ["help_offered", "help_open", "help_sent", "help_dismissed", "help_whatsapp"]) assert.match(help, new RegExp(`studioStep\\("${step}"`), step);
   assert.match(help, /<form onSubmit=\{send\} data-clarity-mask="true">/);
+});
+
+test("an exit answer is not a step: the step they left at stays", () => {
+  studioStep("tab", { tab: "events" });
+  studioStep("exit_kharmas");
+  assert.equal(lastStudioStep(), "tab_events");
 });
