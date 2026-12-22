@@ -950,7 +950,7 @@ function GetVideo({ pricing, goTo }) {
   return (
     <div className="st-card st-getvideo">
       <h3>Get your card as a video</h3>
-      <p className="st-muted">Your card opening from its envelope and moving through your photos, functions and RSVP, with your words and your song. Edit it free; {rupees(pricing?.cardVideoPaise || 199900)} to make and download it.</p>
+      <p className="st-muted">Your card opening from its envelope and moving through your photos, functions and RSVP, with your words and your song. Edit it free; card + video {rupees(pricing?.cardVideoPaise || 259900)} (your card alone is {rupees(pricing?.plansPaise?.LINK || 199900)}).</p>
       <button type="button" className="st-secondary" onClick={() => { studioStep("card_video_cta"); goTo("cardvideo"); }}>Get video</button>
     </div>
   );

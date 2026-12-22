@@ -11,6 +11,8 @@ import { captionIdeas, nextStart } from "./cardVideoIdeas.js";
  * be. Editing is free; they pay once to make it, then download it, and can edit and make it again.
  */
 export default function CardVideoTab({ inv, run, busy, goTo }) {
+  // Paid card (LINK or GUESTS): the video is an add-on; otherwise the price is card + video together.
+  const cardPaid = inv.plan === "LINK" || inv.plan === "GUESTS";
   const [video, setVideo] = useState(null);
   const [captions, setCaptions] = useState([]);
   const [saved, setSaved] = useState(true);
@@ -82,7 +84,8 @@ export default function CardVideoTab({ inv, run, busy, goTo }) {
           <div className="st-card">
             {!video.paid && (
               <>
-                <h3>Make my video · {rupees(video.pricePaise)}</h3>
+                <h3>{cardPaid ? "Add the video" : "Card + video"} · {rupees(video.pricePaise)}</h3>
+                {!cardPaid && <p className="st-muted st-small">Includes your card at your own link, so you can publish it straight after.</p>}
                 <p className="st-muted st-small">720p vertical MP4, about 30 seconds, ready in a few minutes. After paying you can change the words or song and make it again up to {video.rendersLeft} times.</p>
                 <button type="button" className="st-primary" disabled={busy} onClick={pay}>Pay {rupees(video.pricePaise)} and make my video</button>
               </>
