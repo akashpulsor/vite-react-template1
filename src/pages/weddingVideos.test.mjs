@@ -19,3 +19,9 @@ test("every video and poster exists and stays light enough for phones", () => {
     assert.ok(statSync(file(v.poster)).size < 120 * 1024, `${v.poster} is over 120 KB`);
   }
 });
+
+test("sample videos keep their 9:16 shape, so the card's text is never cropped at the sides", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.wedding-video \.wedding-phone video \{ height: auto; aspect-ratio: 9 \/ 16; object-fit: contain; \}/);
+});

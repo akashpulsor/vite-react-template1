@@ -2462,6 +2462,9 @@ button.pricing-card-link {
 .wedding-phone > img { width: 100%; height: 100%; object-fit: cover; border-radius: 32px; display: block; background: #fff8ec; }
 .wedding-phone-note { margin: 0; color: #cbd5e1; font-size: 14px; text-align: center; }
 .wedding-phone video { width: 100%; height: 100%; border-radius: 32px; object-fit: cover; background: #000; display: block; }
+/* The videos are 9:16; a taller frame with cover cut the card's text off at both sides. */
+.wedding-video .wedding-phone { aspect-ratio: auto; }
+.wedding-video .wedding-phone video { height: auto; aspect-ratio: 9 / 16; object-fit: contain; }
 .wedding-video { margin: 0; display: grid; justify-items: center; gap: 10px; }
 .wedding-video figcaption { color: #cbd5e1; font-size: 13px; text-align: center; max-width: 330px; }
 .wedding-video-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin: 24px 0; }
