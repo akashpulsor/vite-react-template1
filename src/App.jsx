@@ -50,7 +50,7 @@ const WEDDING_RSVP_DESCRIPTION =
 
 function routeFromPath(pathname) {
   if (pathname === "/invite-studio" || pathname === "/invite-studio/") return { page: "inviteStudio" };
-  const invite = pathname.match(/^\/w\/([a-z0-9-]+)\/?$/i);
+  const invite = pathname.match(/^\/w\/(_render|[a-z0-9-]+)\/?$/i); // _render: a card playing itself, for its video
   if (invite) return { page: "invite", slug: invite[1].toLowerCase() };
   if (pathname === "/short-video-editor" || pathname === "/short-video-editor/") return { page: "shortVideoEditor" };
   if (pathname === "/video-repurposing" || pathname === "/video-repurposing/") return { page: "videoRepurposing" };

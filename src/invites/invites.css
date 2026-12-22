@@ -699,3 +699,23 @@
   color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .st-exit-reason:hover, .st-exit-reason:focus-visible { background: rgba(109, 40, 217, .3); }
 .st-exit-reply { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid #a78bfa; background: rgba(167, 139, 250, .1); border-radius: 6px; }
+
+/* The card as a video (CardVideoTab): its own phone, so the studio's side preview steps aside. */
+.st-editor.st-wide { grid-template-columns: minmax(0, 1fr); }
+.st-editor.st-wide > .st-preview { display: none; }
+.st-cv-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+.st-cv-phone-wrap { position: sticky; top: 76px; }
+.st-cv-phone { position: relative; width: 320px; height: 569px; border-radius: 32px; border: 10px solid #1d1418; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(42,15,30,.25); }
+.st-cv-phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+.st-cv-captions { position: absolute; left: 0; right: 0; bottom: 14.8%; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; padding: 0 22px; }
+.st-cv-captions span { background: rgba(0,0,0,.55); color: #fff; font: 700 17px/1.25 "Hind", "Poppins", system-ui, sans-serif; padding: 5px 10px; border-radius: 4px; text-align: center; }
+.st-cv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.st-cv-row > input { flex: 1 1 220px; }
+.st-cv-row label { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; }
+.st-cv-row input[type="number"] { width: 64px; }
+.st-getvideo { margin-top: 16px; }
+@media (max-width: 820px) {
+  .st-cv-grid { grid-template-columns: 1fr; }
+  .st-cv-phone-wrap { position: static; display: flex; flex-direction: column; align-items: center; }
+  .st-cv-phone { width: min(320px, 100%); }
+}

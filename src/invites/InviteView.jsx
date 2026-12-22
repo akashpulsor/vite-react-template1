@@ -368,7 +368,7 @@ export function heroSampleText(samples = []) {
   return parts.length ? `Sample ${parts.join(" & ")} · add yours` : "";
 }
 
-export default function InviteView({ invite, onRsvp, preview = false }) {
+export default function InviteView({ invite, onRsvp, preview = false, recording = false }) {
   const [opened, setOpened] = useState(preview);
   const [shower, setShower] = useState(false);
   const spec = invite.template?.spec || {};
@@ -397,7 +397,8 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       {!opened && <Envelope invite={invite} w={w} onOpen={() => { setOpened(true); setShower(true); }} />}
       {shower && <PetalShower colours={colours} />}
       <Particles motion={spec.motion} colour={colours.accent} />
-      {invite.music?.url && <CardMusic src={invite.music.url} preview={preview} />}
+      {/* A recording gets its song mixed in afterwards, so no music button on screen. */}
+      {invite.music?.url && !recording && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
       {heroSample && <SampleTag text={heroSample} />}

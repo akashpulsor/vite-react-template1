@@ -61,6 +61,8 @@ export const api = {
   logout: () => call("/auth/logout", { method: "POST" }),
 
   templates: (kind = "INVITATION") => call(`/templates?kind=${kind}`, { auth: false }),
+  /** A card for its video recording, by the editor's short-lived token (drafts too). */
+  renderInvite: (token) => call(`/render/${encodeURIComponent(token)}`, { auth: false }),
   publicInvite: (handle, g) => call(`/w/${encodeURIComponent(handle)}${g ? `?g=${encodeURIComponent(g)}` : ""}`, { auth: false }),
   rsvp: (handle, body) => call(`/w/${encodeURIComponent(handle)}/rsvp`, { method: "POST", body, auth: false }),
 
@@ -104,6 +106,10 @@ export const api = {
     return call(inv(id, "/music"), { method: "POST", form });
   },
   removeMusic: (id) => call(inv(id, "/music"), { method: "DELETE" }),
+  /** The card as a video: captions, whether it is paid, the latest render and a preview link. */
+  cardVideo: (id) => call(inv(id, "/card-video")),
+  saveCardVideo: (id, captions) => call(inv(id, "/card-video"), { method: "PUT", body: { captions } }),
+  makeCardVideo: (id) => call(inv(id, "/card-video/render"), { method: "POST" }),
   deleteMedia: (id, mediaId) => call(inv(id, `/media/${mediaId}`), { method: "DELETE" }),
 
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),

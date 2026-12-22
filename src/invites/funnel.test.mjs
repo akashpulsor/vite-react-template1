@@ -24,7 +24,7 @@ test("every step of the funnel is reported from the studio", () => {
 
 test("the card's content and the sign-in forms are masked in recordings; steps and buttons are not", () => {
   const studio = read("./InviteStudio.jsx");
-  assert.match(studio, /<div className="st-editor" data-clarity-mask="true">/);
+  assert.match(studio, /<div className=\{`st-editor\$\{tab === "cardvideo" \? " st-wide" : ""\}`\} data-clarity-mask="true">/);
   assert.match(studio, /<nav className="st-tabs" data-clarity-unmask="true">/);
   const maskedForms = studio.split("\n").filter((line) => /<form /.test(line) && line.includes('data-clarity-mask="true"'));
   assert.equal(maskedForms.length, 5);

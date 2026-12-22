@@ -8,6 +8,7 @@ import { payWith } from "./razorpay.js";
 import { studioStep, watchLeaving } from "./funnel.js";
 import { missingParts, tabsToFill, withSamples } from "./sampleFill.js";
 import HelpAsk from "./HelpAsk.jsx";
+import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
 
@@ -16,7 +17,7 @@ import "./invites.css";
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
 // In the order of the job: make it, publish it, invite, follow up; then the optional extras.
-const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["music", "Music"], ["portraits", "AI portraits"], ["video", "Video"], ["team", "Need help?"]];
+const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["cardvideo", "Card as video"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["music", "Music"], ["portraits", "AI portraits"], ["video", "Video"], ["team", "Need help?"]];
 /** The steps that lead on to the next one with a "Next" button (the extras don't). */
 const MAIN_STEPS = ["design", "couple", "events", "photos", "publish", "guests", "rsvps"];
 
@@ -944,6 +945,17 @@ function VideoTab({ inv, wallet, run, busy }) {
   );
 }
 
+/** At the publish step: the same card, as a video to send on WhatsApp. */
+function GetVideo({ pricing, goTo }) {
+  return (
+    <div className="st-card st-getvideo">
+      <h3>Get your card as a video</h3>
+      <p className="st-muted">Your card opening from its envelope and moving through your photos, functions and RSVP, with your words and your song. Edit it free; {rupees(pricing?.cardVideoPaise || 199900)} to make and download it.</p>
+      <button type="button" className="st-secondary" onClick={() => { studioStep("card_video_cta"); goTo("cardvideo"); }}>Get video</button>
+    </div>
+  );
+}
+
 /** While the launch price runs (the server says when it rises), what the plan costs from then. */
 function RiseNote({ pricing, plan, extra = 0 }) {
   const later = pricing?.regularPlansPaise?.[plan];
@@ -1164,7 +1176,7 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   const unpaid = !inv.plan && inv.status !== "PUBLISHED";
   const publishPrice = (pricing?.plansPaise?.LINK || priceNow("LINK") * 100) + (template?.pricePaise || 0);
   return (
-    <div className="st-editor" data-clarity-mask="true">
+    <div className={`st-editor${tab === "cardvideo" ? " st-wide" : ""}`} data-clarity-mask="true">
       <div className="st-pane">
         <div className="st-toolbar" data-clarity-unmask="true">
           <button className="st-link" onClick={back}>← All invitations</button>
@@ -1192,6 +1204,8 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
           {tab === "video" && <VideoTab {...props} />}
           {tab === "music" && <MusicTab {...props} />}
           {tab === "publish" && <PublishTab {...props} template={template} goTo={goTo} />}
+          {tab === "publish" && inv.ownerAccountId === account.id && <GetVideo pricing={pricing} goTo={goTo} />}
+          {tab === "cardvideo" && <CardVideoTab {...props} goTo={goTo} />}
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}
         </div>
