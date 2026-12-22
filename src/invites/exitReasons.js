@@ -8,7 +8,7 @@ export const REASONS = [
   { key: "browsing", label: "Just looking at designs for now",
     reply: "Take your time. Making it and previewing it is free, so you can try your names on any design. Leave your number if you'd like us to keep a few ideas ready for you." },
   { key: "price", label: "The price",
-    reply: "Making, previewing and publishing your card are free. Tell us your number and we'll talk you through what's included." },
+    reply: "Making and previewing it is free, and you pay only when you publish. Tell us your number and we'll talk you through what's included." },
   { key: "printed", label: "I want a printed card",
     reply: "Many families send both: the printed card to elders and this link on WhatsApp, with RSVP and maps. Leave your number and we'll help you match the two." },
   { key: "too_much", label: "Too much to fill in",

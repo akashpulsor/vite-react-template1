@@ -3,7 +3,7 @@ import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
-import { RISE_LABEL, priceNow, WANT_VIDEO_KEY } from "./price.js";
+import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote, WANT_VIDEO_KEY } from "./price.js";
 import { payWith } from "./razorpay.js";
 import { studioStep, watchLeaving } from "./funnel.js";
 import { missingParts, tabsToFill, withSamples } from "./sampleFill.js";
@@ -217,9 +217,10 @@ function DesignDemo({ templates, code, onClose, onUse, busy, onShown }) {
           <li>Your photos, plus AI portraits in 20 styles</li>
           <li>Personal links: each guest sees only their functions and RSVPs</li>
         </ul>
-        <p className="st-muted">{t.pricePaise ? `No sign-up to start: make it and preview it free. This design is ${rupees(priceNow("LINK") * 100 + t.pricePaise)} to publish.` : `No sign-up to start. Make it, preview it and publish it at your own link free; sign up with your email and WhatsApp number when you publish. Without our mark it's ${rupees(priceNow("LINK") * 100)}, or ${rupees(priceNow("GUESTS") * 100)} with a personal card for every guest.`} AI portraits and your card as a video are optional extras.</p>
+        <p className="st-muted">No sign-up to start: make it and preview it free. Pay {rupees(priceNow("LINK") * 100 + (t.pricePaise || 0))} to publish it at your link, or {rupees(priceNow("GUESTS") * 100 + (t.pricePaise || 0))} with a personal card for every guest. AI portraits of the two of you are optional, paid as you make them.</p>
+        <LaunchNote />
         <button className="st-primary st-demo-use" disabled={busy} onClick={() => onUse(t, palette)}>Create my invitation</button>
-        <p className="st-muted st-small st-demo-price">{t.pricePaise ? `Free to make · ${rupees(priceNow("LINK") * 100 + t.pricePaise)} to publish` : "Free to make and publish"}</p>
+        <p className="st-muted st-small st-demo-price">Free to make · {rupees(priceNow("LINK") * 100 + (t.pricePaise || 0))} to publish</p>
         <div className="st-demo-nav">
           <button className="st-secondary" onClick={() => step(-1)}>← Previous</button>
           <button className="st-secondary" onClick={() => step(1)}>Next →</button>
@@ -237,6 +238,12 @@ function DesignDemo({ templates, code, onClose, onUse, busy, onShown }) {
   );
 }
 
+/** The launch price, said plainly: what it costs till 31 Dec and what from 1 Jan. Nothing once it has risen. */
+function LaunchNote({ plan = "LINK" }) {
+  const later = riseNote(plan);
+  if (!later) return null;
+  return <p className="st-launch"><b>Launch price ₹{priceNow(plan).toLocaleString("en-IN")} till {LAUNCH_ENDS_LABEL}</b> · {later}</p>;
+}
 
 function DesignGallery({ templates, onPick, title, intro, extra }) {
   return (
@@ -281,7 +288,7 @@ function PublicStudio({ templates, inSite, onGuest }) {
       <main className="st-main">
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
-          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up to start, and free to make, preview and publish at dalaillama.in/w/your-names."
+          intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up, free to make and preview. You pay only when you publish it at dalaillama.in/w/your-names."
           extra={<><p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p></>} />
       </main>
       {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => { setDemo(null); setDesignName(""); }} onUse={use} busy={busy} onShown={setDesignName} />}
@@ -447,7 +454,7 @@ function AskCreator({ inv, run, busy }) {
   return (
     <div className="st-card">
       <h3>Stuck? Ask a creator to make it</h3>
-      <p className="st-muted">Most couples finish in a few minutes. If you'd rather someone does it, tell us what you'd like and a creator will build it for you. Publishing your card is free.</p>
+      <p className="st-muted">Most couples finish in a few minutes. If you'd rather someone does it, tell us what you'd like and a creator will build it for you. You still pay only when you publish.</p>
       <textarea rows={3} maxLength={1000} placeholder="Wedding date and city, the style you like, anything else" value={note} onChange={(e) => setNote(e.target.value)} />
       <button className="st-secondary" disabled={busy} onClick={() => run(async () => setRequest(await api.askCreator(inv.id, note)))}>Ask a creator</button>
     </div>
@@ -790,7 +797,7 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
       {inv.status !== "PUBLISHED" && guests.length > 0 && <p className="st-muted">Each guest gets a personal link once you publish.</p>}
       {inv.plan !== "GUESTS" && (
         <div className="st-card st-upsell"><b>Personal cards come with the guest tool ({rupees(priceNow("GUESTS") * 100)} plan)</b>
-          <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" || inv.plan === "FREE" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now, and tap "See their card" to see what each guest will get.</p></div>
+          <p className="st-muted">Each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied. {inv.plan === "LINK" ? "Add it from the Publish tab." : "Choose it when you publish."} You can build the list now, and tap "See their card" to see what each guest will get.</p></div>
       )}
       {inv.status === "PUBLISHED" && inv.plan === "GUESTS" && guests.length > 0 && (
         <div className="st-card st-send">
@@ -960,8 +967,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
   const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
   const [handle, setHandle] = useState(inv.handle || suggestion);
-  const extra = template?.pricePaise || 0;
-  const [plan, setPlan] = useState(extra > 0 ? "LINK" : "FREE");
+  const [plan, setPlan] = useState("GUESTS");
   // The invitation video, made by our team within 24 hours, bought with the card (ads for video land here wanting it).
   const [videos, setVideos] = useState([]);
   const [videoCode, setVideoCode] = useState(null);
@@ -979,6 +985,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
     const t = setTimeout(() => api.checkHandle(inv.id, handle).then(setCheck).catch(() => {}), 400);
     return () => clearTimeout(t);
   }, [handle, inv.id, inv.status]);
+  const extra = template?.pricePaise || 0;
   const chosenVideo = videos.find((v) => v.code === videoCode);
   const videoPrice = chosenVideo ? (pricing?.videoWithCardPaise || 0) + (chosenVideo.pricePaise || 0) : 0;
   const planPrice = (p) => (pricing?.plansPaise?.[p] || 0) + extra;
@@ -991,7 +998,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
 
   if (!owner) {
     const o = inv.members.find((m) => m.role === "OWNER");
-    return <div className="st-card"><h3>Ready for the couple</h3><p>Only {o?.name || o?.email || "the couple"} can publish. Tell them the card is ready; they sign in at dalaillama.in/invite-studio with {o?.email || "their email"}.</p></div>;
+    return <div className="st-card"><h3>Ready for the couple</h3><p>Only {o?.name || o?.email || "the couple"} can pay and publish. Tell them the card is ready; they sign in at dalaillama.in/invite-studio with {o?.email || "their email"}.</p></div>;
   }
   if (inv.status === "PUBLISHED") {
     return (
@@ -1004,17 +1011,9 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
           <button className="st-secondary" onClick={() => navigator.clipboard?.writeText(inv.url)}>Copy link</button>
           <a className="st-wa" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
         </div>
-        {inv.plan === "FREE" && (
-          <div className="st-card st-upsell"><b>Remove our mark and note from your card</b>
-            <p className="st-muted">Your card is live on the free plan, with a small "Free card by Dalaillama" mark and one note from us after your card. A paid plan takes both off, on the same link.</p>
-            <div className="st-actions">
-              <button className="st-primary" disabled={busy} onClick={() => pay("CARD", "LINK", inv.handle)}>Card only · {rupees(planPrice("LINK"))}</button>
-              <button className="st-secondary" disabled={busy} onClick={() => pay("CARD", "GUESTS", inv.handle)}>With the guest tool · {rupees(planPrice("GUESTS"))}</button>
-            </div></div>
-        )}
         {inv.plan === "GUESTS"
           ? <p className="st-muted">Send each guest their own card (their name, only their functions) from the Guests tab.</p>
-          : inv.plan === "LINK" && <div className="st-card st-upsell"><b>Send a personal card to every guest</b><p className="st-muted">Guest list, each guest's name on their card, only the functions they're invited to, WhatsApp sending and who opened / replied.</p>
+          : <div className="st-card st-upsell"><b>Send a personal card to every guest</b><p className="st-muted">Guest list, each guest's name on their card, only the functions they're invited to, WhatsApp sending and who opened / replied.</p>
               <button className="st-primary" disabled={busy} onClick={() => pay("UPGRADE")}>Add the guest tool · {rupees((pricing?.plansPaise?.GUESTS || 0) - (pricing?.plansPaise?.LINK || 0))}</button></div>}
         <p className="st-muted">Live until {new Date(inv.expiresAt).toLocaleDateString("en-IN", { dateStyle: "long" })}.</p>
         <button className="st-link" disabled={busy} onClick={() => pay("EXTEND")}>Keep it live 6 more months · {rupees(pricing?.pricesPaise?.EXTEND)}</button>
@@ -1046,14 +1045,8 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
         <>
           <h3>Choose your plan</h3>
           <div className="st-plans">
-            {extra === 0 && (
-              <button type="button" className={plan === "FREE" ? "on" : ""} onClick={() => setPlan("FREE")}>
-                <b>Free card + link</b><span className="st-price">₹0</span>
-                <small>Your card goes live at your own link, free. It carries a small "Free card by Dalaillama" mark and one note from us after your card. Sign up with your email and WhatsApp number to publish.</small>
-              </button>
-            )}
             <button type="button" className={plan === "LINK" ? "on" : ""} onClick={() => setPlan("LINK")}>
-              <b>Your card + link, no marks</b><span className="st-price">{rupees(planPrice("LINK"))}<RiseNote pricing={pricing} plan="LINK" extra={extra} /></span>
+              <b>Your card + link</b><span className="st-price">{rupees(planPrice("LINK"))}<RiseNote pricing={pricing} plan="LINK" extra={extra} /></span>
               <small>Your card goes live at your own link. You share it on WhatsApp yourself. Guests RSVP and open maps.</small>
             </button>
             <button type="button" className={plan === "GUESTS" ? "on" : ""} onClick={() => setPlan("GUESTS")}>
@@ -1061,7 +1054,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
               <small>Everything above, plus your guest list: each guest gets their own card with their name and only their functions, sent from here on WhatsApp, and you see who opened and replied.</small>
             </button>
           </div>
-          {videos.length > 0 && plan !== "FREE" && (
+          {videos.length > 0 && (
             <>
               <h3>Add an invitation video?</h3>
               <div className="st-plans">
@@ -1085,25 +1078,12 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
           {extra > 0 && <p className="st-muted">Includes {rupees(extra)} for the {template.name} design.</p>}
           {missing.length > 0 && (
             <div className="st-needs">
-              <b>Before you publish, add:</b>
+              <b>Before you pay, add:</b>
               <ul>{missing.map(([what, tab]) => <li key={what}>{what} <button type="button" className="st-link" onClick={() => goTo(tab)}>Add →</button></li>)}</ul>
             </div>
           )}
-          {plan === "FREE" ? (
-            account.guest || !account.phone?.trim()
-              ? <KeepCard account={account} onSignedIn={onSignedIn} title="Sign up to publish free"
-                  intro="Your email, a password and your WhatsApp number. Then publish from here, open your card from any phone and see who's coming." />
-              : <>
-                  <button className="st-primary" disabled={busy || !handleOk || missing.length > 0}
-                          onClick={() => run(async () => { await api.publish(inv.id, check?.handle || handle, newKey()); studioStep("published", { plan: "FREE" }); reload(); })}>Publish free & get my link</button>
-                  <p className="st-muted">The link stays live until 60 days after your last function. You can remove our mark later with a paid plan, on the same link.</p>
-                </>
-          ) : (
-            <>
-              <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan) + videoPrice)} & get my link</button>
-              <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you save it with your email and a password." : ""}</p>
-            </>
-          )}
+          <button className="st-primary" disabled={busy || !handleOk || missing.length > 0} onClick={() => pay("CARD", plan, check?.handle || handle)}>Pay {rupees(planPrice(plan) + videoPrice)} & get my link</button>
+          <p className="st-muted">UPI, card or netbanking through Razorpay. The link goes live the moment you pay and stays live until 60 days after your last function.{account.guest ? " After paying, you save it with your email and a password." : ""}</p>
         </>
       )}
     </div>
@@ -1191,8 +1171,10 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
   const props = { inv, account, run, busy, reload, save, wallet, pricing, openWallet, seeAs, onSignedIn };
-  // A draft: publishing is free (signed up, with our stamp on the card), so say so from the first step.
-  const unpublished = !inv.plan && inv.status !== "PUBLISHED";
+  // Unpaid: the price is in view from the first step, and the preview is marked, so a screenshot
+  // of it is no use as the invitation.
+  const unpaid = !inv.plan && inv.status !== "PUBLISHED";
+  const publishPrice = (pricing?.plansPaise?.LINK || priceNow("LINK") * 100) + (template?.pricePaise || 0);
   return (
     <div className={`st-editor${tab === "cardvideo" ? " st-wide" : ""}`} data-clarity-mask="true">
       <div className="st-pane">
@@ -1201,10 +1183,10 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
           <span className={`st-tag st-${inv.status.toLowerCase()}`}>{inv.status.toLowerCase()}</span>
           <button className="st-secondary st-preview-toggle" onClick={() => { if (!showPreview) studioStep("preview", { tab }); setShowPreview(!showPreview); }}>{showPreview ? "Back to editing" : "Preview"}</button>
         </div>
-        {unpublished && inv.ownerAccountId === account.id && (
+        {unpaid && inv.ownerAccountId === account.id && (
           <div className="st-paybar" data-clarity-unmask="true">
-            <span>Draft · <b>free to make and publish</b> at your own link</span>
-            {tab !== "publish" && <button className="st-primary" onClick={() => goTo("publish")}>Publish free</button>}
+            <span>Draft · free to make and preview · <b>{rupees(publishPrice)} to publish</b>{pricing?.priceRisesAt ? ` · launch price till ${LAUNCH_ENDS_LABEL}` : ""}</span>
+            {tab !== "publish" && <button className="st-primary" onClick={() => goTo("publish")}>Pay & publish</button>}
           </div>
         )}
         <nav className="st-tabs" data-clarity-unmask="true">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}{toFill.has(k) && <i className="st-dot" aria-label="needs your details" />}</button>)}</nav>
@@ -1234,7 +1216,13 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
         <div className="st-phone-wrap">
           <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
+          {unpaid && (
+            <div className="st-watermark" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, i) => <span key={i}>Preview · {rupees(publishPrice)} to publish</span>)}
+            </div>
+          )}
         </div>
+        {unpaid && <p className="st-muted st-small st-watermark-note">Preview. Pay {rupees(publishPrice)} to publish it at your link, without this mark.</p>}
       </div>
     </div>
   );
@@ -1359,7 +1347,7 @@ export default function InviteStudio({ inSite = false }) {
         {view.name === "home" && (
           <div>
             <div className="st-toolbar"><h2>{account.guest ? "Your invitations" : `Namaste ${account.name?.split(" ")[0] || ""} 🙏`}</h2><button className="st-primary" onClick={() => setView({ name: "new" })}>+ New invitation</button></div>
-            {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build, preview and publish.</p>}
+            {!list.length && <p className="st-muted">No invitations yet. Start with a design. It's free to build and preview; you pay only when you publish.</p>}
             {account.creatorUserId && <ShareDesigns accountId={account.id} />}
             <ul className="st-inv-list">
               {list.map((i) => {
