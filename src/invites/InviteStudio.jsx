@@ -6,6 +6,7 @@ import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteA
 import { LAUNCH_ENDS_LABEL, RISE_LABEL, priceNow, riseNote, WANT_VIDEO_KEY } from "./price.js";
 import { payWith } from "./razorpay.js";
 import { studioStep, watchLeaving } from "./funnel.js";
+import { missingParts, tabsToFill, withSamples } from "./sampleFill.js";
 import HelpAsk from "./HelpAsk.jsx";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
@@ -1090,10 +1091,28 @@ function RsvpTab({ inv }) {
 
 // ---- editor -----------------------------------------------------------------------------------
 
+/** What is still sample in their card, in red: each item opens the step that fills it in. */
+function MissingList({ missing, goTo }) {
+  if (!missing.length) return null;
+  return (
+    <div className="st-missing" data-clarity-unmask="true">
+      <b>Add {missing.length} {missing.length === 1 ? "detail" : "details"} to finish your card</b>
+      <p className="st-muted st-small">The parts marked "Sample" in red are our example couple's. Replace them with yours:</p>
+      <div className="st-missing-row">
+        {missing.map((p) => (
+          <button key={p.key} type="button" className="st-missing-item" onClick={() => { studioStep("sample_fix", { part: p.key }); goTo(p.tab); }}>{p.label} →</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Editor({ id, fresh = false, account, templates, pricing, wallet, refreshWallet, openWallet, back, onSignedIn }) {
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState(fresh ? "couple" : "design");
-  const [showPreview, setShowPreview] = useState(false);
+  // A card just started opens on the finished-looking card (their design, the sample's details),
+  // so the result is in view after one tap; the red "Sample" marks show what to replace.
+  const [showPreview, setShowPreview] = useState(fresh);
   const [asGuest, setAsGuest] = useState(null);
   useEffect(() => { studioStep("tab", { tab }); }, [tab]);
   const step = MAIN_STEPS.indexOf(tab);
@@ -1131,6 +1150,11 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
     events: asGuest?.eventIds?.length ? inv.events.filter((e) => asGuest.eventIds.includes(e.id)) : inv.events,
     guest: asGuest ? { name: asGuest.name, partySize: asGuest.partySize, rsvps: [] } : null,
   }), [inv, template, asGuest]);
+  // A guest's own card ("See their card") and a live card show only what is really there.
+  const draft = inv && inv.status !== "PUBLISHED" && !asGuest;
+  const shown = useMemo(() => (preview && draft ? withSamples(preview) : preview), [preview, draft]);
+  const missing = preview && draft ? missingParts(preview) : [];
+  const toFill = preview && draft ? tabsToFill(preview) : new Set();
 
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
@@ -1153,10 +1177,11 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
             {tab !== "publish" && <button className="st-primary" onClick={() => goTo("publish")}>Pay & publish</button>}
           </div>
         )}
-        <nav className="st-tabs" data-clarity-unmask="true">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}</button>)}</nav>
+        <nav className="st-tabs" data-clarity-unmask="true">{TABS.map(([k, l]) => <button key={k} data-tab={k} className={tab === k ? "on" : ""} onClick={() => goTo(k)}>{l}{toFill.has(k) && <i className="st-dot" aria-label="needs your details" />}</button>)}</nav>
         <Err text={error} />
         {inv.status === "PUBLISHED" && tab !== "publish" && tab !== "guests" && tab !== "rsvps" && <p className="st-muted">This invitation is live. Changes show on your link straight away.</p>}
         <div className="st-tab-body">
+          {tab === "publish" && <MissingList missing={missing} goTo={goTo} />}
           {tab === "design" && <DesignTab {...props} templates={templates} onPicked={() => goTo("couple")} />}
           {tab === "compose" && <ComposeTab {...props} templates={templates} />}
           {tab === "couple" && <CoupleTab key={inv.id} {...props} />}
@@ -1173,9 +1198,10 @@ function Editor({ id, fresh = false, account, templates, pricing, wallet, refres
         {next && <button className="st-secondary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
+        <MissingList missing={missing} goTo={goTo} />
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
         <div className="st-phone-wrap">
-          <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={preview} preview /></div>
+          <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
           {unpaid && (
             <div className="st-watermark" aria-hidden="true">
               {Array.from({ length: 14 }, (_, i) => <span key={i}>Preview · {rupees(publishPrice)} to publish</span>)}

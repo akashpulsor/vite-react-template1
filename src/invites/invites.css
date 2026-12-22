@@ -675,3 +675,19 @@
 @media (max-width: 860px) {
   .st-help-fab { bottom: calc(72px + env(safe-area-inset-bottom)); right: 10px; padding: 8px 12px; font-size: .8rem; }
 }
+
+/* Sample details in the studio preview (sampleFill.js): red, so it's plain what is still to replace. */
+.inv-sample-tag { margin: 8px auto; width: fit-content; max-width: 92%; padding: 4px 10px; border-radius: 999px; background: #d92d20; color: #fff;
+  font: 600 12px/1.3 system-ui, sans-serif; letter-spacing: .02em; text-align: center; position: relative; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.st-tabs .st-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #d92d20; vertical-align: middle; }
+.st-missing { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #f3b8b3; border-left: 4px solid #d92d20; border-radius: 8px; background: #fff4f2; color: #5c1610; }
+.st-missing b { display: block; color: #b42318; }
+.st-missing .st-muted { color: #7a2e26; margin: 4px 0 8px; }
+.st-missing-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-missing-item { border: 1px solid #d92d20; background: #fff; color: #b42318; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; }
+.st-missing-item:hover { background: #d92d20; color: #fff; }
+@media (max-width: 960px) {
+  /* On a phone the preview fills the screen: the list sits over its foot, above the Preview button. */
+  .st-preview.show .st-missing { position: fixed; left: 10px; right: 10px; bottom: calc(122px + env(safe-area-inset-bottom)); z-index: 9; margin: 0; box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+  .st-preview.show .st-missing .st-muted { display: none; }
+}

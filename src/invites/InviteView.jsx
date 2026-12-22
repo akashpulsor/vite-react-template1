@@ -356,6 +356,18 @@ function PetalShower({ colours }) {
   );
 }
 
+/** In the studio preview, a part shown with the sample couple's details (sampleFill.js): a red
+ * tag says so, until the couple adds their own. Never on a real card: `samples` is preview-only. */
+function SampleTag({ text }) {
+  return <p className="inv-sample-tag">{text}</p>;
+}
+
+/** What the red tag over the top of the card says: the sample's names and/or photo are in it. */
+export function heroSampleText(samples = []) {
+  const parts = [samples.includes("names") && "names", samples.includes("photos") && "photo"].filter(Boolean);
+  return parts.length ? `Sample ${parts.join(" & ")} · add yours` : "";
+}
+
 export default function InviteView({ invite, onRsvp, preview = false }) {
   const [opened, setOpened] = useState(preview);
   const [shower, setShower] = useState(false);
@@ -373,6 +385,8 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
   const events = invite.events || [];
   const photos = invite.photos || [];
   const cover = invite.cover?.url || photos[0]?.url || null;
+  const samples = preview ? invite.samples || [] : [];
+  const heroSample = heroSampleText(samples);
   const style = {
     "--inv-deep": colours.deep, "--inv-accent": colours.accent, "--inv-paper": colours.paper,
     "--inv-display": `"${fonts?.[0] || "Playfair Display"}", serif`, "--inv-body": `"${fonts?.[1] || "Lora"}", serif`,
@@ -386,6 +400,7 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       {invite.music?.url && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
+      {heroSample && <SampleTag text={heroSample} />}
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
       {/* The couple's invitation video, when they bought the card with one. */}
       {invite.video?.url && (
@@ -397,16 +412,20 @@ export default function InviteView({ invite, onRsvp, preview = false }) {
       <Countdown events={events} w={w} />
       {look.order.filter((k) => !look.hidden.includes(k)).map((k) => {
         if (k === "story") return invite.story ? <section key={k} className="inv-section inv-story"><h3>{w.story}</h3><p>{invite.story}</p></section> : null;
-        if (k === "families") return layout !== "poster" ? <Families key={k} invite={invite} w={w} /> : null;
+        if (k === "families") return layout !== "poster" ? (
+          <div key={k}>{samples.includes("families") && <SampleTag text="Sample family names · add yours" />}<Families invite={invite} w={w} /></div>
+        ) : null;
         if (k === "events") return events.length > 0 ? (
           <section key={k} className="inv-section">
             <h3>{w.events}</h3>
+            {samples.includes("events") && <SampleTag text="Sample functions · add yours" />}
             <div className="inv-events">{events.map((e) => <EventCard key={e.id} e={e} w={w} layout={layout} />)}</div>
           </section>
         ) : null;
         if (k === "gallery") return photos.length > 1 ? (
           <section key={k} className="inv-section">
             <h3>{w.gallery}</h3>
+            {samples.includes("photos") && <SampleTag text="Sample photos · add yours" />}
             {photos.length >= 3
               ? <MemoryRoll photos={photos} />
               : <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>}
