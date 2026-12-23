@@ -26,12 +26,20 @@ test("a recording hides the card's music button: the song is mixed in afterwards
   assert.match(read("./InviteView.jsx"), /invite\.music\?\.url && !recording && <CardMusic/);
 });
 
-test("the video tab only points to the Music tab for the song; it never asks for an upload", async () => {
+test("the video tab plays the saved song, and uploads one right there when there is none", async () => {
   const { readFileSync } = await import("node:fs");
   const tab = readFileSync(new URL("./CardVideoTab.jsx", import.meta.url), "utf8");
-  assert.match(tab, /Open the Music tab/);
-  assert.match(tab, /onClick=\{\(\) => goTo\("music"\)\}>Add a song first<\/button>/);
-  assert.doesNotMatch(tab, /Upload your own|type="file"/);
+  assert.match(tab, /<SongCard inv=\{inv\} song=\{song\}/);
+  assert.match(tab, /<audio key=\{song\.id\} controls src=\{song\.url\}/);
+  assert.match(tab, /await api\.uploadMusic\(inv\.id, file\); await reload\(\)/);
+  assert.match(tab, /\{song \? "Change song" : "Upload a song \(MP3 \/ M4A\)"\}/);
+});
+
+test("the card's video shows no RSVP name and phone fields, nor answer buttons", () => {
+  const view = read("./InviteView.jsx");
+  assert.match(view, /\{!known && !recording && \(\s*<div className="inv-rsvp-who">/);
+  assert.match(view, /\{!recording && <div>/);
+  assert.match(view, /preview=\{preview\} recording=\{recording\} \/>/);
 });
 
 test("the video is made and watched free; paying only unlocks the download; we say how long and email when ready", async () => {

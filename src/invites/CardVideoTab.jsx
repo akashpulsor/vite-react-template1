@@ -86,19 +86,37 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
             <button type="button" className="st-secondary" disabled={busy || saved} onClick={save}>{saved ? "Saved" : "Save words"}</button>
           </div>
 
-          <div className="st-card">
-            <h3>Song</h3>
-            <p className="st-muted st-small">{song ? "The video plays your card's song, the one set in the Music tab." : "The video plays your card's song from the Music tab. There is none yet, so it would be silent."}</p>
-            <button type="button" className="st-link" onClick={() => goTo("music")}>Open the Music tab</button>
-          </div>
+          <SongCard inv={inv} song={song} run={run} busy={busy} reload={reload} goTo={goTo} />
 
           <div className="st-card st-cv-make">
             <MakeAndDownload video={video} song={song} onPlan={onPlan} busy={busy} email={email} setEmail={setEmail}
-              make={() => run(make, "Making your video ✓")} pay={onPlan ? pay : choosePlan} goTo={goTo} />
+              make={() => run(make, "Making your video ✓")} pay={onPlan ? pay : choosePlan} />
           </div>
           {note && <p className="st-error" role="alert">{note}</p>}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The video's song, right here: the card's saved song plays; with none (or to change it), upload one
+ * without leaving the tab. The AI song stays in the Music tab. */
+function SongCard({ inv, song, run, busy, reload, goTo }) {
+  const fileRef = useRef(null);
+  const upload = (file) => file && run(async () => { await api.uploadMusic(inv.id, file); await reload(); studioStep("card_video_song_upload"); }, "Song added ✓");
+  return (
+    <div className="st-card st-cv-song">
+      <h3>Song</h3>
+      {song
+        ? <><p className="st-muted st-small">Your card's song plays under the video:</p><audio key={song.id} controls src={song.url} preload="metadata" style={{ width: "100%" }} /></>
+        : <p className="st-muted st-small">No song yet, so the video would be silent. Upload one here.</p>}
+      <input ref={fileRef} type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/aac,audio/ogg,.mp3,.m4a,.wav,.aac,.ogg" hidden
+        onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+      <div className="st-actions">
+        <button type="button" className={song ? "st-secondary" : "st-primary"} disabled={busy} onClick={() => fileRef.current?.click()}>{song ? "Change song" : "Upload a song (MP3 / M4A)"}</button>
+        <button type="button" className="st-link" onClick={() => goTo("music")}>Make one with AI →</button>
+      </div>
+      <p className="st-muted st-small">Up to 15 MB. Use music you have the right to share.</p>
     </div>
   );
 }
@@ -113,7 +131,7 @@ export function waitLabel(seconds) {
  * Making and getting the video: 1. a song first if they want one, 2. make it free (we mail them when
  * it's ready), 3. watch it, 4. pay to download it (or download, once on a video plan).
  */
-function MakeAndDownload({ video, song, onPlan, busy, email, setEmail, make, pay, goTo }) {
+function MakeAndDownload({ video, song, onPlan, busy, email, setEmail, make, pay }) {
   const made = video.status === "DONE" && video.videoUrl;
   const canMake = video.rendersLeft > 0;
   return (
@@ -149,9 +167,7 @@ function MakeAndDownload({ video, song, onPlan, busy, email, setEmail, make, pay
         <>
           {!made && <h3>Make your video</h3>}
           {!made && <p className="st-muted st-small">720p vertical MP4, about 30 seconds. It takes {waitLabel(SECONDS_EACH)}. Watch it free; pay only to download.</p>}
-          {!song && (
-            <p className="st-cv-nosong">No song yet, so the video would be silent. <button type="button" className="st-link" onClick={() => goTo("music")}>Add a song first</button></p>
-          )}
+          {!song && <p className="st-cv-nosong">No song yet, so the video would be silent. Add one in "Song" above.</p>}
           {!video.notifyEmail && canMake && (
             <label className="st-small">Email me when it's ready (optional)
               <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />

@@ -2,6 +2,7 @@ import { SECTIONS, HEADING_WORD, lookOf } from "./look.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.jsx";
 import { promoFor, showsOurPromotions } from "./promotions.js";
+import { pinOf } from "./venueSearch.js";
 
 // Renders one invitation in its template. Used for the live page at /w/<link> and, with
 // preview=true, inside the studio while the couple edits (same component, so what they see
@@ -82,9 +83,12 @@ function Families({ invite, w }) {
 export function mapsFor(e) {
   const query = [e.venueName, e.venueAddress].filter(Boolean).join(", ");
   if (!query && !e.mapUrl) return null;
+  // A place picked from the venue search carries its exact spot: the map shows that pin, not a guess from the name.
+  const pin = pinOf(e.mapUrl);
+  const where = pin || query;
   return {
     open: e.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
-    embed: query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed` : null,
+    embed: where ? `https://maps.google.com/maps?q=${encodeURIComponent(where)}&z=16&output=embed` : null,
   };
 }
 
@@ -126,7 +130,8 @@ function EventCard({ e, w, layout }) {
   );
 }
 
-function Rsvp({ invite, w, onRsvp, preview }) {
+/** Replies, per function. In the card's video (recording) nothing to type or tap: the heading and the functions only. */
+function Rsvp({ invite, w, onRsvp, preview, recording = false }) {
   const known = invite.guest;
   const answered = Object.fromEntries((known?.rsvps || []).map((r) => [r.eventId, r.answer]));
   const [answers, setAnswers] = useState(answered);
@@ -153,7 +158,7 @@ function Rsvp({ invite, w, onRsvp, preview }) {
     <section className="inv-section inv-rsvp" id="rsvp">
       {known && <p className="inv-rsvp-name">{known.name}</p>}
       <h3>{w.rsvp}</h3>
-      {!known && (
+      {!known && !recording && (
         <div className="inv-rsvp-who">
           <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
           <input placeholder="Phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
@@ -162,11 +167,11 @@ function Rsvp({ invite, w, onRsvp, preview }) {
       {invite.events.map((e) => (
         <div key={e.id} className="inv-rsvp-row">
           <span>{e.title}</span>
-          <div>
+          {!recording && <div>
             {[["YES", w.yes], ["MAYBE", w.maybe], ["NO", w.no]].map(([v, label]) => (
               <button key={v} type="button" disabled={busy} className={answers[e.id] === v ? "on" : ""} onClick={() => answer(e.id, v)}>{label}</button>
             ))}
-          </div>
+          </div>}
         </div>
       ))}
       {msg && <p className="inv-rsvp-msg">{msg}</p>}
@@ -445,7 +450,7 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
               : <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>}
           </section>
         ) : null;
-        return <Rsvp key={k} invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} />;
+        return <Rsvp key={k} invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} recording={recording} />;
       })}
       {promote && <OurPromo promo={promoFor(invite.handle)} />}
       <footer className="inv-footer">

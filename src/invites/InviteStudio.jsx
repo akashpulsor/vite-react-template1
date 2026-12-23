@@ -8,6 +8,7 @@ import { Flash, flash } from "./flash.jsx";
 import { payWith } from "./razorpay.js";
 import { studioStep, watchLeaving } from "./funnel.js";
 import { cardName, missingParts, tabsToFill, withSamples } from "./sampleFill.js";
+import { placeSearchUrl, venuesFrom } from "./venueSearch.js";
 import HelpAsk from "./HelpAsk.jsx";
 import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
@@ -562,6 +563,35 @@ function CoupleTab({ inv, save, busy }) {
   );
 }
 
+/** Search the venue as they type and pick it: its name, address and exact pin fill in (venueSearch.js). */
+function VenueSearch({ onPick }) {
+  const [text, setText] = useState("");
+  const [found, setFound] = useState(null);
+  useEffect(() => {
+    const url = placeSearchUrl(text);
+    if (!url) { setFound(null); return undefined; }
+    const ctl = new AbortController();
+    const t = setTimeout(() => fetch(url, { signal: ctl.signal }).then((r) => r.json()).then((a) => setFound(venuesFrom(a))).catch(() => {}), 350);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [text]);
+  return (
+    <div className="st-venue-search">
+      <label>Find the venue <small className="st-muted">(type its name and city, then pick it)</small>
+        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Taj Palace, New Delhi" autoComplete="off" /></label>
+      {found && (
+        <ul className="st-venue-results" role="listbox" aria-label="Venues found">
+          {found.map((v) => (
+            <li key={v.mapUrl + v.venueName}><button type="button" role="option" aria-selected="false"
+              onClick={() => { onPick(v); setText(""); setFound(null); studioStep("venue_pick"); }}>
+              <b>{v.venueName}</b><small>{v.venueAddress}</small></button></li>
+          ))}
+          {!found.length && <li className="st-muted st-small">Nothing found. Try the venue's name with its city, or type it below.</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Venue on Google Maps: a live map from the name and address as they type, a button to find the
  * exact place, and an optional pasted link (a shared pin) that wins over the search. */
 function VenuePicker({ f, set }) {
@@ -658,6 +688,7 @@ function EventsTab({ inv, reload, run, busy }) {
           <label>Time (IST)<input type="time" value={f.time} onChange={set("time")} required /></label>
         </div>
         <TaglinePicker key={f.type} type={f.type} value={f.note} onChange={(note) => setF({ ...f, note })} />
+        <VenueSearch onPick={(v) => setF({ ...f, ...v })} />
         <label>Venue<input value={f.venueName} onChange={set("venueName")} maxLength={120} /></label>
         <label>Address<input value={f.venueAddress} onChange={set("venueAddress")} maxLength={300} /></label>
         <VenuePicker f={f} set={set} />
