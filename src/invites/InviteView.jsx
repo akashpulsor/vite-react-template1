@@ -411,7 +411,7 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
   };
 
   return (
-    <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}${shower ? " inv-revealed" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
+    <div className={`inv-page inv-layout-${layout} inv-motion-${spec.motion || "fade-rise"}${preview ? " inv-preview" : ""}${recording ? " inv-recording" : ""}${shower ? " inv-revealed" : ""}`} style={style} lang={lang} dir={lang === "ur" ? "rtl" : undefined}>
       {!opened && <Envelope invite={invite} w={w} onOpen={() => { setOpened(true); setShower(true); }} />}
       {shower && <PetalShower colours={colours} />}
       <Particles motion={spec.motion} colour={colours.accent} />

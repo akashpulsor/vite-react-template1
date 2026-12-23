@@ -809,3 +809,13 @@ body:has(.st-stepbar) .st-help-fab { bottom: 92px; }
 .st-adder-opts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: .85rem; }
 .st-adder-opts input[type="number"] { width: 70px; }
 .st-groups > summary { font-weight: 700; }
+/* The card's video: nothing to tap in it (the envelope's "tap to open", the map's "open map"). */
+.inv-recording .inv-env-tap, .inv-recording .inv-map, .inv-recording .inv-ticket-stub a { display: none; }
+/* Card as video: the download sits below the video, never under it; the no-song line readable. */
+.st-cv-make a.st-primary { display: inline-block; margin-top: 12px; text-decoration: none; }
+.st-cv-watch { margin-bottom: 4px; }
+.st-cv-nosong { color: #5a3e00; }
+/* A live card's bar: just Need help? and Next, no dark band; the floating help pill steps aside for the bar. */
+.st-stepbar.st-stepbar-bare { background: transparent; box-shadow: none; padding: 0; }
+.st-stepbar-help { align-self: center; color: inherit; opacity: .8; }
+body:has(.st-stepbar) .st-help-fab { display: none; }

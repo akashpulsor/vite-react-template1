@@ -52,3 +52,13 @@ test("a free card asks the publisher's name, WhatsApp and relation before it goe
   const apiSrc = readFileSync(new URL("./inviteApi.js", import.meta.url), "utf8");
   assert.match(apiSrc, /updateMe: \(name, phone, relation\) =>/);
 });
+
+test("card as video: the download is below the video; the video shows nothing to tap; one bottom bar", () => {
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(css, /\.st-cv-make a\.st-primary \{ display: inline-block; margin-top: 12px;/);
+  assert.match(css, /\.inv-recording \.inv-env-tap, \.inv-recording \.inv-map/);
+  assert.match(css, /body:has\(\.st-stepbar\) \.st-help-fab \{ display: none; \}/);
+  const view = readFileSync(new URL("./InviteView.jsx", import.meta.url), "utf8");
+  assert.match(view, /\$\{recording \? " inv-recording" : ""\}/);
+  assert.match(studio, /st-stepbar\$\{info \? "" : " st-stepbar-bare"\}/);
+});

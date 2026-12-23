@@ -1214,8 +1214,8 @@ function StepBar({ inv, missing, next, tab, goTo }) {
         <b>Your card is ready ✓</b><small>{inv.plan ? "Paid · pick your link" : "Free to publish"}</small></button>;
   if (!info && !next) return null;
   return (
-    <div className="st-stepbar" data-clarity-unmask="true">
-      {info}
+    <div className={`st-stepbar${info ? "" : " st-stepbar-bare"}`} data-clarity-unmask="true">
+      {info || <button type="button" className="st-link st-stepbar-help" onClick={() => goTo("team")}>Need help?</button>}
       {next && <button className="st-primary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
     </div>
   );
