@@ -38,3 +38,9 @@ export function withSamples(invite) {
   }
   return shown;
 }
+
+/** A card's name on the home list: the couple's names, or "Not named yet" for a draft with neither. */
+export const cardName = (inv) => {
+  const bride = inv.brideName?.trim(), groom = inv.groomName?.trim();
+  return bride || groom ? `${bride || "Bride"} & ${groom || "Groom"}` : "Not named yet";
+};

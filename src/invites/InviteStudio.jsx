@@ -3,11 +3,11 @@ import InviteView, { SECTIONS, lookOf, mapsFor } from "./InviteView.jsx";
 import { Ornament, fontsHref, paletteOf } from "./themes.jsx";
 import { demoInvite } from "./demo.js";
 import { api, designLinkFor, newKey, rupees, session, sharedBy } from "./inviteApi.js";
-import { FREE_GUEST_LIMIT, PLANS, RISE_LABEL, planIncludes, priceNow, WANT_VIDEO_KEY } from "./price.js";
+import { FREE_GUEST_LIMIT, PLANS, RISE_LABEL, planIncludes, priceNow, unlockedTab, WANT_VIDEO_KEY } from "./price.js";
 import { Flash, flash } from "./flash.jsx";
 import { payWith } from "./razorpay.js";
 import { studioStep, watchLeaving } from "./funnel.js";
-import { missingParts, tabsToFill, withSamples } from "./sampleFill.js";
+import { cardName, missingParts, tabsToFill, withSamples } from "./sampleFill.js";
 import HelpAsk from "./HelpAsk.jsx";
 import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
@@ -947,7 +947,9 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
     studioStep("paid", { purpose, plan: chosenPlan });
     if (result.publishProblem) setNote(`Paid ✓. ${result.publishProblem}`);
     flash("Paid ✓");
-    reload();
+    await reload();
+    // A move up opens what it just unlocked: the AI song, the card video, or the guest list.
+    if (purpose === "UPGRADE") goTo(unlockedTab(chosenPlan));
   }, false);
 
   if (!owner) {
@@ -982,6 +984,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
         <p className="st-muted">{planIncludes(inv.plan, "GUESTS")
           ? "Send each guest their own card (their name, only their functions) from the Guests tab."
           : `Add up to ${FREE_GUEST_LIMIT} guests with their WhatsApp numbers in the Guests tab, and send each the card in one tap.`}</p>
+        {planIncludes(inv.plan, "VIDEO_MUSIC") && <button className="st-secondary" onClick={() => goTo("music")}>Make your AI song</button>}
         {planIncludes(inv.plan, "VIDEO") && <button className="st-secondary" onClick={() => goTo("cardvideo")}>Make your card video</button>}
         {upgrades}
         <p className="st-muted">Live until {new Date(inv.expiresAt).toLocaleDateString("en-IN", { dateStyle: "long" })}.</p>
@@ -1089,6 +1092,7 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   // so the result is in view after one tap; the red "Sample" marks show what to replace.
   const [showPreview, setShowPreview] = useState(fresh);
   const [asGuest, setAsGuest] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => { studioStep("tab", { tab }); }, [tab]);
   const step = MAIN_STEPS.indexOf(tab);
   const next = step >= 0 && step < MAIN_STEPS.length - 1 ? TABS.find(([k]) => k === MAIN_STEPS[step + 1]) : null;
@@ -1110,9 +1114,8 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   }), [runQuiet]);
   const reload = useCallback(() => api.get(id).then(setInv), [id]);
   // account.id too: a guest who signs in now owns the card under their own account.
-  useEffect(() => {
-    api.get(id).then(setInv);
-  }, [id, account.id]);
+  const load = useCallback(() => { setLoadFailed(false); api.get(id).then(setInv).catch(() => setLoadFailed(true)); }, [id]);
+  useEffect(() => { load(); }, [load, account.id]);
   const savedTabs = useRef(new Set());
   const save = (patch) => run(async () => {
     setInv(await api.update(id, patch));
@@ -1137,6 +1140,14 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   const missing = preview && draft ? missingParts(preview) : [];
   const toFill = preview && draft ? tabsToFill(preview) : new Set();
 
+  if (!inv && loadFailed) {
+    return (
+      <div className="st-card" role="alert">
+        <p>We couldn't open this invitation. Check your connection and try again.</p>
+        <div className="st-actions"><button className="st-primary" onClick={load}>Try again</button><button className="st-link" onClick={back}>← All invitations</button></div>
+      </div>
+    );
+  }
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
   const props = { inv, account, run, busy, reload, save, pricing, seeAs, onSignedIn };
@@ -1176,7 +1187,7 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
         {next && <button className="st-secondary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
-        <MissingList missing={missing} goTo={goTo} />
+        {tab !== "publish" && <MissingList missing={missing} goTo={goTo} />}
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
         <div className="st-phone-wrap">
           <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
@@ -1307,7 +1318,7 @@ export default function InviteStudio({ inSite = false }) {
                 return (
                   <li key={i.id} onClick={() => setView({ name: "edit", id: i.id })} style={{ background: c.deep, color: c.paper }}>
                     <Ornament motif={t?.spec?.motif} colour={c.accent} size={48} />
-                    <div><b>{i.brideName || "Bride"} & {i.groomName || "Groom"}</b><br /><small>{[t?.name, i.status.toLowerCase(), i.handle && `/w/${i.handle}`, i.ownerAccountId !== account.id && "you're their creator"].filter(Boolean).join(" · ")}</small></div>
+                    <div><b>{cardName(i)}</b><br /><small>{[t?.name, i.status.toLowerCase(), i.status === "DRAFT" && i.updatedAt && `edited ${new Date(i.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`, i.handle && `/w/${i.handle}`, i.ownerAccountId !== account.id && "you're their creator"].filter(Boolean).join(" · ")}</small></div>
                     {i.status === "DRAFT" && i.ownerAccountId === account.id && <DeleteDraft id={i.id} onDeleted={refreshList} />}
                   </li>
                 );

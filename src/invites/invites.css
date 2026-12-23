@@ -767,3 +767,11 @@
 .st-cv-watch-mark { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font: 600 12px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
 .st-cv-nosong { background: #fff6e0; border-radius: 8px; padding: 8px 10px; font-size: .9rem; }
 .st-chips.st-links button { text-transform: none; }
+/* Phones: the next step is one big button stuck to the bottom of the screen (like a shopping app's
+   cart bar), so it is always one tap away; the Preview pill sits beside it on the right. */
+@media (max-width: 960px) {
+  .st-app .st-next { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 7;
+    width: calc(100% - 124px); margin: 22px 0 12px; padding: 13px 16px; border: 0; border-radius: 10px;
+    background: #7a1f4a; color: #fff; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+  body:has(.st-app input:focus, .st-app textarea:focus, .st-app select:focus) .st-app .st-next { position: static; }
+}

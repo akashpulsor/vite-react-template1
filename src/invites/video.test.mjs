@@ -32,7 +32,7 @@ test("every change in the editor flashes Saved, payments say their own thing", (
   const studio = read("./InviteStudio.jsx");
   assert.match(studio, /const run = useCallback\(\(fn, saved = "Saved ✓"\) => runQuiet\(async \(\) => \{\s*const result = await fn\(\);\s*if \(saved\) flash\(saved\);/);
   assert.match(studio, /<Flash \/>/);
-  assert.match(studio, /flash\("Paid ✓"\);\s*reload\(\);\s*\}, false\);/);
+  assert.match(studio, /flash\("Paid ✓"\);\s*await reload\(\);[\s\S]*?\}, false\);/);
   assert.match(read("./flash.jsx"), /role="status"/);
 });
 

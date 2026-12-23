@@ -37,3 +37,6 @@ export const riseNote = (plan = "GUESTS", now = Date.now()) =>
 
 // Set by the video pages' buttons, so the studio's Publish tab opens on the card video plan.
 export const WANT_VIDEO_KEY = "inv_want_video";
+
+/** The studio tab that a move up to this plan unlocks, opened straight after paying. */
+export const unlockedTab = (plan) => (plan === "VIDEO_MUSIC" ? "music" : plan === "VIDEO" ? "cardvideo" : "guests");
