@@ -912,18 +912,27 @@ function PlanCard({ code, name, price, rise, on, onPick }) {
 function PublishTab({ inv, account, template, run, busy, reload, pricing, onSignedIn, goTo }) {
   const owner = inv.ownerAccountId === account.id;
   const suggestion = `${(inv.brideName || "").split(" ")[0]}-weds-${(inv.groomName || "").split(" ")[0]}`.toLowerCase();
-  const [handle, setHandle] = useState(inv.handle || suggestion);
+  // The link and plan they picked stay picked while they go to another tab to add something.
+  const kept = (k) => { try { return sessionStorage.getItem(`st-${k}-${inv.id}`); } catch { return null; } };
+  const keep = (k, v) => { try { sessionStorage.setItem(`st-${k}-${inv.id}`, v); } catch { /* private mode */ } };
+  const [handle, setHandleState] = useState(() => inv.handle || kept("link") || suggestion);
+  const setHandle = (h) => { setHandleState(h); keep("link", h); };
   const extra = template?.pricePaise || 0;
   // Came from a video page or the video tab: the video plan is chosen. A paid design has no free plan.
-  const [plan, setPlan] = useState(() => {
+  const [plan, setPlanState] = useState(() => {
     try { if (sessionStorage.getItem(WANT_VIDEO_KEY)) return "VIDEO"; } catch { /* private mode */ }
-    return extra > 0 ? "GUESTS" : "FREE";
+    return kept("plan") || (extra > 0 ? "GUESTS" : "FREE");
   });
+  const setPlan = (p) => { setPlanState(p); keep("plan", p); };
   const [check, setCheck] = useState(null);
   const [note, setNote] = useState("");
   useEffect(() => {
     if (inv.status === "PUBLISHED" || !handle) return undefined;
-    const t = setTimeout(() => api.checkHandle(inv.id, handle).then(setCheck).catch(() => {}), 400);
+    const t = setTimeout(() => api.checkHandle(inv.id, handle).then((c) => {
+      // Our own suggestion is taken: offer the first free one instead of a red "Taken".
+      if (!c.available && c.problem === "TAKEN" && handle === suggestion && c.suggestions?.length) { setHandle(c.suggestions[0]); return; }
+      setCheck(c);
+    }).catch(() => {}), 400);
     return () => clearTimeout(t);
   }, [handle, inv.id, inv.status]);
   const planPrice = (p) => (pricing?.plansPaise?.[p] ?? priceNow(p) * 100) + extra;
@@ -993,7 +1002,7 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
       <div className="st-handle"><span>dalaillama.in/w/</span><input value={handle} onChange={(e) => setHandle(e.target.value.toLowerCase())} maxLength={48} /></div>
       {check && (check.available ? <p className="st-ok">✓ {check.handle} is yours if you publish now</p> : (
         <div><p className="st-error">{check.problem === "TAKEN" ? "Taken." : check.problem === "RESERVED" ? "That word is reserved." : "Use letters, numbers and single hyphens (3 to 48)."} Try:</p>
-          <div className="st-chips">{check.suggestions.map((x) => <button key={x} type="button" onClick={() => setHandle(x)}>{x}</button>)}</div></div>
+          <div className="st-chips st-links">{check.suggestions.map((x) => <button key={x} type="button" onClick={() => setHandle(x)}>{x}</button>)}</div></div>
       ))}
       {note && <p className="st-ok">{note}</p>}
       {inv.plan ? (
