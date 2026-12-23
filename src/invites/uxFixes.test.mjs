@@ -32,7 +32,15 @@ test("a card that fails to load offers a retry instead of spinning forever", () 
   assert.match(studio, /if \(!inv && loadFailed\)/);
 });
 
-test("phones keep the next step stuck to the bottom of the screen", () => {
+test("a cart-bar at the bottom: what's left in one tap, then the next step", () => {
   const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
-  assert.match(css, /\.st-app \.st-next \{ position: sticky; bottom: calc\(12px/);
+  assert.match(css, /\.st-stepbar \{ position: sticky; bottom: calc\(12px/);
+  assert.match(studio, /<StepBar inv=\{inv\} missing=\{missing\} next=\{next\} tab=\{tab\} goTo=\{goTo\} \/>/);
+  assert.match(studio, /\{missing\.length\} left to add/);
+  assert.match(studio, /Your card is ready ✓/);
+});
+
+test("fewer steps: the look is customised inside Design, not a tab of its own", () => {
+  assert.doesNotMatch(studio, /\["compose", "Compose look"\]/);
+  assert.match(studio, /<summary>Customise the look: fonts, headings, sections<\/summary>\s*<ComposeTab /);
 });

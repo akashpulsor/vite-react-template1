@@ -18,7 +18,7 @@ import "./invites.css";
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
 // Make the card, add its song, guests and video, then publish last; RSVPs come in after.
-const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["compose", "Compose look"], ["music", "Music"], ["guests", "Guests"], ["cardvideo", "Card as video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Need help?"]];
+const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["music", "Music"], ["guests", "Guests"], ["cardvideo", "Card as video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Need help?"]];
 /** The steps that lead on to the next one with a "Next" button (the extras don't). */
 const MAIN_STEPS = ["design", "couple", "events", "photos", "music", "guests", "cardvideo", "publish"];
 
@@ -322,7 +322,7 @@ function TemplateCard({ t, selected, onPick }) {
   );
 }
 
-function DesignTab({ inv, templates, save, onPicked }) {
+function DesignTab({ inv, templates, save, busy, onPicked }) {
   const current = templates.find((t) => t.code === inv.templateCode);
   const palettes = Object.entries(current?.spec?.palettes || {});
   const toggleLang = (code) => {
@@ -344,6 +344,11 @@ function DesignTab({ inv, templates, save, onPicked }) {
       <div className="st-chips">{LANGUAGES.map(([code, label]) => <button key={code} type="button" className={inv.languages.includes(code) ? "on" : ""} onClick={() => toggleLang(code)}>{label}</button>)}</div>
       <h3>Design</h3>
       <div className="st-tpl-grid">{templates.map((t) => <TemplateCard key={t.code} t={t} selected={t.code === inv.templateCode} onPick={() => { save({ templateCode: t.code, palette: Object.keys(t.spec?.palettes || {})[0] }); onPicked?.(); }} />)}</div>
+      {/* Fewer steps: fonts, headings and section order live here, folded away until wanted. */}
+      <details className="st-more">
+        <summary>Customise the look: fonts, headings, sections</summary>
+        <ComposeTab inv={inv} templates={templates} save={save} busy={busy} />
+      </details>
     </div>
   );
 }
@@ -1085,6 +1090,24 @@ function MissingList({ missing, goTo }) {
   );
 }
 
+/** The bar at the bottom (a shopping app's cart bar): what's left, in one tap, and the next step. */
+function StepBar({ inv, missing, next, tab, goTo }) {
+  const draft = inv.status !== "PUBLISHED";
+  const left = missing.find((p) => p.tab !== tab) || missing[0];
+  const info = !draft ? null : missing.length
+    ? <button type="button" className="st-stepbar-info" onClick={() => { studioStep("bar_fix", { part: left.key }); goTo(left.tab); }}>
+        <b>{missing.length} left to add</b><small>{left.label} →</small></button>
+    : <button type="button" className="st-stepbar-info st-ready" onClick={() => goTo("publish")} disabled={tab === "publish"}>
+        <b>Your card is ready ✓</b><small>{inv.plan ? "Paid · pick your link" : "Free to publish"}</small></button>;
+  if (!info && !next) return null;
+  return (
+    <div className="st-stepbar" data-clarity-unmask="true">
+      {info}
+      {next && <button className="st-primary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
+    </div>
+  );
+}
+
 function Editor({ id, fresh = false, account, templates, pricing, back, onSignedIn }) {
   const [inv, setInv] = useState(null);
   const [tab, setTab] = useState(fresh ? "couple" : "design");
@@ -1173,7 +1196,6 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
         <div className="st-tab-body">
           {tab === "publish" && <MissingList missing={missing} goTo={goTo} />}
           {tab === "design" && <DesignTab {...props} templates={templates} onPicked={() => goTo("couple")} />}
-          {tab === "compose" && <ComposeTab {...props} templates={templates} />}
           {tab === "couple" && <CoupleTab key={inv.id} {...props} />}
           {tab === "events" && <EventsTab {...props} />}
           {tab === "photos" && <PhotosTab {...props} />}
@@ -1184,7 +1206,7 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
           {tab === "rsvps" && <RsvpTab inv={inv} />}
           {tab === "team" && <TeamTab {...props} />}
         </div>
-        {next && <button className="st-secondary st-next" onClick={() => goTo(next[0])}>Next: {next[1]} →</button>}
+        <StepBar inv={inv} missing={missing} next={next} tab={tab} goTo={goTo} />
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
         {tab !== "publish" && <MissingList missing={missing} goTo={goTo} />}
