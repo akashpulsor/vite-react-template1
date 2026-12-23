@@ -781,6 +781,8 @@
 /* Details folded away (Design → customise the look). */
 .st-more { margin-top: 22px; }
 .st-more > summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+/* Desktop: the help pill sits above the bar, never over its Next button. */
+body:has(.st-stepbar) .st-help-fab { bottom: 92px; }
 @media (max-width: 960px) {
   .st-stepbar { margin: 22px 0 12px; }
   /* The floating Preview and help pills sit above the bar. */
