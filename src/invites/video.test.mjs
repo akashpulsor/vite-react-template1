@@ -49,3 +49,22 @@ test("a card with a video plays it at the top and lets guests save it", () => {
   assert.match(view, /invite\.video\?\.url && \(/);
   assert.match(view, /<video src=\{invite\.video\.url\}[^>]*playsInline/);
 });
+
+test("sign-up with an email that has an account but no password goes straight to a mailed code", async () => {
+  const { readFileSync } = await import("node:fs");
+  const studio = readFileSync(new URL("./InviteStudio.jsx", import.meta.url), "utf8");
+  assert.match(studio, /err\.code === "EMAIL_NEEDS_CODE"\) \{ go\("code", err\.message\); await api\.requestCode\(/);
+});
+
+test("publish is the last step, after the song, guests and video", async () => {
+  const { readFileSync } = await import("node:fs");
+  const studio = readFileSync(new URL("./InviteStudio.jsx", import.meta.url), "utf8");
+  assert.match(studio, /\["guests", "Guests"\], \["cardvideo", "Card as video"\], \["publish", "Publish"\], \["rsvps", "RSVPs"\]/);
+  assert.match(studio, /MAIN_STEPS = \["design", "couple", "events", "photos", "music", "guests", "cardvideo", "publish"\]/);
+});
+
+test("in free testing checkout confirms at once and is not counted as a sale", async () => {
+  const { readFileSync } = await import("node:fs");
+  const pay = readFileSync(new URL("./razorpay.js", import.meta.url), "utf8");
+  assert.match(pay, /if \(checkout\.keyId === FREE_TEST_KEY\) return api\.confirmPayment\(checkout\.paymentId, FREE_TEST_KEY, FREE_TEST_KEY\);/);
+});

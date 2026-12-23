@@ -6,6 +6,8 @@ import { studioPaid, studioStep } from "./funnel.js";
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 const E2E_KEY = "rzp_e2e_local";
 const E2E_PROOF = "e2e-paid";
+/** PaymentService.FREE_TEST_KEY: the server is in free testing. */
+export const FREE_TEST_KEY = "free_test";
 
 /** Local end-to-end testing only: a dev build talking to a local server whose Razorpay is stood in
  * (profile e2e, dallai-llama-backend/e2e) confirms at once. A production build never does. */
@@ -27,6 +29,9 @@ function loadScript() {
  * null if the couple closed the sheet (we still ask the server, in case the money went through). */
 export async function payWith(checkout) {
   studioStep("checkout_open", { value: Math.round(checkout.amountPaise || 0) / 100, currency: "INR" });
+  // Free testing on the server (INVITATION_FREE_TESTING): nothing to pay, the server marks it paid.
+  // Not counted as a sale, so ad conversions stay true.
+  if (checkout.keyId === FREE_TEST_KEY) return api.confirmPayment(checkout.paymentId, FREE_TEST_KEY, FREE_TEST_KEY);
   if (usesLocalStandIn(import.meta.env, checkout.keyId)) {
     return api.confirmPayment(checkout.paymentId, `pay_e2e_${Date.now()}`, E2E_PROOF);
   }

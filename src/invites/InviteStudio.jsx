@@ -17,10 +17,10 @@ import "./invites.css";
 
 const LANGUAGES = [["en", "English"], ["hi", "हिन्दी"], ["gu", "ગુજરાતી"], ["mr", "मराठी"], ["pa", "ਪੰਜਾਬੀ"], ["bn", "বাংলা"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["ur", "اردو"]];
 const EVENT_TYPES = [["HALDI", "Haldi"], ["MEHNDI", "Mehndi"], ["SANGEET", "Sangeet"], ["WEDDING", "Wedding"], ["RECEPTION", "Reception"], ["OTHER", "Other"]];
-// In the order of the job: make it, publish it, invite, follow up; then the optional extras.
-const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["publish", "Publish"], ["cardvideo", "Card as video"], ["guests", "Guests"], ["rsvps", "RSVPs"], ["compose", "Compose look"], ["music", "Music"], ["team", "Need help?"]];
+// Make the card, add its song, guests and video, then publish last; RSVPs come in after.
+const TABS = [["design", "Design"], ["couple", "Couple & family"], ["events", "Events"], ["photos", "Photos"], ["compose", "Compose look"], ["music", "Music"], ["guests", "Guests"], ["cardvideo", "Card as video"], ["publish", "Publish"], ["rsvps", "RSVPs"], ["team", "Need help?"]];
 /** The steps that lead on to the next one with a "Next" button (the extras don't). */
-const MAIN_STEPS = ["design", "couple", "events", "photos", "publish", "guests", "rsvps"];
+const MAIN_STEPS = ["design", "couple", "events", "photos", "music", "guests", "cardvideo", "publish"];
 
 /** Font pairs for the composed look: [display, body], all Google Fonts with Devanagari or a fallback. */
 const FONT_PAIRS = [
@@ -98,6 +98,8 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
     e.preventDefault();
     run(async () => {
       try { done(await api.register(email.trim(), password, phone, account?.name || undefined)); } catch (err) {
+        // No password on that account: straight to a mailed code, which is the only way it signs in.
+        if (err.code === "EMAIL_NEEDS_CODE") { go("code", err.message); await api.requestCode(email.trim(), phone, account?.name || undefined); setSent(true); setWait(30); return; }
         if (err.code !== "EMAIL_IN_USE") throw err;
         go("login", "This email already has an account. Sign in to add this card to it.");
       }
