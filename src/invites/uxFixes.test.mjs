@@ -44,3 +44,11 @@ test("fewer steps: the look is customised inside Design, not a tab of its own", 
   assert.doesNotMatch(studio, /\["compose", "Compose look"\]/);
   assert.match(studio, /<summary>Customise the look: fonts, headings, sections<\/summary>\s*<ComposeTab /);
 });
+
+test("a free card asks the publisher's name, WhatsApp and relation before it goes live", () => {
+  assert.match(studio, /: !account\.name\?\.trim\(\) \|\| !account\.relation\s*\? <AboutYou account=\{account\} onSaved=\{onSignedIn\} \/>/);
+  assert.match(studio, /api\.updateMe\(name\.trim\(\), phone\.trim\(\), relation\)/);
+  assert.match(studio, /disabled=\{busy \|\| !relation \|\| !name\.trim\(\)\}>Save my invitation/);
+  const apiSrc = readFileSync(new URL("./inviteApi.js", import.meta.url), "utf8");
+  assert.match(apiSrc, /updateMe: \(name, phone, relation\) =>/);
+});

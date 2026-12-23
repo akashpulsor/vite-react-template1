@@ -27,7 +27,7 @@ test("the card's content and the sign-in forms are masked in recordings; steps a
   assert.match(studio, /<div className=\{`st-editor\$\{tab === "cardvideo" \? " st-wide" : ""\}`\} data-clarity-mask="true">/);
   assert.match(studio, /<nav className="st-tabs" data-clarity-unmask="true">/);
   const maskedForms = studio.split("\n").filter((line) => /<form /.test(line) && line.includes('data-clarity-mask="true"'));
-  assert.equal(maskedForms.length, 5);
+  assert.equal(maskedForms.length, 6);
 });
 
 test("leaving is tagged with the step they were on, and help steps don't move that step", async () => {

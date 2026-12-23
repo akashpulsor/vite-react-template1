@@ -57,7 +57,7 @@ export const api = {
   register: (email, password, phone, name, relation) => call("/auth/register", { method: "POST", body: { email, password, phone, name, relation }, auth: false, carrySession: true }),
   login: (email, password) => call("/auth/login", { method: "POST", body: { email, password }, auth: false, carrySession: true }),
   me: () => call("/auth/me"),
-  updateMe: (name, phone) => call("/auth/me", { method: "PUT", body: { name, phone } }),
+  updateMe: (name, phone, relation) => call("/auth/me", { method: "PUT", body: { name, phone, relation: relation || null } }),
   logout: () => call("/auth/logout", { method: "POST" }),
 
   templates: (kind = "INVITATION") => call(`/templates?kind=${kind}`, { auth: false }),

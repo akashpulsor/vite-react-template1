@@ -24,7 +24,7 @@ test("the free plan says plainly it carries our logo and ads", () => {
 test("free cards list up to 100 guests and send the shared card on WhatsApp; guest management greets each by name", () => {
   const studio = read("./InviteStudio.jsx");
   assert.match(studio, /const cardFor = \(guest\) => guest\.personalUrl \|\| \(live \? inv\.url : null\)/);
-  assert.match(studio, /const full = !planIncludes\(inv\.plan, "GUESTS"\) && guests\.length >= FREE_GUEST_LIMIT/);
+  assert.match(studio, /const room = roomFor\(guests\.length, personal \? Infinity : FREE_GUEST_LIMIT\)/);
   assert.match(studio, /placeholder="WhatsApp number"/);
 });
 
@@ -74,8 +74,8 @@ test("sign-up asks who they are (bride, groom, family, friend, planner) and send
   const studio = readFileSync(new URL("./InviteStudio.jsx", import.meta.url), "utf8");
   const api = readFileSync(new URL("./inviteApi.js", import.meta.url), "utf8");
   assert.match(studio, /\["BRIDE", "Bride"\], \["GROOM", "Groom"\], \["FAMILY", "Family of the couple"\], \["FRIEND", "Friend"\], \["PLANNER", "Wedding planner"\]/);
-  assert.match(studio, /\{relationField\}\{emailField\}\{phoneField\}/);
-  assert.match(studio, /disabled=\{busy \|\| !relation\}>Save my invitation/);
+  assert.match(studio, /\{relationField\}<label>Your name<input[^\n]*\{emailField\}\{phoneField\}/);
+  assert.match(studio, /disabled=\{busy \|\| !relation \|\| !name\.trim\(\)\}>Save my invitation/);
   assert.match(api, /body: \{ email, password, phone, name, relation \}/);
 });
 
