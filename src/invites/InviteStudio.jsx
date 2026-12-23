@@ -231,7 +231,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy, onShown }) {
       </div>
       <div className="st-demo-bar">
         <button className="st-secondary" onClick={() => step(-1)} aria-label="Previous design">←</button>
-        <button className="st-primary" disabled={busy} onClick={() => onUse(t, palette)}>Create with {t.name} · free to make</button>
+        <button className="st-primary st-demo-create" disabled={busy} onClick={() => onUse(t, palette)}><span>Create with {t.name}</span><small>free to make</small></button>
         <button className="st-secondary" onClick={() => step(1)} aria-label="Next design">→</button>
       </div>
     </div>
@@ -1093,11 +1093,14 @@ function PublishTab({ inv, account, template, run, busy, reload, pricing, onSign
 function RsvpTab({ inv }) {
   const [rows, setRows] = useState([]);
   useEffect(() => { api.rsvps(inv.id).then(setRows).catch(() => {}); }, [inv.id]);
+  if (rows.length === 0) return <p className="st-muted">No replies yet. Each function's Yes, Maybe and No show here as guests answer on your card.</p>;
   return (
-    <table className="st-table">
-      <thead><tr><th>Function</th><th>Yes</th><th>Maybe</th><th>No</th><th>Waiting</th><th>Heads</th></tr></thead>
-      <tbody>{rows.map((r) => <tr key={r.eventId}><td>{r.title}</td><td>{r.yes}</td><td>{r.maybe}</td><td>{r.no}</td><td>{r.pending}</td><td><b>{r.headcountYes}</b></td></tr>)}</tbody>
-    </table>
+    <div className="st-table-scroll">
+      <table className="st-table st-rsvp-table">
+        <thead><tr><th>Function</th><th>Yes</th><th>Maybe</th><th>No</th><th>Waiting</th><th>Heads</th></tr></thead>
+        <tbody>{rows.map((r) => <tr key={r.eventId}><td>{r.title}</td><td>{r.yes}</td><td>{r.maybe}</td><td>{r.no}</td><td>{r.pending}</td><td><b>{r.headcountYes}</b></td></tr>)}</tbody>
+      </table>
+    </div>
   );
 }
 

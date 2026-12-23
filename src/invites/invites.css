@@ -324,7 +324,8 @@
 .st-venue iframe { width: 100%; height: 180px; border: 0; border-radius: 12px; display: block; }
 .st-small { font-size: .82rem; margin: 4px 0 0; }
 @media (max-width: 860px) {
-  .st-demo { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .st-demo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .st-demo-stage { min-width: 0; }
   .st-demo-side { display: none; }
   .st-demo-stage { padding: 0; }
   .st-demo-stage .st-phone { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
@@ -673,7 +674,7 @@
 .st-help-card label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
 .st-help-card h2 { margin: 0 28px 4px 0; }
 @media (max-width: 860px) {
-  .st-help-fab { bottom: calc(72px + env(safe-area-inset-bottom)); right: 10px; padding: 8px 12px; font-size: .8rem; }
+  .st-help-fab { bottom: calc(80px + env(safe-area-inset-bottom)); right: 10px; padding: 8px 12px; font-size: .8rem; }
 }
 
 /* Sample details in the studio preview (sampleFill.js): red, so it's plain what is still to replace. */
@@ -719,3 +720,20 @@
   .st-cv-phone-wrap { position: static; display: flex; flex-direction: column; align-items: center; }
   .st-cv-phone { width: min(320px, 100%); }
 }
+
+/* Phones: nothing spills past the screen edge or hides under the floating buttons. */
+.st-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st-demo-create { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; line-height: 1.2; }
+.st-demo-create span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-demo-create small { font-size: .75rem; font-weight: 500; opacity: .85; }
+@media (max-width: 480px) {
+  .st-rsvp-table th, .st-rsvp-table td { padding: 8px 5px; font-size: .85rem; }
+  .st-rsvp-table th:first-child, .st-rsvp-table td:first-child { padding-left: 10px; }
+}
+/* While someone is typing (keyboard up), the help pill and the Preview button get out of the way. */
+@media (max-width: 960px) {
+  body:has(.st-app input:focus, .st-app textarea:focus, .st-app select:focus) .st-help-fab,
+  body:has(.st-app input:focus, .st-app textarea:focus, .st-app select:focus) .st-preview-toggle { display: none; }
+}
+/* Emails and links are one long word: let them break rather than push past the screen. */
+.st-list li > div, .st-card small, .st-muted { overflow-wrap: anywhere; min-width: 0; }

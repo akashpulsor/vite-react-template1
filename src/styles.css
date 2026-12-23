@@ -2445,6 +2445,10 @@ button.pricing-card-link {
   .topbar-compact .nav-compact a { white-space: nowrap; font-size: 0.85rem; }
   .topbar-compact .nav-compact a.nav-cta { padding: 8px 14px; }
 }
+/* Small phones (360px and under): the logo mark alone, so the two actions never run into the name. */
+@media (max-width: 380px) {
+  .topbar-compact .wordmark strong, .topbar-compact .wordmark small { display: none; }
+}
 
 .wedding-plans{border:0;padding:0;margin:0 0 6px;display:grid;gap:8px;min-width:0}
 .wedding-plans legend{font-weight:600;margin-bottom:8px;padding:0}
