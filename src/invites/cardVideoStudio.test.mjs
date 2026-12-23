@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 
 const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 
-test("the publish step offers the card as a video, and the editor pays with its own purpose", () => {
+test("the card video comes with the video plans: a draft chooses one at Publish, a card on a plan steps up", () => {
   const studio = read("./InviteStudio.jsx");
   assert.match(studio, /\["cardvideo", "Card as video"\]/);
-  assert.match(studio, /tab === "publish" && inv\.ownerAccountId === account\.id && <GetVideo/);
   const editor = read("./CardVideoTab.jsx");
-  assert.match(editor, /api\.checkout\(inv\.id, "CARD_VIDEO"\)/);
-  assert.match(editor, /mark=\{video\.paid \? null :/); // the preview is marked until paid
+  assert.match(editor, /api\.checkout\(inv\.id, "UPGRADE", "VIDEO"\)/);
+  assert.match(editor, /sessionStorage\.setItem\(WANT_VIDEO_KEY, "1"\);\s*\} catch[^}]*\}\s*goTo\("publish"\)/);
+  assert.doesNotMatch(editor, /"CARD_VIDEO"/);
+  assert.match(editor, /mark=\{video\.paid \? null : "Preview"\}/); // previewed free, marked until it's on a video plan
 });
 
 test("the recording page is routed, and plays only by token", () => {

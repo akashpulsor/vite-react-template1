@@ -2,17 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, rupees } from "./inviteApi.js";
 import { payWith } from "./razorpay.js";
 import { studioStep } from "./funnel.js";
+import { WANT_VIDEO_KEY } from "./price.js";
+import { flash } from "./flash.jsx";
 import { MAX_CAPTIONS, MAX_CAPTION_CHARS, captionsAt, cleanCaptions } from "./cardAutoplay.js";
 import { captionIdeas, nextStart } from "./cardVideoIdeas.js";
 
 /**
  * The card as a video. The phone plays the couple's own card by itself (envelope, then a slow
  * scroll), with their captions on top and their card's song under it: exactly what the video will
- * be. Editing is free; they pay once to make it, then download it, and can edit and make it again.
+ * be. Editing and previewing are free; the video comes with the card video plans (chosen at Publish,
+ * or a step up from the card's plan), then they make it, download it, and can edit and make it again.
  */
-export default function CardVideoTab({ inv, run, busy, goTo }) {
-  // Paid card (LINK or GUESTS): the video is an add-on; otherwise the price is card + video together.
-  const cardPaid = inv.plan === "LINK" || inv.plan === "GUESTS";
+export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
+  // A card already on a plan steps up to the video plan here; a draft chooses it with its link at Publish.
+  const onPlan = !!inv.plan;
   const [video, setVideo] = useState(null);
   const [captions, setCaptions] = useState([]);
   const [saved, setSaved] = useState(true);
@@ -31,11 +34,20 @@ export default function CardVideoTab({ inv, run, busy, goTo }) {
   const song = inv.media.find((m) => m.kind === "MUSIC");
   const edit = (list) => { setCaptions(list); setSaved(false); };
   const save = () => run(async () => { setVideo(await api.saveCardVideo(inv.id, cleanCaptions(captions)).then((v) => ({ ...v, previewUrl: video.previewUrl }))); setSaved(true); });
+  const choosePlan = () => {
+    studioStep("card_video_plan");
+    try { sessionStorage.setItem(WANT_VIDEO_KEY, "1"); } catch { /* private mode */ }
+    goTo("publish");
+  };
   const pay = () => run(async () => {
     if (!saved) await api.saveCardVideo(inv.id, cleanCaptions(captions));
-    const result = await payWith(await api.checkout(inv.id, "CARD_VIDEO"));
-    if (result) { studioStep("card_video_paid"); await make(); }
-  });
+    const result = await payWith(await api.checkout(inv.id, "UPGRADE", "VIDEO"));
+    if (!result) return;
+    studioStep("card_video_paid");
+    flash("Paid ✓");
+    await reload?.();
+    await make();
+  }, false);
   const make = async () => {
     if (!saved) await api.saveCardVideo(inv.id, cleanCaptions(captions));
     const v = await api.makeCardVideo(inv.id);
@@ -46,9 +58,9 @@ export default function CardVideoTab({ inv, run, busy, goTo }) {
 
   return (
     <div className="st-cv">
-      <p className="st-muted">Your card as a video for WhatsApp status and family groups: it opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your card's song. Edit as much as you like; pay only to make and download it.</p>
+      <p className="st-muted">Your card as a video for WhatsApp status and family groups: it opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your card's song. Preview and edit it free; it comes with the card video plans.</p>
       <div className="st-cv-grid">
-        <CardVideoPhone previewUrl={video.previewUrl} captions={cleanCaptions(captions)} songUrl={song?.url} mark={video.paid ? null : `Preview · ${rupees(video.pricePaise)} to make the video`} />
+        <CardVideoPhone previewUrl={video.previewUrl} captions={cleanCaptions(captions)} songUrl={song?.url} mark={video.paid ? null : "Preview"} />
         <div>
           <div className="st-card">
             <h3>Words on the video</h3>
@@ -77,17 +89,21 @@ export default function CardVideoTab({ inv, run, busy, goTo }) {
             <h3>Music</h3>
             {song
               ? <p className="st-muted st-small">Your card's song plays under the video, faded in and out.</p>
-              : <p className="st-muted st-small">No song yet: the video will be silent.</p>}
+              : <p className="st-muted st-small">No song yet: the video will be silent. Upload your own{inv.plan === "VIDEO_MUSIC" ? ", or have one made with AI" : ""}.</p>}
             <button type="button" className="st-link" onClick={() => goTo("music")}>{song ? "Change the song" : "Add a song"}</button>
           </div>
 
           <div className="st-card">
             {!video.paid && (
               <>
-                <h3>{cardPaid ? "Add the video" : "Card + video"} · {rupees(video.pricePaise)}</h3>
-                {!cardPaid && <p className="st-muted st-small">Includes your card at your own link, so you can publish it straight after.</p>}
-                <p className="st-muted st-small">720p vertical MP4, about 30 seconds, ready in a few minutes. After paying you can change the words or song and make it again up to {video.rendersLeft} times.</p>
-                <button type="button" className="st-primary" disabled={busy} onClick={pay}>Pay {rupees(video.pricePaise)} and make my video</button>
+                <h3>Card video · {rupees(video.pricePaise)}{onPlan ? " more" : ""}</h3>
+                <p className="st-muted st-small">{onPlan
+                  ? "Moves your card up to the card video plan: guest management with each guest's name, and this video."
+                  : "Your card at your own link, guest management with each guest's name on their card, and this video. With a song made for you with AI, choose card video + AI song."}</p>
+                <p className="st-muted st-small">720p vertical MP4, about 30 seconds, ready in a few minutes. You can change the words or song and make it again up to {video.rendersLeft} times.</p>
+                {onPlan
+                  ? <button type="button" className="st-primary" disabled={busy} onClick={pay}>Pay {rupees(video.pricePaise)} and make my video</button>
+                  : <button type="button" className="st-primary" disabled={busy} onClick={choosePlan}>Choose the video plan and my link</button>}
               </>
             )}
             {video.paid && video.status === "QUEUED" && <p><span className="st-tag st-queued">making</span> Your video is being made. It takes a few minutes; you can leave this page.</p>}
@@ -101,7 +117,7 @@ export default function CardVideoTab({ inv, run, busy, goTo }) {
             )}
             {video.paid && video.status !== "QUEUED" && (
               <button type="button" className={video.status === "DONE" ? "st-secondary" : "st-primary"} disabled={busy || video.rendersLeft < 1}
-                onClick={() => run(make)}>
+                onClick={() => run(make, "Making your video ✓")}>
                 {video.status === "DONE" ? "Make it again with my changes" : video.status === "FAILED" ? "Try again" : "Make my video"}
                 {video.status !== "DRAFT" && ` · ${video.rendersLeft} left`}
               </button>

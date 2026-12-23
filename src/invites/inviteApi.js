@@ -106,6 +106,9 @@ export const api = {
     return call(inv(id, "/music"), { method: "POST", form });
   },
   removeMusic: (id) => call(inv(id, "/music"), { method: "DELETE" }),
+  /** An AI song (card video + AI song plan): made in the background, then it is the card's song. */
+  song: (id) => call(inv(id, "/music/ai")),
+  makeSong: (id, prompt) => call(inv(id, "/music/ai"), { method: "POST", body: { prompt } }),
   /** The card as a video: captions, whether it is paid, the latest render and a preview link. */
   cardVideo: (id) => call(inv(id, "/card-video")),
   saveCardVideo: (id, captions) => call(inv(id, "/card-video"), { method: "PUT", body: { captions } }),
@@ -115,8 +118,8 @@ export const api = {
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),
   publish: (id, handle, idempotencyKey) => call(inv(id, "/publish"), { method: "POST", body: { handle, idempotencyKey } }),
   pricing: () => call("/pricing", { auth: false }),
-  checkout: (id, purpose, plan, handle, videoTemplate = null) => call(inv(id, "/checkout"), { method: "POST", body: { purpose, plan, handle, videoTemplate } }),
-  walletCheckout: (amountPaise) => call("/studio/wallet/checkout", { method: "POST", body: { amountPaise } }),
+  /** CARD: a paid plan and a link, for a card on no plan yet. UPGRADE: a free or paid card up to {@code plan}. */
+  checkout: (id, purpose, plan, handle) => call(inv(id, "/checkout"), { method: "POST", body: { purpose, plan, handle } }),
   confirmPayment: (paymentId, gatewayPaymentId, signature) => call(`/studio/payments/${paymentId}/confirm`, { method: "POST", body: { gatewayPaymentId, signature } }),
   payment: (paymentId) => call(`/studio/payments/${paymentId}`),
   openRequests: () => call("/studio/creator/requests"),
@@ -124,15 +127,6 @@ export const api = {
   askCreator: (id, note) => call(inv(id, "/creator-request"), { method: "POST", body: { note } }),
   creatorRequest: (id) => call(inv(id, "/creator-request")),
   cancelCreatorRequest: (id) => call(inv(id, "/creator-request"), { method: "DELETE" }),
-
-  orderPortraits: (id, styleCode, mediaIds, idempotencyKey) =>
-    call(inv(id, "/portraits"), { method: "POST", body: { styleCode, mediaIds, consent: true, idempotencyKey } }),
-  portraits: (id) => call(inv(id, "/portraits")),
-  orderVideo: (id, templateCode, idempotencyKey) => call(inv(id, "/videos"), { method: "POST", body: { templateCode, idempotencyKey } }),
-  videos: (id) => call(inv(id, "/videos")),
-
-  wallet: () => call("/studio/wallet"),
-  recharge: (amountPaise, upiReference) => call("/studio/wallet/recharges", { method: "POST", body: { amountPaise, upiReference } }),
 };
 
 export const rupees = (paise) => "₹" + Math.round((paise || 0) / 100).toLocaleString("en-IN");

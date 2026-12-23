@@ -28,7 +28,7 @@ test("names, date and city are needed to make a card", () => {
 });
 
 test("the owner mail says which paid card they want", () => {
-  assert.match(toLeadRecord("1", "t", normalizeWeddingRequest({ ...ready, plan: "GUESTS" }), "").message, /personal link for every guest, Rs 2,999/);
+  assert.match(toLeadRecord("1", "t", normalizeWeddingRequest({ ...ready, plan: "GUESTS" }), "").message, /Card \+ guest management, Rs 1,499/);
 });
 
 test("no reachable phone is refused with a message the visitor can act on", () => {

@@ -13,9 +13,10 @@ const LIMITS = {
 
 /** The paid cards a couple can ask for. There is no free one. */
 export const WEDDING_PLANS = {
-  CARD: "Invitation card, Rs 1,999",
-  GUESTS: "Card + a personal link for every guest, Rs 2,999",
-  VIDEO: "Card + AI wedding video (quoted on WhatsApp)",
+  GUESTS: "Card + guest management, Rs 1,499",
+  VIDEO: "Card video (own song), Rs 1,999",
+  VIDEO_MUSIC: "Card video + AI song, Rs 2,499",
+  CARD: "Invitation card (earlier plan)",
 };
 
 /** "Talk to a professional" from the studio: someone about to leave asks to be called. Only a
@@ -49,7 +50,7 @@ export function validateWeddingRequest(request) {
 export function toLeadRecord(id, createdAt, request, referer) {
   if (request.plan === CALLBACK) return callbackRecord(id, createdAt, request, referer);
   const details = [
-    `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "Rs 1,999"}. Reply on WhatsApp.`,
+    `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "from Rs 1,499"}. Reply on WhatsApp.`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
     request.city && `City: ${request.city}`,

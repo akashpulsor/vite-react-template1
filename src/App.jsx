@@ -40,9 +40,9 @@ const AGENCY_TITLE = "AI Video Ad Agency Alternative: Send a Brief, Get the Ad |
 const AGENCY_DESCRIPTION =
   "The AI-native alternative to an ad agency. Send a brief; a creator who knows your category writes the story and our standardised production makes the ad. A priced brief usually the same day, from ₹1,999.";
 
-const WEDDING_TITLE = "Wedding Invitation Video in 24 Hours, With Your Own Digital Card | Dalaillama";
+const WEDDING_TITLE = "Wedding Invitation Card and Video, Free at Your Own Link | Dalaillama";
 const WEDDING_DESCRIPTION =
-  `A wedding invitation video made from your photos within 24 hours, playing on your own digital invitation card with RSVP, or sent alone on WhatsApp. Card with video ${WEDDING_VIDEO_PRICE}, card alone ${WEDDING_PRICE}.`;
+  `Your digital wedding invitation card with RSVP, free at your own link, and your card as a video for WhatsApp in minutes. Card + guest management ${WEDDING_PRICE}, card video ${WEDDING_VIDEO_PRICE}.`;
 
 const WEDDING_RSVP_TITLE = "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama";
 const WEDDING_RSVP_DESCRIPTION =

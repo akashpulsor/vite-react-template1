@@ -21,7 +21,7 @@ test("agency page requests use the shared form, so the Google Ads conversion sti
 test("/wedding-invitation-video routes to the wedding page at the card price, posting to its own endpoint", () => {
   const wedding = read("./WeddingInvite.jsx");
   assert.match(app, /pathname === "\/wedding-invitation-video"[^\n]*page: "wedding"/);
-  assert.match(wedding, /WEDDING_PRICE = inr\(priceNow\("LINK"\)\)/);
+  assert.match(wedding, /WEDDING_PRICE = inr\(priceNow\("GUESTS"\)\)/);
   assert.match(wedding, /fetch\("\/api\/wedding-requests"/);
   assert.match(wedding, /trackEvent\("inquiry_submit_success"/);
   assert.match(read("../worker.js"), /\/api\/wedding-requests/);
@@ -34,16 +34,17 @@ test("wedding page leads with the invitation video and still sells the card alon
   assert.match(wedding, /sessionStorage\.setItem\(WANT_VIDEO_KEY, "1"\)/);
   assert.match(wedding, /data-ga-cta-text="Get my invitation video"/);
   assert.match(wedding, /href="\/invite-studio"[\s\S]{0,200}data-ga-cta-text="Create my invitation"/);
-  assert.match(wedding, /WEDDING_VIDEO_PRICE = inr\(withVideoNow\("LINK"\)\)/);
+  assert.match(wedding, /WEDDING_VIDEO_PRICE = inr\(priceNow\("VIDEO"\)\)/);
+  assert.match(wedding, /WEDDING_VIDEO_MUSIC_PRICE = inr\(priceNow\("VIDEO_MUSIC"\)\)/);
   assert.match(wedding, /link with your names/);
   // Sample videos are labelled when the people in them are AI-made.
   assert.match(read("./weddingVideos.js"), /the people are AI-generated/);
 });
 
-test("wedding page hero leads with making the card free and paying only to publish", () => {
+test("wedding page hero leads with making and publishing the card free", () => {
   const wedding = read("./WeddingInvite.jsx");
-  assert.match(wedding, /title: "Make your wedding invitation free\. Pay only when you publish\."/);
+  assert.match(wedding, /title: "Make your wedding invitation free, and publish it free\."/);
   assert.match(wedding, /\{createButton\("wedding_hero", "Make my invitation free"\)\}/);
   assert.match(wedding, /videoButton\("wedding_hero_video", "creator-secondary hero-button"\)/);
-  assert.match(wedding, /Pay only to publish<\/p>/);
+  assert.match(wedding, /Make it and publish it free · Sign up only when you publish<\/p>/);
 });

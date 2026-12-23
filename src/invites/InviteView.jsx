@@ -1,7 +1,7 @@
 import { SECTIONS, HEADING_WORD, lookOf } from "./look.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ornament, fontsHref, layoutOf, paletteOf, particlesOf } from "./themes.jsx";
-import { LAUNCH_ENDS_LABEL, inr, launchOn, priceNow } from "./price.js";
+import { promoFor, showsOurPromotions } from "./promotions.js";
 
 // Renders one invitation in its template. Used for the live page at /w/<link> and, with
 // preview=true, inside the studio while the couple edits (same component, so what they see
@@ -368,8 +368,21 @@ export function heroSampleText(samples = []) {
   return parts.length ? `Sample ${parts.join(" & ")} · add yours` : "";
 }
 
+/** One of our own promotions, on a free card only: the card stays the couple's, this sits after it. */
+function OurPromo({ promo }) {
+  return (
+    <aside className="inv-promo" aria-label="From Dalaillama">
+      <small>From Dalaillama</small>
+      <b>{promo.title}</b>
+      <p>{promo.text}</p>
+      <a href={promo.href} target="_blank" rel="noopener noreferrer">{promo.cta} →</a>
+    </aside>
+  );
+}
+
 export default function InviteView({ invite, onRsvp, preview = false, recording = false }) {
   const [opened, setOpened] = useState(preview);
+  const promote = showsOurPromotions(invite, { preview, recording });
   const [shower, setShower] = useState(false);
   const spec = invite.template?.spec || {};
   const look = lookOf(invite.design);
@@ -434,13 +447,15 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
         ) : null;
         return <Rsvp key={k} invite={{ ...invite, events }} w={w} onRsvp={onRsvp} preview={preview} />;
       })}
+      {promote && <OurPromo promo={promoFor(invite.handle)} />}
       <footer className="inv-footer">
         {invite.hashtag && <div className="inv-hashtag">#{invite.hashtag.replace(/^#/, "")}</div>}
         {/* The sample sends people on to make their own; a couple's card just says where it's from. */}
         {invite.handle === "demo"
-          ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free to try, {inr(priceNow())} to publish{launchOn() ? ` till ${LAUNCH_ENDS_LABEL}` : ""}</a>
+          ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free</a>
           : <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>}
       </footer>
+      {promote && <a className="inv-stamp" href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Free card by Dalaillama</a>}
     </div>
   );
 }

@@ -3,32 +3,35 @@ import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { useAfterLoad } from "../afterLoad.js";
 import { HERO_VIDEO, SAMPLE_VIDEOS } from "./weddingVideos.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
-import { LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote, withVideoNow, withVideoRiseNote } from "../invites/price.js";
+import { FREE_GUEST_LIMIT, LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote } from "../invites/price.js";
 
 // A consumer test: a personalised digital wedding invitation, made by a Dalaillama creator and
 // published at the couple's own named link, at a fixed price (see invites/price.js), sold through Google Search ads
 // to see how many requests come in. Requests go to /api/wedding-requests
 // (KV + owner mail), not to the brand request flow. The success event reuses
 // "inquiry_submit_success" so Google Ads counts it as a conversion for this campaign too.
-export const WEDDING_PRICE = inr(priceNow("LINK"));
-export const WEDDING_GUESTS_PRICE = inr(priceNow("GUESTS"));
-export const WEDDING_VIDEO_PRICE = inr(withVideoNow("LINK"));
-// "launch price till 31 Dec, ₹2,500 from 1 Jan" while it runs; empty once the price has risen.
-const LAUNCH_NOTE = riseNote("LINK") ? `launch price till ${LAUNCH_ENDS_LABEL}, ${riseNote("LINK")}` : "";
+// The plans (see invites/price.js): the free e-card, card + guest management, card video, card video + AI song.
+export const WEDDING_PRICE = inr(priceNow("GUESTS"));
+export const WEDDING_GUESTS_PRICE = WEDDING_PRICE;
+export const WEDDING_VIDEO_PRICE = inr(priceNow("VIDEO"));
+export const WEDDING_VIDEO_MUSIC_PRICE = inr(priceNow("VIDEO_MUSIC"));
+// "launch price till 14 Jan, ₹1,999 from 15 Jan" while it runs; empty once the price has risen.
+const LAUNCH_NOTE = riseNote("GUESTS") ? `launch price till ${LAUNCH_ENDS_LABEL}, ${riseNote("GUESTS")}` : "";
 export const WEDDING_WHATSAPP_LINK = `https://wa.me/919818972040?text=${encodeURIComponent("Hi, I'd like a wedding invitation.")}`;
 
 // The paid cards a couple can request (the server accepts only these codes). "FREE" is offered only
 // so that people after a free template find out here, and never send a request.
 export const WEDDING_PLANS = [
-  ["CARD", "Invitation card", WEDDING_PRICE],
-  ["GUESTS", "Card + a personal link for every guest", WEDDING_GUESTS_PRICE],
-  ["VIDEO", "Card + invitation video", WEDDING_VIDEO_PRICE],
+  ["GUESTS", "Card + guest management", WEDDING_GUESTS_PRICE],
+  ["VIDEO", "Card video", WEDDING_VIDEO_PRICE],
+  ["VIDEO_MUSIC", "Card video + AI song", WEDDING_VIDEO_MUSIC_PRICE],
   ["FREE", "I'm looking for a free card", ""],
 ];
 
 const proofPoints = [
-  `Invitation video + card ${WEDDING_VIDEO_PRICE}, ready in 24 hours`,
-  LAUNCH_NOTE ? `${WEDDING_PRICE} for your invitation (${LAUNCH_NOTE})` : `${WEDDING_PRICE} for your invitation`,
+  `Free e-card at your own link, up to ${FREE_GUEST_LIMIT} guests`,
+  LAUNCH_NOTE ? `${WEDDING_PRICE} with every guest greeted by name (${LAUNCH_NOTE})` : `${WEDDING_PRICE} with every guest greeted by name`,
+  `Your card as a video ${WEDDING_VIDEO_PRICE}, ready in minutes`,
   "RSVP built in: see who is coming to each function",
   "Your photos, names and family details",
   "Your own link with your names, ready for WhatsApp",
@@ -38,7 +41,7 @@ const proofPoints = [
 // What the RSVP does, in the words people search with ("wedding invitation website with rsvp").
 export const RSVP_POINTS = [
   ["Guests answer on the invitation", "Every invitation has an RSVP: guests tap yes or no for each function, right on the card. No app, no sign-up."],
-  ["A personal link for every guest", "With guest links (₹2,999), each family gets their own link that greets them by name and shows only the functions they're invited to."],
+  ["A personal link for every guest", `With guest management (${WEDDING_GUESTS_PRICE}), each family gets their own link that greets them by name and shows only the functions they're invited to.`],
   ["One list of who is coming", "You see every answer in one table: who said yes, how many people, and for which function, so catering counts are easy."],
   ["Works on WhatsApp", "Send the link on WhatsApp like any message. Guests open it on their phone and answer in a few seconds."],
 ];
@@ -59,10 +62,10 @@ const steps = [
 ];
 
 const faqs = [
-  ["How does the invitation video work?", `Make your card, pick "Card with video" (${WEDDING_VIDEO_PRICE}) and choose a video style. Our team makes a short vertical video from your photos, names and dates within 24 hours. It plays at the top of your card, and you can download it and send it on WhatsApp on its own.`],
-  ["What does it cost?", `${WEDDING_PRICE} for one wedding invitation, ${WEDDING_VIDEO_PRICE} with an invitation video. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
+  ["How does the invitation video work?", `Make your card in the studio and open "Card as video": your card opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your song. Preview it free; card video ${WEDDING_VIDEO_PRICE} (with your own song) or ${WEDDING_VIDEO_MUSIC_PRICE} (with a song made for you with AI). It's ready in minutes to download and send on WhatsApp.`],
+  ["What does it cost?", `The e-card is free: your card at your own link, with up to ${FREE_GUEST_LIMIT} guests, our logo and our ads. Card + guest management ${WEDDING_GUESTS_PRICE} (no logo or ads, any number of guests, each greeted by name), card video ${WEDDING_VIDEO_PRICE}, card video + AI song ${WEDDING_VIDEO_MUSIC_PRICE}. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
   ["Who makes it?", "A Dalaillama creator designs your invitation and publishes it at your link. Creators can also show the invitations they make on their creator profile."],
-  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (${WEDDING_PRICE}, or ${WEDDING_GUESTS_PRICE} with a personal link for every guest) before it goes live. We don't make free cards.`],
+  ["Do I pay before seeing anything?", `Sending a request costs nothing. You see your invitation and ask for changes first, then pay (from ${WEDDING_PRICE}, with a personal link for every guest) before it goes live. If you'd rather make it yourself, the studio is free.`],
   ["What do I need to send?", "The couple's names, wedding date and venue, family names you want on the card, and 3 to 5 photos."],
   ["Can guests RSVP on the invitation?", "Yes. Guests answer yes or no for each function on the invitation itself, and you see all the answers in one list. With personal guest links, each family's answers come in under their name."],
   ["Which languages?", "Hindi, English, and regional languages like Marathi, Gujarati, Punjabi, Bengali, Tamil and Telugu."],
@@ -121,8 +124,8 @@ function RequestForm() {
       </fieldset>
       {wantsFree ? (
         <p className="form-note" role="status">
-          We only make paid invitations: a creator makes yours from your own photos and family details, from {WEDDING_PRICE}.
-          If that works for you, pick a card above.
+          You can make your card yourself and publish it free: <a href="/invite-studio">start here</a>.
+          Here, a creator makes yours for you from your own photos and family details, from {WEDDING_PRICE}. If that works for you, pick a card above.
         </p>
       ) : (<>
       <label>Your name<input value={form.name} onChange={update("name")} required autoComplete="name" /></label>
@@ -151,8 +154,8 @@ function RequestForm() {
 const HEROES = {
   default: {
     kicker: "Wedding invitation card + video",
-    title: "Make your wedding invitation free. Pay only when you publish.",
-    body: `Pick a design, add your photos, names and functions, and see the finished card before you pay anything. Guests RSVP on your own link. Want a video too? Our team makes it from your photos within 24 hours. Card ${WEDDING_PRICE}, card with video ${WEDDING_VIDEO_PRICE}.`,
+    title: "Make your wedding invitation free, and publish it free.",
+    body: `Pick a design, add your photos, names and functions, and publish it at your own link at no cost, with up to ${FREE_GUEST_LIMIT} guests. Every guest greeted by name and no logo: ${WEDDING_PRICE}. Your card as a video for WhatsApp status: ${WEDDING_VIDEO_PRICE}.`,
   },
   rsvp: {
     kicker: "Wedding invitation website with RSVP",
@@ -190,7 +193,7 @@ function VideoSamples({ videoButton }) {
     <section className="landing-section wedding-videos" id="videos">
       <p className="kicker">Sample invitation videos</p>
       <h2>A video your guests will watch to the end.</h2>
-      <p className="section-lede">Vertical, under a minute, made for WhatsApp status and family groups. We make yours from your own photos within 24 hours.</p>
+      <p className="section-lede">Vertical, under a minute, made for WhatsApp status and family groups. Your own card becomes the video in minutes: preview it free in the studio.</p>
       <div className="wedding-video-row">
         {SAMPLE_VIDEOS.map((video) => <VideoPhone key={video.src} video={video} />)}
       </div>
@@ -313,7 +316,7 @@ export default function WeddingInvite({ focus = "default" }) {
             {createButton("wedding_hero", "Make my invitation free")}
             {focus === "rsvp" ? formButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
           </div>
-          <p className="hero-note">No sign-up to start · Preview the whole card free · Pay only to publish</p>
+          <p className="hero-note">No sign-up to start · Make it and publish it free · Sign up only when you publish</p>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
@@ -363,9 +366,9 @@ export default function WeddingInvite({ focus = "default" }) {
             <a className="hero-link" href={PHONE_LINK} data-ga-event="call_click" data-ga-cta-location="wedding_form" data-ga-cta-text="Call">{PHONE_DISPLAY}</a>.
           </p>
           <div className="wedding-prices">
-            <div><span>Invitation card</span><b>{WEDDING_PRICE}</b><small>Envelope, photos, every function with maps, RSVP{riseNote("LINK") && ` · ${riseNote("LINK")}`}</small></div>
-            <div><span>Card + a link for every guest</span><b>{WEDDING_GUESTS_PRICE}</b><small>Each family greeted by name, sent from your list{riseNote("GUESTS") && ` · ${riseNote("GUESTS")}`}</small></div>
-            <div><span>Card + invitation video</span><b>{WEDDING_VIDEO_PRICE}</b><small>Made by our team from your photos within 24 hours{withVideoRiseNote("LINK") && ` · ${withVideoRiseNote("LINK")}`}</small></div>
+            <div><span>Card + guest management</span><b>{WEDDING_GUESTS_PRICE}</b><small>Envelope, photos, every function with maps, RSVP; each family greeted by name{riseNote("GUESTS") && ` · ${riseNote("GUESTS")}`}</small></div>
+            <div><span>Card video</span><b>{WEDDING_VIDEO_PRICE}</b><small>All of that, and your card as a video with your own song{riseNote("VIDEO") && ` · ${riseNote("VIDEO")}`}</small></div>
+            <div><span>Card video + AI song</span><b>{WEDDING_VIDEO_MUSIC_PRICE}</b><small>The video, with a song made for you with AI{riseNote("VIDEO_MUSIC") && ` · ${riseNote("VIDEO_MUSIC")}`}</small></div>
           </div>
           <ol className="wedding-next">
             <li><b>Today:</b> we message you on WhatsApp to confirm names, dates and style.</li>

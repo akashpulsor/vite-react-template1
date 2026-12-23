@@ -737,3 +737,21 @@
 }
 /* Emails and links are one long word: let them break rather than push past the screen. */
 .st-list li > div, .st-card small, .st-muted { overflow-wrap: anywhere; min-width: 0; }
+/* A free card: our stamp (corner) and one promotion after the card. Paid cards show neither. */
+.inv-page > .inv-stamp { position: fixed; right: 10px; bottom: 10px; z-index: 40; padding: 6px 12px; border-radius: 999px; background: rgba(17,17,17,.78); color: #fff; font: 600 11px/1.2 system-ui, sans-serif; text-decoration: none; letter-spacing: .02em; }
+.inv-promo { margin: 28px auto 8px; max-width: 420px; padding: 16px 18px; border-radius: 14px; background: #fff; color: #1f1f1f; border: 1px solid rgba(0,0,0,.08); box-shadow: 0 6px 20px rgba(0,0,0,.08); font-family: system-ui, sans-serif; text-align: left; }
+.inv-promo small { display: block; color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.inv-promo b { display: block; margin-top: 4px; font-size: 16px; }
+.inv-promo p { margin: 6px 0 10px; font-size: 14px; color: #374151; }
+.inv-promo a { color: #7c3aed; font-weight: 700; text-decoration: none; }
+/* The four plans: what each gives, as a short list. */
+.st-plan-points { margin: 2px 0 0; padding-left: 18px; font-size: .86rem; line-height: 1.4; color: var(--st-muted); overflow-wrap: anywhere; }
+.st-plan-points li { margin: 2px 0; }
+.st-plans .st-price small { display: block; font-size: .72rem; font-weight: 600; }
+/* "Saved ✓": a short pop-up at the bottom after anything is saved, above the floating help pill. */
+.st-flash { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000;
+  max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: #1f7a4a; color: #fff; font-weight: 600;
+  font-size: .95rem; box-shadow: 0 8px 24px rgba(0,0,0,.18); pointer-events: none; animation: st-flash-in .18s ease-out; }
+@keyframes st-flash-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 860px) { .st-flash { bottom: calc(132px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .st-flash { animation: none; } }
