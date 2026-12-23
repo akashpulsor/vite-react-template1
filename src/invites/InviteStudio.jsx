@@ -874,7 +874,7 @@ function AiSong({ inv, reload, goTo }) {
       <h3>Make a song with AI</h3>
       <div className="st-chips">{SONG_IDEAS.map((m) => <button key={m} type="button" className={prompt === m ? "on" : ""} onClick={() => setPrompt(m)}>{m.split(",")[0]}</button>)}</div>
       <textarea rows={2} maxLength={400} value={prompt} onChange={(e) => setPrompt(e.target.value)} aria-label="Describe your song" />
-      <button type="button" className="st-primary" disabled={busy || making || !prompt.trim() || song.songsLeft < 1}
+      <button type="button" className="st-primary" aria-busy={making} disabled={busy || making || !prompt.trim() || song.songsLeft < 1}
         onClick={() => run(async () => { setSong(await api.makeSong(inv.id, prompt.trim())); studioStep("ai_song_make"); })}>
         {making ? "Making your song… about a minute" : `Make my song · ${song.songsLeft} left`}
       </button>
@@ -1309,7 +1309,8 @@ export default function InviteStudio({ inSite = false }) {
         {view.name === "new" && <NewInvitation templates={templates} cancel={() => setView({ name: "home" })} onCreated={(id) => { refreshList(); setView({ name: "edit", id, fresh: true }); }} />}
         {view.name === "edit" && <Editor key={view.id} id={view.id} fresh={view.fresh} account={account} templates={templates} pricing={pricing} back={() => { refreshList(); setView({ name: "home" }); }} onSignedIn={setAccount} />}
       </main>
-      {!account.creatorUserId && <HelpAsk design={templates.find((t) => t.code === list.find((i) => i.id === view.id)?.templateCode)?.name || ""} />}
+      {!account.creatorUserId && <HelpAsk design={templates.find((t) => t.code === list.find((i) => i.id === view.id)?.templateCode)?.name || ""}
+        quiet={view.name === "edit" && list.find((i) => i.id === view.id)?.status === "PUBLISHED"} />}
       <Flash />
       {keepOpen && account.guest && (
         <div className="st-modal" role="dialog" aria-label="Sign in" onClick={(e) => { if (e.target === e.currentTarget) setKeepOpen(false); }}>

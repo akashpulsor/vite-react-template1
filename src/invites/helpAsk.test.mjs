@@ -19,7 +19,14 @@ test("help is offered once a session, when they look like leaving, and is always
   assert.match(source, /offer\("idle"\)/);
   assert.match(source, /offer\("exit"\)/);
   assert.match(source, /offer\("came_back"\)/);
-  assert.match(source, /if \(flag\.get\(OFFERED_KEY\) \|\| flag\.get\(SENT_KEY\)\) return;/);
+  assert.match(source, /flag\.get\(OFFERED_KEY\) \|\| flag\.get\(SENT_KEY\)\) return;/);
   assert.match(source, /className="st-help-fab"/);
   assert.match(source, /Talk to a professional/);
+});
+
+test("never pops up on a published card, nor on idle while a video or song is being made", () => {
+  assert.match(source, /if \(quiet \|\| flag\.get\(OFFERED_KEY\)/);
+  assert.match(source, /why === "idle" && document\.querySelector\('\[role="status"\], \[aria-busy="true"\]'\)/);
+  const studio = readFileSync(new URL("./InviteStudio.jsx", import.meta.url), "utf8");
+  assert.match(studio, /quiet=\{view\.name === "edit" && list\.find\(\(i\) => i\.id === view\.id\)\?\.status === "PUBLISHED"\}/);
 });

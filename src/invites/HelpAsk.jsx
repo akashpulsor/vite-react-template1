@@ -22,7 +22,12 @@ const flag = {
   set: (k) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode */ } },
 };
 
-export default function HelpAsk({ design = "" }) {
+/**
+ * quiet: the open card is already published, so they are a customer, not someone leaving: never pop up
+ * on them (the "Need help?" button stays). And no idle pop-up while a video or song is being made
+ * (a role="status" or aria-busy element): they are waiting on us, not stuck.
+ */
+export default function HelpAsk({ design = "", quiet = false }) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
@@ -36,11 +41,12 @@ export default function HelpAsk({ design = "" }) {
   };
 
   const offer = useCallback((why) => {
-    if (flag.get(OFFERED_KEY) || flag.get(SENT_KEY)) return;
+    if (quiet || flag.get(OFFERED_KEY) || flag.get(SENT_KEY)) return;
+    if (why === "idle" && document.querySelector('[role="status"], [aria-busy="true"]')) return;
     flag.set(OFFERED_KEY);
     studioStep("help_offered", { why });
     setOpen(true);
-  }, []);
+  }, [quiet]);
 
   useEffect(() => {
     let idle;
