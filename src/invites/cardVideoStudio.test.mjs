@@ -30,5 +30,20 @@ test("the video tab only points to the Music tab for the song; it never asks for
   const { readFileSync } = await import("node:fs");
   const tab = readFileSync(new URL("./CardVideoTab.jsx", import.meta.url), "utf8");
   assert.match(tab, /Open the Music tab/);
-  assert.doesNotMatch(tab, /Upload your own|Add a song/);
+  assert.match(tab, /onClick=\{\(\) => goTo\("music"\)\}>Add a song first<\/button>/);
+  assert.doesNotMatch(tab, /Upload your own|type="file"/);
+});
+
+test("the video is made and watched free; paying only unlocks the download; we say how long and email when ready", async () => {
+  const { readFileSync } = await import("node:fs");
+  const tab = readFileSync(new URL("./CardVideoTab.jsx", import.meta.url), "utf8");
+  const { waitLabel } = await import("./CardVideoTab.jsx").catch(() => ({}));
+  assert.match(tab, /Make my video · free/);
+  assert.match(tab, />Pay \{rupees\(video\.pricePaise\)\} &amp; download<\/button>/);
+  assert.match(tab, /href=\{video\.downloadUrl\}/);
+  assert.match(tab, /Making your video: \{waitLabel\(video\.waitSeconds\)\}/);
+  assert.match(tab, /We'll email \$\{video\.notifyEmail\} when it's ready/);
+  assert.match(tab, /Email me when it's ready \(optional\)/);
+  assert.match(tab, /await load\(\); \/\/ the video already made becomes downloadable/);
+  if (waitLabel) { assert.equal(waitLabel(40), "about a minute"); assert.equal(waitLabel(180), "about 3 minutes"); }
 });

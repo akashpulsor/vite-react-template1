@@ -20,6 +20,7 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
   const [captions, setCaptions] = useState([]);
   const [saved, setSaved] = useState(true);
   const [note, setNote] = useState("");
+  const [email, setEmail] = useState("");
   const load = useCallback(() => api.cardVideo(inv.id).then((v) => { setVideo(v); setCaptions(v.captions || []); setSaved(true); return v; }), [inv.id]);
   useEffect(() => { load().catch((e) => setNote(e.message)); studioStep("card_video_open"); }, [load]);
 
@@ -44,13 +45,13 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
     const result = await payWith(await api.checkout(inv.id, "UPGRADE", "VIDEO"));
     if (!result) return;
     studioStep("card_video_paid");
-    flash("Paid ✓");
+    flash("Paid ✓ Your video is ready to download");
     await reload?.();
-    await make();
+    await load(); // the video already made becomes downloadable
   }, false);
   const make = async () => {
     if (!saved) await api.saveCardVideo(inv.id, cleanCaptions(captions));
-    const v = await api.makeCardVideo(inv.id);
+    const v = await api.makeCardVideo(inv.id, email.trim());
     setVideo((old) => ({ ...v, previewUrl: old.previewUrl }));
     setSaved(true);
     studioStep("card_video_make");
@@ -58,7 +59,7 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
 
   return (
     <div className="st-cv">
-      <p className="st-muted">Your card as a video for WhatsApp status and family groups: it opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your card's song. Preview and edit it free; it comes with the card video plans.</p>
+      <p className="st-muted">Your card as a video for WhatsApp status and family groups: it opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your card's song. Make it and watch it free; pay only to download it.</p>
       <div className="st-cv-grid">
         <CardVideoPhone previewUrl={video.previewUrl} captions={cleanCaptions(captions)} songUrl={song?.url} mark={video.paid ? null : "Preview"} />
         <div>
@@ -91,35 +92,9 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
             <button type="button" className="st-link" onClick={() => goTo("music")}>Open the Music tab</button>
           </div>
 
-          <div className="st-card">
-            {!video.paid && (
-              <>
-                <h3>Card video · {rupees(video.pricePaise)}{onPlan ? " more" : ""}</h3>
-                <p className="st-muted st-small">{onPlan
-                  ? "Moves your card up to the card video plan: guest management with each guest's name, and this video."
-                  : "Your card at your own link, guest management with each guest's name on their card, and this video. With a song made for you with AI, choose card video + AI song."}</p>
-                <p className="st-muted st-small">720p vertical MP4, about 30 seconds, ready in a few minutes. You can change the words or song and make it again up to {video.rendersLeft} times.</p>
-                {onPlan
-                  ? <button type="button" className="st-primary" disabled={busy} onClick={pay}>Pay {rupees(video.pricePaise)} and make my video</button>
-                  : <button type="button" className="st-primary" disabled={busy} onClick={choosePlan}>Choose the video plan and my link</button>}
-              </>
-            )}
-            {video.paid && video.status === "QUEUED" && <p><span className="st-tag st-queued">making</span> Your video is being made. It takes a few minutes; you can leave this page.</p>}
-            {video.paid && video.status === "FAILED" && <p className="st-error" role="alert">{video.error}</p>}
-            {video.paid && video.status === "DONE" && video.videoUrl && (
-              <>
-                <h3>Your video is ready 🎉</h3>
-                <video src={video.videoUrl} controls playsInline className="st-video" />
-                <a className="st-primary" href={video.videoUrl} download="wedding-invitation-video.mp4" onClick={() => studioStep("card_video_download")}>Download for WhatsApp</a>
-              </>
-            )}
-            {video.paid && video.status !== "QUEUED" && (
-              <button type="button" className={video.status === "DONE" ? "st-secondary" : "st-primary"} disabled={busy || video.rendersLeft < 1}
-                onClick={() => run(make, "Making your video ✓")}>
-                {video.status === "DONE" ? "Make it again with my changes" : video.status === "FAILED" ? "Try again" : "Make my video"}
-                {video.status !== "DRAFT" && ` · ${video.rendersLeft} left`}
-              </button>
-            )}
+          <div className="st-card st-cv-make">
+            <MakeAndDownload video={video} song={song} onPlan={onPlan} busy={busy} email={email} setEmail={setEmail}
+              make={() => run(make, "Making your video ✓")} pay={onPlan ? pay : choosePlan} goTo={goTo} />
           </div>
           {note && <p className="st-error" role="alert">{note}</p>}
         </div>
@@ -127,6 +102,74 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
     </div>
   );
 }
+
+/** "About a minute" from the server's estimate (videos are made one at a time). */
+export function waitLabel(seconds) {
+  if (!seconds || seconds < 75) return "about a minute";
+  return `about ${Math.round(seconds / 60)} minutes`;
+}
+
+/**
+ * Making and getting the video: 1. a song first if they want one, 2. make it free (we mail them when
+ * it's ready), 3. watch it, 4. pay to download it (or download, once on a video plan).
+ */
+function MakeAndDownload({ video, song, onPlan, busy, email, setEmail, make, pay, goTo }) {
+  const made = video.status === "DONE" && video.videoUrl;
+  const canMake = video.rendersLeft > 0;
+  return (
+    <>
+      {video.status === "QUEUED" && (
+        <div className="st-cv-wait" role="status">
+          <span className="st-spinner" aria-hidden="true" />
+          <div>
+            <b>Making your video: {waitLabel(video.waitSeconds)}</b>
+            <p className="st-muted st-small">{video.notifyEmail ? `We'll email ${video.notifyEmail} when it's ready. ` : ""}You can leave this page; it keeps going.</p>
+          </div>
+        </div>
+      )}
+      {video.status === "FAILED" && <p className="st-error" role="alert">{video.error}</p>}
+
+      {made && (
+        <>
+          <h3>Your video is ready 🎉</h3>
+          <div className="st-cv-watch">
+            <video src={video.videoUrl} controls playsInline className="st-video" controlsList={video.paid ? undefined : "nodownload"} onContextMenu={video.paid ? undefined : (e) => e.preventDefault()} />
+            {!video.paid && <span className="st-cv-watch-mark" aria-hidden="true">Preview</span>}
+          </div>
+          {video.paid
+            ? <a className="st-primary" href={video.downloadUrl} download="wedding-invitation-video.mp4" onClick={() => studioStep("card_video_download")}>Download for WhatsApp</a>
+            : <>
+                <button type="button" className="st-primary" disabled={busy} onClick={pay}>Pay {rupees(video.pricePaise)} &amp; download</button>
+                <p className="st-muted st-small">{onPlan ? "Moves your card up to the card video plan: the download, guest management with each guest's name, and 5 makes in all." : "Comes with the card video plan: your link, guest management with each guest's name, this video to download, and 5 makes in all. You choose your link next."}</p>
+              </>}
+        </>
+      )}
+
+      {video.status !== "QUEUED" && (
+        <>
+          {!made && <h3>Make your video</h3>}
+          {!made && <p className="st-muted st-small">720p vertical MP4, about 30 seconds. It takes {waitLabel(SECONDS_EACH)}. Watch it free; pay only to download.</p>}
+          {!song && (
+            <p className="st-cv-nosong">No song yet, so the video would be silent. <button type="button" className="st-link" onClick={() => goTo("music")}>Add a song first</button></p>
+          )}
+          {!video.notifyEmail && canMake && (
+            <label className="st-small">Email me when it's ready (optional)
+              <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
+            </label>
+          )}
+          {canMake
+            ? <button type="button" className={made ? "st-secondary" : "st-primary"} disabled={busy} onClick={make}>
+                {made ? "Make it again with my changes" : video.status === "FAILED" ? "Try again" : "Make my video · free"} · {video.rendersLeft} left
+              </button>
+            : !video.paid && <p className="st-muted st-small">You've used your free makes. Pay to download this one and make it again.</p>}
+        </>
+      )}
+    </>
+  );
+}
+
+/** About how long one video takes (CardVideoService.SECONDS_EACH). */
+const SECONDS_EACH = 60;
 
 /** The card playing itself in a phone, the captions over it and the song under it, in step. */
 function CardVideoPhone({ previewUrl, captions, songUrl, mark }) {

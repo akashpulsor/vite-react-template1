@@ -112,7 +112,7 @@ export const api = {
   /** The card as a video: captions, whether it is paid, the latest render and a preview link. */
   cardVideo: (id) => call(inv(id, "/card-video")),
   saveCardVideo: (id, captions) => call(inv(id, "/card-video"), { method: "PUT", body: { captions } }),
-  makeCardVideo: (id) => call(inv(id, "/card-video/render"), { method: "POST" }),
+  makeCardVideo: (id, notifyEmail) => call(inv(id, "/card-video/render"), { method: "POST", body: { notifyEmail: notifyEmail || null } }),
   deleteMedia: (id, mediaId) => call(inv(id, `/media/${mediaId}`), { method: "DELETE" }),
 
   checkHandle: (id, handle) => call(inv(id, `/handle-check?handle=${encodeURIComponent(handle)}`)),
