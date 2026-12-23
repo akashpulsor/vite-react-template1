@@ -76,10 +76,14 @@ function SignIn({ chosen, onBack, onSignedIn }) {
  * register: email + password on the spot, no mail to wait for. login: an email that already has
  * a password; the cards join it. code: a mailed code, for accounts with no password or a
  * forgotten one. Without an account (the site's Sign in page) it starts at login. */
+/** Who is signing up (AccountRelation on the server): asked once, so we know who we're talking to. */
+const RELATIONS = [["BRIDE", "Bride"], ["GROOM", "Groom"], ["FAMILY", "Family of the couple"], ["FRIEND", "Friend"], ["PLANNER", "Wedding planner"]];
+
 function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
   const [mode, setMode] = useState(start);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState(account?.phone || "");
+  const [relation, setRelation] = useState(account?.relation || "");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [note, setNote] = useState("");
@@ -97,16 +101,16 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
   const register = (e) => {
     e.preventDefault();
     run(async () => {
-      try { done(await api.register(email.trim(), password, phone, account?.name || undefined)); } catch (err) {
+      try { done(await api.register(email.trim(), password, phone, account?.name || undefined, relation)); } catch (err) {
         // No password on that account: straight to a mailed code, which is the only way it signs in.
-        if (err.code === "EMAIL_NEEDS_CODE") { go("code", err.message); await api.requestCode(email.trim(), phone, account?.name || undefined); setSent(true); setWait(30); return; }
+        if (err.code === "EMAIL_NEEDS_CODE") { go("code", err.message); await api.requestCode(email.trim(), phone, account?.name || undefined, relation); setSent(true); setWait(30); return; }
         if (err.code !== "EMAIL_IN_USE") throw err;
         go("login", "This email already has an account. Sign in to add this card to it.");
       }
     });
   };
   const login = (e) => { e.preventDefault(); run(async () => done(await api.login(email.trim(), password))); };
-  const send = () => run(async () => { await api.requestCode(email.trim(), phone, account?.name || undefined); setSent(true); setWait(30); });
+  const send = () => run(async () => { await api.requestCode(email.trim(), phone, account?.name || undefined, relation || undefined); setSent(true); setWait(30); });
   const verify = (e) => { e.preventDefault(); run(async () => done(await api.verify(email.trim(), code.trim()))); };
   const emailField = <label>Your email<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></label>;
   const passwordField = (autoComplete) => (
@@ -117,6 +121,12 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
       </span>
     </label>
   );
+  const relationField = (
+    <fieldset className="st-relation">
+      <legend>You are the</legend>
+      <div className="st-chips">{RELATIONS.map(([code, label]) => <button key={code} type="button" className={relation === code ? "on" : ""} aria-pressed={relation === code} onClick={() => setRelation(code)}>{label}</button>)}</div>
+    </fieldset>
+  );
   const phoneField = <label>WhatsApp number<input inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} required maxLength={16} /></label>;
   return (
     <div className="st-card st-keep">
@@ -125,9 +135,10 @@ function KeepCard({ account, onSignedIn, title, intro, start = "register" }) {
       {note && <p className="st-ok">{note}</p>}
       {mode === "register" && (
         <form onSubmit={register} data-clarity-mask="true">
-          {emailField}{phoneField}{passwordField("new-password")}
+          {relationField}{emailField}{phoneField}{passwordField("new-password")}
           <small className="st-muted">At least 8 characters.</small>
-          <button className="st-primary" disabled={busy}>Save my invitation</button>
+          <button className="st-primary" disabled={busy || !relation}>Save my invitation</button>
+          {!relation && <small className="st-muted">Tell us who you are: bride, groom, family, friend or planner.</small>}
           <button type="button" className="st-link" onClick={() => go("login")}>I already have an account</button>
         </form>
       )}

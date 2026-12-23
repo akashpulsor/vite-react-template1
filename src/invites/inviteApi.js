@@ -48,13 +48,13 @@ export const sharedBy = {
 export const designLinkFor = (accountId) => `https://dalaillama.in/invite-studio?via=${accountId}`;
 
 export const api = {
-  requestCode: (email, phone, name) => call("/auth/code", { method: "POST", body: { email, phone, name }, auth: false }),
+  requestCode: (email, phone, name, relation) => call("/auth/code", { method: "POST", body: { email, phone, name, relation }, auth: false }),
   // A guest's session rides along, so the cards they made (and paid for) move to this account.
   verify: (email, code) => call("/auth/verify", { method: "POST", body: { email, code }, auth: false, carrySession: true }),
   /** Try the studio before signing in: a guest session; sign in after paying to keep the cards. */
   guest: () => call("/auth/guest", { method: "POST", auth: false }),
   /** After paying: save the guest's cards to a new account, no mailed code to wait for. */
-  register: (email, password, phone, name) => call("/auth/register", { method: "POST", body: { email, password, phone, name }, auth: false, carrySession: true }),
+  register: (email, password, phone, name, relation) => call("/auth/register", { method: "POST", body: { email, password, phone, name, relation }, auth: false, carrySession: true }),
   login: (email, password) => call("/auth/login", { method: "POST", body: { email, password }, auth: false, carrySession: true }),
   me: () => call("/auth/me"),
   updateMe: (name, phone) => call("/auth/me", { method: "PUT", body: { name, phone } }),

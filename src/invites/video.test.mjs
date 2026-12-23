@@ -68,3 +68,13 @@ test("in free testing checkout confirms at once and is not counted as a sale", a
   const pay = readFileSync(new URL("./razorpay.js", import.meta.url), "utf8");
   assert.match(pay, /if \(checkout\.keyId === FREE_TEST_KEY\) return api\.confirmPayment\(checkout\.paymentId, FREE_TEST_KEY, FREE_TEST_KEY\);/);
 });
+
+test("sign-up asks who they are (bride, groom, family, friend, planner) and sends it with the account", async () => {
+  const { readFileSync } = await import("node:fs");
+  const studio = readFileSync(new URL("./InviteStudio.jsx", import.meta.url), "utf8");
+  const api = readFileSync(new URL("./inviteApi.js", import.meta.url), "utf8");
+  assert.match(studio, /\["BRIDE", "Bride"\], \["GROOM", "Groom"\], \["FAMILY", "Family of the couple"\], \["FRIEND", "Friend"\], \["PLANNER", "Wedding planner"\]/);
+  assert.match(studio, /\{relationField\}\{emailField\}\{phoneField\}/);
+  assert.match(studio, /disabled=\{busy \|\| !relation\}>Save my invitation/);
+  assert.match(api, /body: \{ email, password, phone, name, relation \}/);
+});
