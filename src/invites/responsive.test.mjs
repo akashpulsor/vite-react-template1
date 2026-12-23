@@ -19,7 +19,7 @@ test("the RSVP table scrolls inside its box instead of widening the page", () =>
 });
 
 test("the Create button keeps to two lines so the help pill sits above it", () => {
-  assert.match(studio, /className="st-primary st-demo-create".*?><span>Create with \{t\.name\}<\/span><small>free to make<\/small>/);
+  assert.match(studio, /className="st-primary st-demo-create".*?><span>Create my invitation<\/span><small>\{t\.name\} · free to make<\/small>/);
   assert.match(css, /\.st-help-fab \{ bottom: calc\(80px/);
 });
 

@@ -724,7 +724,7 @@
 /* Phones: nothing spills past the screen edge or hides under the floating buttons. */
 .st-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .st-demo-create { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; line-height: 1.2; }
-.st-demo-create span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-demo-create span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; letter-spacing: -.01em; }
 .st-demo-create small { font-size: .75rem; font-weight: 500; opacity: .85; }
 @media (max-width: 480px) {
   .st-rsvp-table th, .st-rsvp-table td { padding: 8px 5px; font-size: .85rem; }

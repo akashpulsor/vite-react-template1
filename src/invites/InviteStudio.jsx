@@ -231,7 +231,7 @@ function DesignDemo({ templates, code, onClose, onUse, busy, onShown }) {
       </div>
       <div className="st-demo-bar">
         <button className="st-secondary" onClick={() => step(-1)} aria-label="Previous design">←</button>
-        <button className="st-primary st-demo-create" disabled={busy} onClick={() => onUse(t, palette)}><span>Create with {t.name}</span><small>free to make</small></button>
+        <button className="st-primary st-demo-create" disabled={busy} onClick={() => onUse(t, palette)}><span>Create my invitation</span><small>{t.name} · free to make</small></button>
         <button className="st-secondary" onClick={() => step(1)} aria-label="Next design">→</button>
       </div>
     </div>
