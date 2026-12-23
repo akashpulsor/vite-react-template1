@@ -86,11 +86,9 @@ export default function CardVideoTab({ inv, run, busy, goTo, reload }) {
           </div>
 
           <div className="st-card">
-            <h3>Music</h3>
-            {song
-              ? <p className="st-muted st-small">Your card's song plays under the video, faded in and out.</p>
-              : <p className="st-muted st-small">No song yet: the video will be silent. Upload your own{inv.plan === "VIDEO_MUSIC" ? ", or have one made with AI" : ""}.</p>}
-            <button type="button" className="st-link" onClick={() => goTo("music")}>{song ? "Change the song" : "Add a song"}</button>
+            <h3>Song</h3>
+            <p className="st-muted st-small">{song ? "The video plays your card's song, the one set in the Music tab." : "The video plays your card's song from the Music tab. There is none yet, so it would be silent."}</p>
+            <button type="button" className="st-link" onClick={() => goTo("music")}>Open the Music tab</button>
           </div>
 
           <div className="st-card">

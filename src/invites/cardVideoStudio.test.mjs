@@ -25,3 +25,10 @@ test("the recording page is routed, and plays only by token", () => {
 test("a recording hides the card's music button: the song is mixed in afterwards", () => {
   assert.match(read("./InviteView.jsx"), /invite\.music\?\.url && !recording && <CardMusic/);
 });
+
+test("the video tab only points to the Music tab for the song; it never asks for an upload", async () => {
+  const { readFileSync } = await import("node:fs");
+  const tab = readFileSync(new URL("./CardVideoTab.jsx", import.meta.url), "utf8");
+  assert.match(tab, /Open the Music tab/);
+  assert.doesNotMatch(tab, /Upload your own|Add a song/);
+});
