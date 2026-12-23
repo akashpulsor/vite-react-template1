@@ -738,7 +738,10 @@
 /* Emails and links are one long word: let them break rather than push past the screen. */
 .st-list li > div, .st-card small, .st-muted { overflow-wrap: anywhere; min-width: 0; }
 /* A free card: our stamp (corner) and one promotion after the card. Paid cards show neither. */
-.inv-page > .inv-stamp { position: fixed; right: 10px; bottom: 10px; z-index: 40; padding: 6px 12px; border-radius: 999px; background: rgba(17,17,17,.78); color: #fff; font: 600 11px/1.2 system-ui, sans-serif; text-decoration: none; letter-spacing: .02em; }
+/* The free e-card's logo: bottom centre (the music button has the right corner), above the envelope too. */
+.inv-page > .inv-stamp { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: 999px; background: #111; color: #fff; font: 500 13px/1.2 system-ui, sans-serif; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.inv-page > .inv-stamp img { border-radius: 5px; }
+.inv-page > .inv-stamp b { font-weight: 700; }
 .inv-promo { margin: 28px auto 8px; max-width: 420px; padding: 16px 18px; border-radius: 14px; background: #fff; color: #1f1f1f; border: 1px solid rgba(0,0,0,.08); box-shadow: 0 6px 20px rgba(0,0,0,.08); font-family: system-ui, sans-serif; text-align: left; }
 .inv-promo small { display: block; color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .inv-promo b { display: block; margin-top: 4px; font-size: 16px; }

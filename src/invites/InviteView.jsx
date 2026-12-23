@@ -455,7 +455,7 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
           ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free</a>
           : <a href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Made with Dalaillama Invitations</a>}
       </footer>
-      {promote && <a className="inv-stamp" href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer">Free card by Dalaillama</a>}
+      {promote && <a className="inv-stamp" href="https://dalaillama.in/invite-studio" target="_blank" rel="noopener noreferrer"><img src="/favicon.svg" alt="" width="18" height="18" />Free card by <b>Dalaillama</b></a>}
     </div>
   );
 }

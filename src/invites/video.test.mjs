@@ -78,3 +78,11 @@ test("sign-up asks who they are (bride, groom, family, friend, planner) and send
   assert.match(studio, /disabled=\{busy \|\| !relation\}>Save my invitation/);
   assert.match(api, /body: \{ email, password, phone, name, relation \}/);
 });
+
+test("the free card's logo is a clear badge at the bottom centre, above the envelope, clear of the music button", async () => {
+  const { readFileSync } = await import("node:fs");
+  const view = readFileSync(new URL("./InviteView.jsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(view, /<img src="\/favicon\.svg" alt="" width="18" height="18" \/>Free card by <b>Dalaillama<\/b>/);
+  assert.match(css, /\.inv-page > \.inv-stamp \{ position: fixed; left: 50%; bottom: 14px; transform: translateX\(-50%\); z-index: 60;/);
+});
