@@ -64,3 +64,32 @@ test("on the first screen a tap on the card goes to the names or the date", () =
   assert.match(quick, /part === "events" \? dateRef\.current/);
   assert.match(quick, /ref=\{dateRef\}/);
 });
+
+import { EDITABLE, cardPatch } from "./cardTap.js";
+
+test("names, family lines, story and hashtag change on the card itself; photo and functions do not open an editor", () => {
+  assert.deepEqual(Object.keys(EDITABLE).sort(), ["family", "hashtag", "names", "story"]);
+  assert.match(studio, /if \(part === "photos"\) \{ photoPick\.current\?\.click\(\); return; \}/);
+  assert.match(studio, /<CardEditor key=\{cardEdit\.part\}/);
+});
+
+test("the card editor starts from the full saved text, with one line to fill on each side", () => {
+  assert.deepEqual(EDITABLE.names.from({ brideName: "Priya Sharma", groomName: null }), { brideName: "Priya Sharma", groomName: "" });
+  const fam = EDITABLE.family.from({ brideFamily: [], groomFamily: [{ relation: "Son of", name: "Shri X" }] });
+  assert.deepEqual(fam.brideFamily, [{ relation: "Daughter of", name: "" }]);
+  assert.deepEqual(fam.groomFamily, [{ relation: "Son of", name: "Shri X" }]);
+});
+
+test("the card editor saves only its own fields, trimmed, without half-filled family lines", () => {
+  assert.deepEqual(cardPatch("names", { brideName: " Priya ", groomName: "Rahul " }), { brideName: "Priya", groomName: "Rahul" });
+  assert.deepEqual(cardPatch("family", { brideFamily: [{ relation: "Daughter of", name: "" }], groomFamily: [{ relation: " Son of", name: "Shri X " }] }),
+    { brideFamily: [], groomFamily: [{ relation: "Son of", name: "Shri X" }] });
+  assert.deepEqual(cardPatch("story", { story: " Met at college " }), { story: "Met at college" });
+  assert.deepEqual(cardPatch("hashtag", { hashtag: "#PriyaKiRahul" }), { hashtag: "#PriyaKiRahul" });
+});
+
+test("a photo picked on the card uploads as a couple photo and says if it failed", () => {
+  assert.match(studio, /api\.upload\(id, "COUPLE", file, null, false\)/);
+  assert.match(studio, /That photo didn't upload/);
+  assert.match(studio, /key=\{`\$\{inv\.id\}-\$\{coupleRev\}`\}/);
+});

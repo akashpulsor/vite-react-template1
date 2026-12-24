@@ -421,7 +421,7 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
       {invite.music?.url && !recording && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
-      {heroSample && <SampleTag text={heroSample} ed={ed} part="names" />}
+      {heroSample && <SampleTag text={heroSample} ed={ed} part={samples.includes("names") ? "names" : "photos"} />}
       <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} ed={ed} />
       {/* The couple's invitation video, when they bought the card with one. */}
       {invite.video?.url && (

@@ -28,3 +28,25 @@ export function focusField(field, root = document) {
   setTimeout(() => el.classList.remove("st-flash-field"), 1600);
   return true;
 }
+
+// ---- editing on the card (CardEditor.jsx) ----
+
+const startRows = (rows, relation) => (rows?.length ? rows : [{ relation, name: "" }]);
+
+/** What each part edits, and the patch it sends (partial: the server keeps every other field). */
+export const EDITABLE = {
+  names: { title: "Your names", from: (inv) => ({ brideName: inv.brideName || "", groomName: inv.groomName || "" }) },
+  // No lines yet: one to fill on each side, so there is something to type in straight away.
+  family: { title: "Family lines", from: (inv) => ({ brideFamily: startRows(inv.brideFamily, "Daughter of"), groomFamily: startRows(inv.groomFamily, "Son of") }) },
+  story: { title: "Your story", from: (inv) => ({ story: inv.story || "" }) },
+  hashtag: { title: "Hashtag", from: (inv) => ({ hashtag: inv.hashtag || "" }) },
+};
+
+/** The patch to save: family lines missing a relation or a name are dropped, names trimmed. */
+export function cardPatch(part, f) {
+  const clean = (rows) => rows.map((r) => ({ relation: r.relation.trim(), name: r.name.trim() })).filter((r) => r.relation && r.name);
+  if (part === "names") return { brideName: f.brideName.trim(), groomName: f.groomName.trim() };
+  if (part === "family") return { brideFamily: clean(f.brideFamily), groomFamily: clean(f.groomFamily) };
+  if (part === "story") return { story: f.story.trim() };
+  return { hashtag: f.hashtag.trim() };
+}

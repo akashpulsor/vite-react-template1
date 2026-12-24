@@ -15,7 +15,9 @@ import QuickStart from "./QuickStart.jsx";
 import { quickFill, quickLeadBody, startsAtOf } from "./quickStart.js";
 import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
-import { CARD_PARTS, cardPartOf, focusField } from "./cardTap.js";
+import { CARD_PARTS, EDITABLE, cardPartOf, focusField } from "./cardTap.js";
+import FamilyRows from "./FamilyRows.jsx";
+import CardEditor from "./CardEditor.jsx";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -561,23 +563,6 @@ function TeamTab({ inv, account, run, busy, reload }) {
       )}
       {!owner && <p className="st-muted">You're helping {ownerOf?.name || ownerOf?.email || "the couple"}. They publish and choose their plan.</p>}
     </div>
-  );
-}
-
-function FamilyRows({ label, rows, onChange }) {
-  const set = (i, key, value) => onChange(rows.map((r, j) => (j === i ? { ...r, [key]: value } : r)));
-  return (
-    <fieldset className="st-family">
-      <legend>{label}</legend>
-      {rows.map((r, i) => (
-        <div key={i} className="st-row">
-          <input placeholder="Daughter of / Grandson of" value={r.relation} onChange={(e) => set(i, "relation", e.target.value)} />
-          <input placeholder="Smt. Anita & Shri Rajesh Sharma" value={r.name} onChange={(e) => set(i, "name", e.target.value)} />
-          <button type="button" className="st-icon" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label="Remove">×</button>
-        </div>
-      ))}
-      <button type="button" className="st-link" onClick={() => onChange([...rows, { relation: "", name: "" }])}>+ Add a family line</button>
-    </fieldset>
   );
 }
 
@@ -1252,6 +1237,9 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   // so the result is in view after one tap; the red "Sample" marks show what to replace.
   const [showPreview, setShowPreview] = useState(fresh);
   const [asGuest, setAsGuest] = useState(null);
+  const [cardEdit, setCardEdit] = useState(null);
+  const [coupleRev, setCoupleRev] = useState(0);
+  const photoPick = useRef(null);
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => { studioStep("tab", { tab }); }, [tab]);
   const step = MAIN_STEPS.indexOf(tab);
@@ -1310,15 +1298,43 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   }
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
-  // A tap on the card (names, functions, photos…) opens the step that changes it, cursor in the field.
+  // A tap on the card changes it right there: names, family lines, story and hashtag open a small
+  // editor over the card, the photo opens the photo picker; functions open their step (a longer form).
   const editFromCard = (e) => {
     const part = asGuest ? null : cardPartOf(e.target);
     if (!part) return;
     e.preventDefault();
     studioStep("card_tap", { part });
+    if (EDITABLE[part]) {
+      const wrap = e.currentTarget.parentElement.getBoundingClientRect();
+      setCardEdit({ part, top: Math.round(Math.min(Math.max(8, e.clientY - wrap.top - 24), Math.max(8, wrap.height - 340))) });
+      return;
+    }
+    if (part === "photos") { photoPick.current?.click(); return; }
     const { tab: to, field } = CARD_PARTS[part];
     goTo(to);
     setTimeout(() => focusField(field), 80);
+  };
+  const saveOnCard = (patch) => {
+    studioStep("card_edit_saved", { part: cardEdit?.part });
+    setCardEdit(null);
+    // The Couple step starts again from the saved card, so it never sends back what it had before.
+    save(patch).then(() => setCoupleRev((r) => r + 1));
+  };
+  const photoRoom = MAX_PHOTOS - inv.media.filter((m) => m.kind === "COUPLE" || m.kind === "MEMORY").length;
+  const photosFromCard = async (files) => {
+    if (!files.length) return;
+    if (photoRoom <= 0) { flash(`All ${MAX_PHOTOS} photos are in. Delete one in Photos to add another.`); return; }
+    flash(files.length > 1 ? "Adding your photos…" : "Adding your photo…");
+    try {
+      for (const file of files.slice(0, photoRoom)) await api.upload(id, "COUPLE", file, null, false);
+      await reload();
+      studioStep("card_photo_added", { count: files.length });
+      flash(files.length > 1 ? "Photos added to your card ✓" : "Photo added to your card ✓");
+    } catch (err) {
+      studioStep("card_photo_failed");
+      flash(`That photo didn't upload: ${err.message}. Try a JPG or PNG under 10 MB.`);
+    }
   };
   const props = { inv, account, run, busy, reload, save, pricing, seeAs, onSignedIn };
   // A draft: publishing is free (signed up, with our stamp on the card), so say so from the first step.
@@ -1343,7 +1359,7 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
         <div className="st-tab-body">
           {tab === "publish" && <MissingList missing={missing} goTo={goTo} />}
           {tab === "design" && <DesignTab {...props} templates={templates} onPicked={() => goTo("couple")} />}
-          {tab === "couple" && <CoupleTab key={inv.id} {...props} />}
+          {tab === "couple" && <CoupleTab key={`${inv.id}-${coupleRev}`} {...props} />}
           {tab === "events" && <EventsTab {...props} />}
           {tab === "photos" && <PhotosTab {...props} />}
           {tab === "guests" && <GuestsTab {...props} />}
@@ -1356,11 +1372,13 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
         <StepBar inv={inv} missing={missing} next={next} tab={tab} goTo={goTo} />
       </div>
       <div className={`st-preview${showPreview ? " show" : ""}`}>
-        {tab !== "publish" && <MissingList missing={missing} goTo={goTo} />}
+        {tab !== "publish" && !cardEdit && <MissingList missing={missing} goTo={goTo} />}
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
-        {!asGuest && <p className="st-tap-hint" data-clarity-unmask="true">✏️ Tap anything on the card to change it</p>}
+        {!asGuest && <p className="st-tap-hint" data-clarity-unmask="true">✏️ Tap anything on the card to change it · tap the photo to add yours</p>}
+        <input ref={photoPick} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { photosFromCard([...e.target.files]); e.target.value = ""; }} />
         <div className="st-phone-wrap">
           <div className={`st-phone${asGuest ? "" : " st-tap-edit"}`} onClickCapture={editFromCard}><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
+          {cardEdit && <CardEditor key={cardEdit.part} part={cardEdit.part} inv={inv} top={cardEdit.top} onSave={saveOnCard} onClose={() => setCardEdit(null)} />}
         </div>
       </div>
     </div>
