@@ -48,3 +48,13 @@ test("the studio opens on the names-first screen; a ?design= link still opens th
   const qs = readFileSync(new URL("./QuickStart.jsx", import.meta.url), "utf8");
   assert.match(qs, /<form className="st-quick-start" onSubmit=\{submit\} data-clarity-mask="true">/);
 });
+
+test("the start button never sits greyed out: a missing name sends them to the empty field", () => {
+  const qs = readFileSync(new URL("./QuickStart.jsx", import.meta.url), "utf8");
+  assert.match(qs, /disabled=\{busy\}/);
+  assert.doesNotMatch(qs, /Type both names to start/);
+  assert.match(qs, /studioStep\("quick_go_empty"\)/);
+  assert.match(qs, /empty\.focus\(/);
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(css, /\.st-qs-form h1 \{ font-size: 1\.55rem; \}/);
+});
