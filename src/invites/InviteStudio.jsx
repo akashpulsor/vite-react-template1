@@ -11,6 +11,8 @@ import { cardName, missingParts, tabsToFill, withSamples } from "./sampleFill.js
 import { placeSearchUrl, venuesFrom } from "./venueSearch.js";
 import { canPickContacts, cleanPhone, fromContacts, parseList, roomFor } from "./guestPaste.js";
 import HelpAsk from "./HelpAsk.jsx";
+import QuickStart from "./QuickStart.jsx";
+import { quickFill, quickLeadBody, startsAtOf } from "./quickStart.js";
 import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
 import "./invites.css";
@@ -301,6 +303,9 @@ function PublicStudio({ templates, inSite, onGuest }) {
   useEffect(() => { studioStep("open", initial ? { template: initial } : {}); }, [initial]);
   const setDemo = (code) => { if (code) studioStep("design_view", { template: code }); setDemoCode(code); };
   const [designName, setDesignName] = useState("");
+  // First screen: their names on a card at once. The full gallery is one tap away (and opens
+  // straight away for a ?design= link).
+  const [browse, setBrowse] = useState(!!initial);
   if (chosen) {
     return <SignIn chosen={chosen} onBack={() => setChosen(null)} onSignedIn={onGuest} />;
   }
@@ -313,6 +318,21 @@ function PublicStudio({ templates, inSite, onGuest }) {
     session.set(guest.token);
     onGuest(guest.account);
   });
+  const quick = (t, palette, typed) => run(async () => {
+    sharedBy.remember();
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ code: t.code, palette, bride: typed.bride, groom: typed.groom, date: typed.date }));
+    studioStep("card_started", { template: t.code, signed_in: false, how: "quick" });
+    const guest = await api.guest();
+    session.set(guest.token);
+    let account = guest.account;
+    if (typed.phone.trim()) {
+      studioStep("quick_phone");
+      account = await api.updateMe(null, typed.phone.trim()).catch(() => account);
+      fetch("/api/wedding-requests", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify(quickLeadBody({ ...typed, design: t.name })) }).catch(() => {});
+    }
+    onGuest(account);
+  });
   return (
     <div className="st-app">
       {/* Inside the site, its header carries Sign in; a second bar would only repeat it. */}
@@ -321,10 +341,12 @@ function PublicStudio({ templates, inSite, onGuest }) {
         <button className="st-wallet" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button>
       </header>}
       <main className="st-main">
+        {!browse ? <QuickStart templates={templates} busy={busy} onStart={quick}
+          onBrowse={() => { studioStep("quick_browse"); setBrowse(true); }} onSignIn={() => setChosen({ name: "", spec: {} })} /> :
         <DesignGallery templates={templates} onPick={setDemo}
           title="Wedding invitations at your own link"
           intro="Tap any design to see it working with a sample couple. Pick one and make it yours: no sign-up to start, and free to make, preview and publish at dalaillama.in/w/your-names."
-          extra={<><p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p></>} />
+          extra={<><p className="st-muted st-small st-returning">Made your invitation here before? <button type="button" className="st-link" onClick={() => setChosen({ name: "", spec: {} })}>Sign in</button></p></>} />}
       </main>
       {demo && templates.length > 0 && <DesignDemo templates={templates} code={demo} onClose={() => { setDemo(null); setDesignName(""); }} onUse={use} busy={busy} onShown={setDesignName} />}
       {error && <div className="st-demo-error"><Err text={error} /></div>}
@@ -1419,7 +1441,13 @@ export default function InviteStudio({ inSite = false }) {
     if (!pending) return;
     localStorage.removeItem(PENDING_KEY);
     api.create(pending.code, pending.palette, ["hi", "en"])
-      .then((inv) => { sharedBy.clear(); refreshList(); setView({ name: "edit", id: inv.id, fresh: true }); })
+      .then(async (inv) => {
+        // From the first screen: the names and date they typed go straight onto the card.
+        const names = quickFill(pending);
+        if (Object.keys(names).length) await api.update(inv.id, names).catch(() => {});
+        if (pending.date) await api.addEvent(inv.id, { type: "WEDDING", title: "Wedding", startsAt: startsAtOf(pending.date) }).catch(() => {});
+        sharedBy.clear(); refreshList(); setView({ name: "edit", id: inv.id, fresh: true });
+      })
       .catch(() => {});
   }, [account, refreshList]);
 

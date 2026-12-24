@@ -1,0 +1,58 @@
+// dalaillama.in/invite-studio, first screen: type the two names and the date, see your own card in a
+// real design straight away, leave a WhatsApp number for the link, and go on to finish it.
+import { useEffect, useMemo, useState } from "react";
+import InviteView from "./InviteView.jsx";
+import { paletteOf } from "./themes.jsx";
+import { studioStep } from "./funnel.js";
+import { featured, quickCard } from "./quickStart.js";
+
+export default function QuickStart({ templates, busy, onStart, onBrowse, onSignIn }) {
+  const picks = useMemo(() => featured(templates), [templates]);
+  const [code, setCode] = useState("");
+  const [bride, setBride] = useState("");
+  const [groom, setGroom] = useState("");
+  const [date, setDate] = useState("");
+  const [phone, setPhone] = useState("");
+  const t = picks.find((x) => x.code === code) || picks[0];
+  const palette = Object.keys(t?.spec?.palettes || {})[0];
+  const [typed, setTyped] = useState(false);
+  useEffect(() => { if (typed) studioStep("quick_names"); }, [typed]);
+  const type = (set) => (e) => { set(e.target.value); setTyped(true); };
+  const pick = (c) => { studioStep("design_view", { template: c, how: "quick" }); setCode(c); };
+  const today = new Date().toISOString().slice(0, 10);
+  const submit = (e) => { e.preventDefault(); onStart(t, palette, { bride, groom, date, phone }); };
+  if (!t) return <div className="inv-spinner" aria-label="Loading designs" />;
+  return (
+    <form className="st-quick-start" onSubmit={submit} data-clarity-mask="true">
+      <div className="st-qs-form">
+        <h1 data-clarity-unmask="true">Your wedding invitation, ready in a minute</h1>
+        <p className="st-muted" data-clarity-unmask="true">Type your names and see your card. Free to make and publish. No sign-up.</p>
+        <div className="st-qs-names">
+          <label>Bride's name<input value={bride} onChange={type(setBride)} autoComplete="off" maxLength={80} placeholder="Ananya" /></label>
+          <label>Groom's name<input value={groom} onChange={type(setGroom)} autoComplete="off" maxLength={80} placeholder="Kabir" /></label>
+        </div>
+        <label>Wedding date<input type="date" min={today} value={date} onChange={type(setDate)} /></label>
+      </div>
+      <div className="st-qs-preview">
+        <div className="st-phone" key={t.code}><InviteView invite={quickCard(t, palette, { bride, groom, date })} preview /></div>
+        <div className="st-qs-designs" data-clarity-unmask="true">
+          {picks.map((d) => {
+            const c = paletteOf(d.spec);
+            return <button key={d.code} type="button" className={d.code === t.code ? "on" : ""} style={{ background: c.deep, color: c.paper }} onClick={() => pick(d.code)}>{d.name}</button>;
+          })}
+          <button type="button" className="st-link" onClick={onBrowse}>All {templates.length} designs →</button>
+        </div>
+      </div>
+      <div className="st-qs-finish">
+        <label className="st-qs-phone">WhatsApp number <small className="st-muted">(optional: we'll send your card's link)</small>
+          <input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} placeholder="+91 98765 43210" /></label>
+      </div>
+      <div className="st-qs-go-bar">
+        <button className="st-primary st-qs-go" disabled={busy || !bride.trim() || !groom.trim()} data-clarity-unmask="true">
+          {busy ? "Opening your card…" : bride.trim() && groom.trim() ? "Make my card · free" : "Type both names to start"}
+        </button>
+        <p className="st-muted st-small" data-clarity-unmask="true">Made one here before? <button type="button" className="st-link" onClick={onSignIn}>Sign in</button></p>
+      </div>
+    </form>
+  );
+}

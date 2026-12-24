@@ -819,3 +819,27 @@ body:has(.st-stepbar) .st-help-fab { bottom: 92px; }
 .st-stepbar.st-stepbar-bare { background: transparent; box-shadow: none; padding: 0; }
 .st-stepbar-help { align-self: center; color: inherit; opacity: .8; }
 body:has(.st-stepbar) .st-help-fab { display: none; }
+
+/* ---- first screen: names first, their card live beside (below on phones) ---- */
+.st-quick-start { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "form preview" "finish preview" "go preview"; gap: 16px 36px; max-width: 980px; margin: 12px auto 40px; align-items: start; }
+.st-qs-form { grid-area: form; display: grid; gap: 12px; }
+.st-qs-form h1 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 850; letter-spacing: -0.02em; color: #fff; font-size: clamp(1.7rem, 4.5vw, 2.8rem); line-height: 1.05; margin: 0; }
+.st-qs-form p { margin: 0; }
+.st-quick-start label { display: grid; gap: 6px; font-weight: 600; }
+.st-quick-start input { font-size: 16px; padding: 12px; border-radius: 10px; }
+.st-qs-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.st-qs-preview { grid-area: preview; display: grid; gap: 12px; }
+.st-qs-preview .st-phone { height: 520px; overflow: auto; border-radius: 22px; }
+.st-qs-designs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.st-qs-designs button:not(.st-link) { border: 2px solid transparent; border-radius: 999px; padding: 7px 12px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.st-qs-designs button.on { border-color: #fff; box-shadow: 0 0 0 2px #7c3aed; }
+.st-qs-finish { grid-area: finish; }
+.st-qs-go-bar { grid-area: go; display: grid; gap: 10px; }
+.st-qs-go { padding: 15px; font-size: 1.05rem; }
+@media (max-width: 860px) {
+  .st-quick-start { grid-template-columns: 1fr; grid-template-areas: "form" "preview" "finish" "go"; margin-top: 4px; gap: 14px; }
+  .st-qs-preview .st-phone { height: 400px; }
+  .st-qs-go-bar { position: sticky; bottom: 0; z-index: 3; background: rgba(7, 8, 12, 0.97); padding: 10px 12px max(10px, env(safe-area-inset-bottom)); margin: 0 -12px; border-top: 1px solid var(--st-line); }
+  .st-qs-go-bar p { display: none; }
+  body:has(.st-quick-start) .st-help-fab { display: none; }
+}
