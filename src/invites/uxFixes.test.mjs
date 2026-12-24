@@ -23,8 +23,8 @@ test("unnamed drafts are told apart on the home list", () => {
   assert.match(studio, /i\.status === "DRAFT" && i\.updatedAt && `edited /);
 });
 
-test("one 'Add N details' box at a time on the publish step", () => {
-  assert.match(studio, /\{tab !== "publish" && <MissingList missing=\{missing\} goTo=\{goTo\} \/>\}/);
+test("one 'Add N details' box at a time on the publish step, and none over the card editor", () => {
+  assert.match(studio, /\{tab !== "publish" && !cardEdit && <MissingList missing=\{missing\} goTo=\{goTo\} \/>\}/);
 });
 
 test("a card that fails to load offers a retry instead of spinning forever", () => {
