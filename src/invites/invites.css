@@ -846,3 +846,12 @@ body:has(.st-stepbar) .st-help-fab { display: none; }
   .st-qs-go-bar p { display: none; }
   body:has(.st-quick-start) .st-help-fab { display: none; }
 }
+
+/* Tap the card to change it: each part of the preview opens its step (cardTap.js). */
+.st-tap-hint { margin: 0 0 8px; text-align: center; font-size: .85rem; font-weight: 600; color: #a78bfa; }
+.st-tap-edit [data-edit] { cursor: pointer; transition: outline-color .15s; outline: 2px dashed transparent; outline-offset: 3px; border-radius: 6px; }
+.st-tap-edit [data-edit]:hover { outline-color: rgba(167, 139, 250, .8); }
+.st-flash-field { animation: st-flash-field 1.6s ease-out; border-radius: 8px; }
+@keyframes st-flash-field { 0%, 40% { box-shadow: 0 0 0 3px #fbbf24; } 100% { box-shadow: 0 0 0 3px transparent; } }
+.st-private-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(52, 211, 153, .1); border: 1px solid rgba(52, 211, 153, .35); font-size: .9rem; }
+@media (max-width: 860px) { .st-preview.show .st-tap-hint { position: relative; z-index: 2; padding: 6px 0; margin: 0; } }

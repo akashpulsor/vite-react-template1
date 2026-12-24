@@ -53,18 +53,18 @@ function Particles({ motion, colour }) {
   );
 }
 
-function Countdown({ events, w }) {
+function Countdown({ events, w, ed }) {
   const next = events.map((e) => new Date(e.startsAt)).filter((d) => d > new Date()).sort((a, b) => a - b)[0];
   if (!next) return null;
   const days = Math.ceil((next - new Date()) / 86400000);
-  return <div className="inv-countdown"><strong>{days}</strong> {w.days}</div>;
+  return <div className="inv-countdown" {...ed("events")}><strong>{days}</strong> {w.days}</div>;
 }
 
-function Families({ invite, w }) {
+function Families({ invite, w, ed }) {
   const rows = [[invite.brideName, invite.brideFamily], [invite.groomName, invite.groomFamily]].filter(([, f]) => f?.length);
   if (!rows.length) return null;
   return (
-    <section className="inv-section inv-families">
+    <section className="inv-section inv-families" {...ed("family")}>
       <h3>{w.family}</h3>
       <div className="inv-family-grid">
         {rows.map(([name, fam], i) => (
@@ -179,14 +179,14 @@ function Rsvp({ invite, w, onRsvp, preview, recording = false }) {
   );
 }
 
-function Hero({ invite, layout, motif, colours, w, cover }) {
+function Hero({ invite, layout, motif, colours, w, cover, ed }) {
   const bride = firstName(invite.brideName) || "Bride";
   const groom = firstName(invite.groomName) || "Groom";
   const firstEvent = [...invite.events].sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))[0];
 
   if (layout === "poster") {
     return (
-      <header className="inv-hero inv-poster" style={cover ? { backgroundImage: `linear-gradient(to bottom, transparent 30%, ${colours.deep} 92%), url("${cover.replace(/"/g, "%22")}")` } : undefined}>
+      <header className="inv-hero inv-poster" {...ed("names")} style={cover ? { backgroundImage: `linear-gradient(to bottom, transparent 30%, ${colours.deep} 92%), url("${cover.replace(/"/g, "%22")}")` } : undefined}>
         <div className="inv-poster-tag">A DALAILLAMA WEDDING PRODUCTION</div>
         <h1>{bride} <em>&</em> {groom}</h1>
         {firstEvent && <div className="inv-poster-date">IN CINEMAS {fmtDate(firstEvent.startsAt).toUpperCase()}</div>}
@@ -198,8 +198,8 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
   }
   if (layout === "comic") {
     return (
-      <header className="inv-hero inv-comic">
-        <div className="inv-panel inv-pop">{cover ? <img src={cover} alt="" /> : <span className="inv-bubble">Once upon a time…</span>}</div>
+      <header className="inv-hero inv-comic" {...ed("names")}>
+        <div className="inv-panel inv-pop" {...ed(cover ? "photos" : "names")}>{cover ? <img src={cover} alt="" /> : <span className="inv-bubble">Once upon a time…</span>}</div>
         <div className="inv-panel inv-pop" style={{ animationDelay: ".2s" }}><span className="inv-bubble">{bride} met {groom}!</span></div>
         <div className="inv-panel inv-pop inv-panel-wide" style={{ animationDelay: ".4s" }}><h1>KA-BOOM! WE'RE GETTING MARRIED!</h1></div>
       </header>
@@ -207,7 +207,7 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
   }
   if (layout === "tv") {
     return (
-      <header className="inv-hero inv-tv">
+      <header className="inv-hero inv-tv" {...ed("names")}>
         <div className="inv-bars">{["#c0c0c0", "#c0c000", "#00c0c0", "#00c000", "#c000c0", "#c00000", "#0000c0"].map((c) => <i key={c} style={{ background: c }} />)}</div>
         <div className="inv-tv-screen">
           <small>विशेष प्रसारण · SPECIAL BROADCAST</small>
@@ -218,9 +218,9 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
     );
   }
   return (
-    <header className={`inv-hero inv-hero-${layout}`}>
+    <header className={`inv-hero inv-hero-${layout}`} {...ed("names")}>
       <Ornament motif={motif} colour={colours.accent} size={layout === "starry" ? 160 : 120} className="inv-hero-ornament" />
-      {cover && <div className="inv-cover" style={{ borderColor: colours.accent }}><img src={cover} alt={`${bride} and ${groom}`} /></div>}
+      {cover && <div className="inv-cover" {...ed("photos")} style={{ borderColor: colours.accent }}><img src={cover} alt={`${bride} and ${groom}`} /></div>}
       <p className="inv-kicker">{w.invite}</p>
       <h1 className="inv-names">
         <span>{bride}</span>
@@ -228,7 +228,7 @@ function Hero({ invite, layout, motif, colours, w, cover }) {
         <span>{groom}</span>
       </h1>
       <p className="inv-kicker">{w.request}</p>
-      {firstEvent && <p className="inv-hero-date">{fmtDate(firstEvent.startsAt)}{invite.weddingCity ? ` · ${invite.weddingCity}` : ""}</p>}
+      {firstEvent && <p className="inv-hero-date" {...ed("events")}>{fmtDate(firstEvent.startsAt)}{invite.weddingCity ? ` · ${invite.weddingCity}` : ""}</p>}
     </header>
   );
 }
@@ -363,8 +363,8 @@ function PetalShower({ colours }) {
 
 /** In the studio preview, a part shown with the sample couple's details (sampleFill.js): a red
  * tag says so, until the couple adds their own. Never on a real card: `samples` is preview-only. */
-function SampleTag({ text }) {
-  return <p className="inv-sample-tag">{text}</p>;
+function SampleTag({ text, ed, part }) {
+  return <p className="inv-sample-tag" {...ed(part)}>{text}</p>;
 }
 
 /** What the red tag over the top of the card says: the sample's names and/or photo are in it. */
@@ -405,6 +405,8 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
   const cover = invite.cover?.url || photos[0]?.url || null;
   const samples = preview ? invite.samples || [] : [];
   const heroSample = heroSampleText(samples);
+  // Studio preview only: each part says which step changes it, so a tap on the card opens that step (cardTap.js).
+  const ed = (part) => (preview ? { "data-edit": part } : {});
   const style = {
     "--inv-deep": colours.deep, "--inv-accent": colours.accent, "--inv-paper": colours.paper,
     "--inv-display": `"${fonts?.[0] || "Playfair Display"}", serif`, "--inv-body": `"${fonts?.[1] || "Lora"}", serif`,
@@ -419,8 +421,8 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
       {invite.music?.url && !recording && <CardMusic src={invite.music.url} preview={preview} />}
       {/* A guest's own link greets them by name. */}
       {invite.guest?.name && <p className="inv-dear">🙏 {invite.guest.name}{invite.guest.partySize > 1 ? ` +${invite.guest.partySize - 1}` : ""}</p>}
-      {heroSample && <SampleTag text={heroSample} />}
-      <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} />
+      {heroSample && <SampleTag text={heroSample} ed={ed} part="names" />}
+      <Hero invite={{ ...invite, events }} layout={layout} motif={spec.motif} colours={colours} w={w} cover={cover} ed={ed} />
       {/* The couple's invitation video, when they bought the card with one. */}
       {invite.video?.url && (
         <section className="inv-section inv-film">
@@ -428,23 +430,23 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
           <a className="inv-film-save" href={invite.video.url} download>Save the video</a>
         </section>
       )}
-      <Countdown events={events} w={w} />
+      <Countdown events={events} w={w} ed={ed} />
       {look.order.filter((k) => !look.hidden.includes(k)).map((k) => {
-        if (k === "story") return invite.story ? <section key={k} className="inv-section inv-story"><h3>{w.story}</h3><p>{invite.story}</p></section> : null;
+        if (k === "story") return invite.story ? <section key={k} className="inv-section inv-story" {...ed("story")}><h3>{w.story}</h3><p>{invite.story}</p></section> : null;
         if (k === "families") return layout !== "poster" ? (
-          <div key={k}>{samples.includes("families") && <SampleTag text="Sample family names · add yours" />}<Families invite={invite} w={w} /></div>
+          <div key={k}>{samples.includes("families") && <SampleTag text="Sample family names · add yours" ed={ed} part="family" />}<Families invite={invite} w={w} ed={ed} /></div>
         ) : null;
         if (k === "events") return events.length > 0 ? (
-          <section key={k} className="inv-section">
+          <section key={k} className="inv-section" {...ed("events")}>
             <h3>{w.events}</h3>
-            {samples.includes("events") && <SampleTag text="Sample functions · add yours" />}
+            {samples.includes("events") && <SampleTag text="Sample functions · add yours" ed={ed} part="events" />}
             <div className="inv-events">{events.map((e) => <EventCard key={e.id} e={e} w={w} layout={layout} />)}</div>
           </section>
         ) : null;
         if (k === "gallery") return photos.length > 1 ? (
-          <section key={k} className="inv-section">
+          <section key={k} className="inv-section" {...ed("photos")}>
             <h3>{w.gallery}</h3>
-            {samples.includes("photos") && <SampleTag text="Sample photos · add yours" />}
+            {samples.includes("photos") && <SampleTag text="Sample photos · add yours" ed={ed} part="photos" />}
             {photos.length >= 3
               ? <MemoryRoll photos={photos} />
               : <div className="inv-gallery">{photos.map((p) => <figure key={p.id}><img src={p.url} alt={p.caption || ""} loading="lazy" />{p.caption && <figcaption>{p.caption}</figcaption>}</figure>)}</div>}
@@ -454,7 +456,7 @@ export default function InviteView({ invite, onRsvp, preview = false, recording 
       })}
       {promote && <OurPromo promo={promoFor(invite.handle)} />}
       <footer className="inv-footer">
-        {invite.hashtag && <div className="inv-hashtag">#{invite.hashtag.replace(/^#/, "")}</div>}
+        {invite.hashtag && <div className="inv-hashtag" {...ed("hashtag")}>#{invite.hashtag.replace(/^#/, "")}</div>}
         {/* The sample sends people on to make their own; a couple's card just says where it's from. */}
         {invite.handle === "demo"
           ? <a className="inv-make-own" href="https://dalaillama.in/invite-studio" target="_top">Make one like this · free</a>

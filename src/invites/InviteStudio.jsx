@@ -15,6 +15,7 @@ import QuickStart from "./QuickStart.jsx";
 import { quickFill, quickLeadBody, startsAtOf } from "./quickStart.js";
 import CardVideoTab from "./CardVideoTab.jsx";
 import { inviteSignInUrl } from "./links.js";
+import { CARD_PARTS, cardPartOf, focusField } from "./cardTap.js";
 import "./invites.css";
 
 // dalaillama.in/invite-studio: the couple builds, shares and tracks their invitation themselves.
@@ -596,14 +597,14 @@ function CoupleTab({ inv, save, busy }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); saved.current = JSON.stringify(payload()); save(payload()); }} onBlur={saveIfChanged}>
       <div className="st-row">
-        <label>Bride's name<input value={f.brideName} onChange={set("brideName")} maxLength={80} /></label>
+        <label>Bride's name<input data-field="brideName" value={f.brideName} onChange={set("brideName")} maxLength={80} /></label>
         <label>Groom's name<input value={f.groomName} onChange={set("groomName")} maxLength={80} /></label>
       </div>
-      <FamilyRows label="Bride's family" rows={f.brideFamily} onChange={(v) => setF({ ...f, brideFamily: v })} />
-      <FamilyRows label="Groom's family" rows={f.groomFamily} onChange={(v) => setF({ ...f, groomFamily: v })} />
-      <label>Your story <small className="st-muted">(optional)</small><textarea rows={4} value={f.story} onChange={set("story")} maxLength={2000} /></label>
+      <div data-field="family"><FamilyRows label="Bride's family" rows={f.brideFamily} onChange={(v) => setF({ ...f, brideFamily: v })} />
+      <FamilyRows label="Groom's family" rows={f.groomFamily} onChange={(v) => setF({ ...f, groomFamily: v })} /></div>
+      <label>Your story <small className="st-muted">(optional)</small><textarea data-field="story" rows={4} value={f.story} onChange={set("story")} maxLength={2000} /></label>
       <div className="st-row">
-        <label>Hashtag<input value={f.hashtag} onChange={set("hashtag")} maxLength={60} placeholder="#PriyaKiRahul" /></label>
+        <label>Hashtag<input data-field="hashtag" value={f.hashtag} onChange={set("hashtag")} maxLength={60} placeholder="#PriyaKiRahul" /></label>
         <label>City<input value={f.weddingCity} onChange={set("weddingCity")} maxLength={60} /></label>
       </div>
       <button className="st-primary" disabled={busy}>Save</button>
@@ -725,7 +726,7 @@ function EventsTab({ inv, reload, run, busy }) {
         {inv.events.length > 1 && <li className="st-muted st-small">Guests see the functions in this order. Use ↑ ↓ to change it.</li>}
         {!inv.events.length && <li className="st-muted">No functions yet. Add Haldi, Mehndi, Sangeet, the wedding and the reception, each with its own date.</li>}
       </ul>
-      <form onSubmit={add} className="st-card">
+      <form onSubmit={add} className="st-card" data-field="event">
         <h3>Add a function</h3>
         <div className="st-row">
           <label>Type<select value={f.type} onChange={set("type")}>{EVENT_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
@@ -766,7 +767,7 @@ function PhotosTab({ inv, reload, run, busy, save }) {
         </div>
         <p className="st-muted st-small">Your journey together: up to {MAX_PHOTOS} of your own photos. {uploaded} of {MAX_PHOTOS} added.</p>
         <p className="st-muted st-small">Tap "Make hero picture" on the photo that should sit at the centre of your card (otherwise the first photo is used).</p>
-        <label className="st-drop">
+        <label className="st-drop" data-field="photos">
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { upload([...e.target.files]); e.target.value = ""; }} disabled={busy || !room} />
           {busy ? "Uploading…" : room ? `Choose photos (up to ${room} more; JPG, PNG or WebP, 10 MB each)` : `All ${MAX_PHOTOS} photos added. Delete one to add another.`}
         </label>
@@ -889,6 +890,7 @@ function GuestsTab({ inv, reload, run, busy, seeAs }) {
   }, false);
   return (
     <div>
+      <p className="st-private-note" data-clarity-unmask="true">🔒 Only you see this list. It never shows on the card: each guest sees just the invitation, with their own name if you send them their link.</p>
       <GuestAdder inv={inv} guests={guests} personal={personal} run={run} busy={busy} after={() => { load(); reload(); }} />
       <details className="st-card st-more st-groups">
         <summary>Groups: who's invited to which function <small className="st-muted">(optional; no groups = everyone to all)</small></summary>
@@ -1308,6 +1310,16 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
   }
   if (!inv) return <div className="inv-spinner" aria-label="Loading" />;
   const seeAs = (guest) => { setAsGuest(guest); setShowPreview(true); };
+  // A tap on the card (names, functions, photos…) opens the step that changes it, cursor in the field.
+  const editFromCard = (e) => {
+    const part = asGuest ? null : cardPartOf(e.target);
+    if (!part) return;
+    e.preventDefault();
+    studioStep("card_tap", { part });
+    const { tab: to, field } = CARD_PARTS[part];
+    goTo(to);
+    setTimeout(() => focusField(field), 80);
+  };
   const props = { inv, account, run, busy, reload, save, pricing, seeAs, onSignedIn };
   // A draft: publishing is free (signed up, with our stamp on the card), so say so from the first step.
   const unpublished = !inv.plan && inv.status !== "PUBLISHED";
@@ -1346,8 +1358,9 @@ function Editor({ id, fresh = false, account, templates, pricing, back, onSigned
       <div className={`st-preview${showPreview ? " show" : ""}`}>
         {tab !== "publish" && <MissingList missing={missing} goTo={goTo} />}
         {asGuest && <p className="st-as-guest">Seeing {asGuest.name}'s card <button className="st-link" onClick={() => setAsGuest(null)}>Back to everyone</button></p>}
+        {!asGuest && <p className="st-tap-hint" data-clarity-unmask="true">✏️ Tap anything on the card to change it</p>}
         <div className="st-phone-wrap">
-          <div className="st-phone"><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
+          <div className={`st-phone${asGuest ? "" : " st-tap-edit"}`} onClickCapture={editFromCard}><InviteView key={asGuest?.name || ""} invite={shown} preview /></div>
         </div>
       </div>
     </div>
