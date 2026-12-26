@@ -396,7 +396,7 @@ export default function WeddingInvite({ focus = "default" }) {
         <h2>Planning your invitation.</h2>
         <div className="crew-grid">
           {[
-            ["/blog/ai-bridal-video", "AI bridal video", "Turn your wedding into content: a 1-minute bridal or couple film from your phone photos, made in a day."],
+            ["/blog/ai-wedding-video", "AI wedding video and bridal video", "Turn your wedding into content: a 1-minute wedding, bridal or couple film from your phone photos, made in a day."],
             ["/blog/wedding-invitation-maker-india", "Wedding card makers compared", "Free and paid wedding card makers in India side by side, with what each costs."],
             ["/blog/wedding-invitation-website-with-rsvp", "Wedding invitation website with RSVP", "How RSVP works for an Indian wedding with many functions, and how you see who is coming."],
             ["/blog/digital-kankotri", "Digital kankotri", "What goes on a Gujarati kankotri, from the Ganesh blessing to the functions, and sending it on WhatsApp."],

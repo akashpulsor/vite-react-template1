@@ -56,15 +56,22 @@ test("posts read the same with Windows (CRLF) line endings, as a checkout on Win
   assert.ok(read("./index.js").includes('const raw = source.replace(/\\r\\n/g, "\\n");'));
 });
 
-test("the AI bridal video post is published, linked from the wedding and film pages, and sends couples to the film request", () => {
-  const post = read("./ai-bridal-video.md");
-  assert.match(read("./index.js"), /\.\/ai-bridal-video\.md\?raw/);
-  assert.match(read("../../public/sitemap.xml"), /https:\/\/dalaillama.in\/blog\/ai-bridal-video</);
-  assert.match(read("../pages/WeddingInvite.jsx"), /"\/blog\/ai-bridal-video"/);
-  assert.match(read("../pages/WeddingVideoGuide.jsx"), /href="\/blog\/ai-bridal-video"/);
+test("the AI wedding video post is published, linked from the wedding and film pages, and shows both sample films", async () => {
+  const post = read("./ai-wedding-video.md");
+  assert.match(read("./index.js"), /\.\/ai-wedding-video\.md\?raw/);
+  assert.match(read("../../public/sitemap.xml"), /https:\/\/dalaillama.in\/blog\/ai-wedding-video</);
+  assert.match(read("../pages/WeddingInvite.jsx"), /"\/blog\/ai-wedding-video"/);
+  assert.match(read("../pages/WeddingVideoGuide.jsx"), /href="\/blog\/ai-wedding-video"/);
   assert.match(post, /\]\(\/wedding-invitation-video\/ai-wedding-invitation-video\)/);
-  assert.match(post, /!\[[^\]]+\]\(\/wedding\/wedding-film-2\.webp\)/);
+  // The wedding film and the bridal film, each with a link to watch it.
+  assert.match(post, /\[Watch the wedding video\]\(\/wedding\/wedding-film-1\.mp4\)/);
+  assert.match(post, /\[Watch the bridal video\]\(\/wedding\/wedding-film-2\.mp4\)/);
   // The film's price is dated, so a reader can tell when it was right.
   for (const m of post.matchAll(/₹5,999/g)) assert.match(post.slice(m.index, m.index + 60), /as of \d{1,2} \w+ 20\d\d/);
   assert.doesNotMatch(post, /\*\*\[/, "a link inside bold renders as raw markdown");
+  // Its first address, live for an hour, sends people and search engines to the new one.
+  const worker = (await import("../worker.js")).default;
+  const res = await worker.fetch(new Request("https://dalaillama.in/blog/ai-bridal-video"), {}, { waitUntil() {} });
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get("location"), "https://dalaillama.in/blog/ai-wedding-video");
 });

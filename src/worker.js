@@ -13,6 +13,12 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // A post renamed after it went live keeps its old address working.
+    if (url.pathname === "/blog/ai-bridal-video") {
+      url.pathname = "/blog/ai-wedding-video";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === "/api/leads") {
       const context = { request, env, params: {}, waitUntil: ctx.waitUntil.bind(ctx) };
 

@@ -93,7 +93,7 @@ export default function WeddingVideoGuide({ slug }) {
           {others.map((g) => <li key={g.slug}><a href={weddingVideoGuidePath(g)}>{g.title}</a></li>)}
           <li><a href="/wedding-invitation-video">Wedding invitation card + video</a></li>
           <li><a href="/wedding-invitation-with-rsvp">Wedding invitation with RSVP</a></li>
-          <li><a href="/blog/ai-bridal-video">AI bridal video: turn your wedding into content</a></li>
+          <li><a href="/blog/ai-wedding-video">AI wedding video and bridal video: turn your wedding into content</a></li>
         </ul>
       </section>
     </article>

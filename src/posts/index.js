@@ -4,7 +4,7 @@ import digitalKankotri from "./digital-kankotri.md?raw";
 import marathiWedding from "./marathi-wedding-invitation-online.md?raw";
 import weddingEInvite from "./wedding-e-invite.md?raw";
 import weddingInvitationMaker from "./wedding-invitation-maker-india.md?raw";
-import aiBridalVideo from "./ai-bridal-video.md?raw";
+import aiWeddingVideo from "./ai-wedding-video.md?raw";
 import weddingVideoPhotos from "./wedding-invitation-video-with-photos.md?raw";
 import whatsappWedding from "./whatsapp-wedding-invitation.md?raw";
 import hindiWedding from "./hindi-wedding-invitation-online.md?raw";
@@ -57,7 +57,7 @@ import { serviceComparisonPosts } from "./serviceComparisonPosts.js";
 import { videoOperationsPosts } from "./videoOperationsPosts.js";
 
 const rawPosts = [
-  aiBridalVideo,
+  aiWeddingVideo,
   weddingInvitationMaker,
   weddingRsvp,
   digitalKankotri,
