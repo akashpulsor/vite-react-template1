@@ -58,3 +58,21 @@ test("the start button never sits greyed out: a missing name sends them to the e
   const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
   assert.match(css, /\.st-qs-form h1 \{ font-size: 1\.55rem; \}/);
 });
+
+test("once both names are typed, the hint points to Make my card and a tap on the card starts it", async () => {
+  const { quickCardTap, quickHint, namesDone } = await import("./quickStart.js");
+  assert.equal(namesDone({ bride: "Priya", groom: " " }), false);
+  assert.equal(quickHint({ bride: "Priya", groom: "" }), "✏️ Tap the card to write your names");
+  assert.match(quickHint({ bride: "Priya", groom: "Rahul" }), /^Looks good! Tap Make my card to continue/);
+  // Names done: any tap on the card goes on, even outside an editable part.
+  assert.equal(quickCardTap({ bride: "Priya", groom: "Rahul", part: null }), "start");
+  assert.equal(quickCardTap({ bride: "Priya", groom: "Rahul", part: "events" }), "start");
+  // Before that a tap fills the next field; taps outside a part do nothing.
+  assert.equal(quickCardTap({ bride: "", groom: "", part: "names" }), "bride");
+  assert.equal(quickCardTap({ bride: "Priya", groom: "", part: "names" }), "groom");
+  assert.equal(quickCardTap({ bride: "", groom: "", part: "events" }), "date");
+  assert.equal(quickCardTap({ bride: "", groom: "", part: null }), null);
+  const qs = readFileSync(new URL("./QuickStart.jsx", import.meta.url), "utf8");
+  assert.match(qs, /\{quickHint\(\{ bride, groom \}\)\}/);
+  assert.match(qs, /if \(action === "start"\) \{\s*if \(!busy\) onStart\(t, palette, \{ bride, groom, date, phone \}\);/);
+});

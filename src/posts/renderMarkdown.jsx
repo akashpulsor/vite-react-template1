@@ -90,8 +90,10 @@ function formatInline(text) {
   return parts.map((part, index) => {
     const linkMatch = part.match(/^\[([^\]]+?)\]\(([^)]+?)\)$/);
     if (linkMatch) {
+      // Other sites open in a new tab and pass no ranking (a post that compares makers links to them).
+      const external = /^https?:\/\//.test(linkMatch[2]);
       return (
-        <a key={index} href={linkMatch[2]}>
+        <a key={index} href={linkMatch[2]} {...(external ? { target: "_blank", rel: "nofollow noopener noreferrer" } : {})}>
           {linkMatch[1]}
         </a>
       );

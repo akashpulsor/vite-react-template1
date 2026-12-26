@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import InviteView from "./InviteView.jsx";
 import { paletteOf } from "./themes.jsx";
 import { studioStep } from "./funnel.js";
-import { featured, quickCard } from "./quickStart.js";
+import { featured, quickCard, quickCardTap, quickHint } from "./quickStart.js";
 import { cardPartOf } from "./cardTap.js";
 
 export default function QuickStart({ templates, busy, onStart, onBrowse, onSignIn }) {
@@ -39,13 +39,19 @@ export default function QuickStart({ templates, busy, onStart, onBrowse, onSignI
     }
     onStart(t, palette, { bride, groom, date, phone });
   };
-  // People tap the card itself to change it: the names or the date take them to that field.
+  // People tap the card itself. Before both names are in, a tap takes them to the field that part
+  // changes; after, the card is done and a tap goes on, as Make my card does.
   const editFromCard = (e) => {
     const part = cardPartOf(e.target);
-    if (!part) return;
+    const action = quickCardTap({ bride, groom, part });
+    if (!action) return;
     e.preventDefault();
-    studioStep("card_tap", { part, how: "quick" });
-    const field = part === "events" ? dateRef.current : bride.trim() && !groom.trim() ? groomRef.current : brideRef.current;
+    studioStep("card_tap", { part: part || "card", how: "quick" });
+    if (action === "start") {
+      if (!busy) onStart(t, palette, { bride, groom, date, phone });
+      return;
+    }
+    const field = { date: dateRef, groom: groomRef, bride: brideRef }[action].current;
     field?.scrollIntoView?.({ block: "center", behavior: "smooth" });
     field?.focus({ preventScroll: true });
   };
@@ -63,7 +69,7 @@ export default function QuickStart({ templates, busy, onStart, onBrowse, onSignI
         <label>Wedding date<input ref={dateRef} type="date" min={today} value={date} onChange={type(setDate)} /></label>
       </div>
       <div className="st-qs-preview">
-        <p className="st-tap-hint" data-clarity-unmask="true">✏️ Tap the card to write your names</p>
+        <p className="st-tap-hint" role="status" data-clarity-unmask="true">{quickHint({ bride, groom })}</p>
         <div className="st-phone st-tap-edit" key={t.code} onClickCapture={editFromCard}><InviteView invite={quickCard(t, palette, { bride, groom, date })} preview /></div>
         <div className="st-qs-designs" data-clarity-unmask="true">
           {picks.map((d) => {

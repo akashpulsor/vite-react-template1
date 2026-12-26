@@ -50,3 +50,19 @@ export function quickFill({ bride = "", groom = "" } = {}) {
   if (groom.trim()) body.groomName = groom.trim();
   return body;
 }
+
+/** Both names typed: the card is theirs and the next move is Make my card. */
+export const namesDone = ({ bride = "", groom = "" } = {}) => !!(bride.trim() && groom.trim());
+
+/** What a tap on the first screen's card does. With both names typed it starts the card (visitors
+ * tapped a finished card over and over, waiting for it to go on, and left); before that it puts the
+ * cursor in the field that part changes. Null: the tap landed outside an editable part. */
+export function quickCardTap({ bride = "", groom = "", part = null } = {}) {
+  if (namesDone({ bride, groom })) return "start";
+  if (!part) return null;
+  if (part === "events") return "date";
+  return bride.trim() ? "groom" : "bride";
+}
+
+/** The hint over the card: what to tap next. */
+export const quickHint = (names) => (namesDone(names) ? "Looks good! Tap Make my card to continue ↓" : "✏️ Tap the card to write your names");

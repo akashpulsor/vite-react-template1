@@ -396,6 +396,7 @@ export default function WeddingInvite({ focus = "default" }) {
         <h2>Planning your invitation.</h2>
         <div className="crew-grid">
           {[
+            ["/blog/wedding-invitation-maker-india", "Wedding card makers compared", "Free and paid wedding card makers in India side by side, with what each costs."],
             ["/blog/wedding-invitation-website-with-rsvp", "Wedding invitation website with RSVP", "How RSVP works for an Indian wedding with many functions, and how you see who is coming."],
             ["/blog/digital-kankotri", "Digital kankotri", "What goes on a Gujarati kankotri, from the Ganesh blessing to the functions, and sending it on WhatsApp."],
             ["/blog/marathi-wedding-invitation-online", "Marathi lagna patrika online", "The blessing, the akshata muhurta and every function, on a patrika guests open on their phone."],

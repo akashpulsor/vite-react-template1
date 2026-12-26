@@ -1491,7 +1491,8 @@ function formatInline(text) {
     .map((part) => {
       const linkMatch = part.match(/^\[([^\]]+?)\]\(([^)]+?)\)$/);
       if (linkMatch) {
-        return `<a href="${escapeAttribute(linkMatch[2])}">${escapeHtml(linkMatch[1])}</a>`;
+        const external = /^https?:\/\//.test(linkMatch[2]) ? ' target="_blank" rel="nofollow noopener noreferrer"' : "";
+        return `<a href="${escapeAttribute(linkMatch[2])}"${external}>${escapeHtml(linkMatch[1])}</a>`;
       }
       if (part.startsWith("**") && part.endsWith("**")) {
         return `<strong>${escapeHtml(part.slice(2, -2))}</strong>`;

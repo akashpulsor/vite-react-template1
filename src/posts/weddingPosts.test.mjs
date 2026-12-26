@@ -5,11 +5,13 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const WEDDING_POSTS = ["wedding-invitation-website-with-rsvp", "digital-kankotri", "marathi-wedding-invitation-online",
   "wedding-e-invite", "wedding-invitation-video-with-photos", "whatsapp-wedding-invitation", "hindi-wedding-invitation-online"];
+// Compares other makers, so it prints their prices (never ours) and links out to them.
+const COMPARISON = "wedding-invitation-maker-india";
 
 test("wedding guides send couples to the studio and never print a price that goes stale on 1 Jan", () => {
-  for (const slug of WEDDING_POSTS) {
-    const post = read(`./${slug}.md`);
-    assert.match(post, /\]\(\/invite-studio\)/, `${slug} links to the studio`);
+  for (const slug of [...WEDDING_POSTS, COMPARISON]) {
+    const post = read(`./${slug}.md`).replace(COMPARISON === slug ? /\|[^\n]*\|/g : /$^/, "");
+    assert.match(read(`./${slug}.md`), /\]\(\/invite-studio\)/, `${slug} links to the studio`);
     assert.doesNotMatch(post, /₹\s?\d/, `${slug} prints a price`);
     assert.doesNotMatch(post, /#request\)/, `${slug} still points at the old request form`);
   }
@@ -19,9 +21,37 @@ test("every wedding guide is published, listed in the sitemap and linked from th
   const index = read("./index.js");
   const sitemap = read("../../public/sitemap.xml");
   const page = read("../pages/WeddingInvite.jsx");
-  for (const slug of WEDDING_POSTS) {
+  for (const slug of [...WEDDING_POSTS, COMPARISON]) {
     assert.match(index, new RegExp(`\\./${slug}\\.md\\?raw`), `${slug} is imported`);
     assert.match(sitemap, new RegExp(`https://dalaillama.in/blog/${slug}<`), `${slug} is in the sitemap`);
     assert.match(page, new RegExp(`"/blog/${slug}"`), `${slug} is linked from the wedding page`);
   }
+});
+
+test("the makers comparison dates its prices, never prices Dalaillama, and stays on cards", () => {
+  const post = read(`./${COMPARISON}.md`);
+  assert.match(post, /checked on each maker's own website on \d{1,2} \w+ 20\d\d/);
+  for (const row of post.split("\n").filter((line) => line.startsWith("| [Dalaillama]"))) {
+    assert.doesNotMatch(row, /₹/, "our own price goes stale on 15 Jan; the studio shows it");
+  }
+  // A comparison of card makers, with Dalaillama first in each table; the wedding film has its own pages.
+  for (const table of post.split(/\n\| --- [^\n]*\n/).slice(1)) assert.match(table, /^\| \[Dalaillama\]/);
+  assert.doesNotMatch(post, /wedding film|ai-wedding-invitation-video|wedding-film-2/i);
+  const faq = post.slice(post.indexOf("## Frequently asked questions"));
+  assert.match(faq, /### Can I make a wedding card online for free\?/);
+});
+
+test("links to other sites open in a new tab and pass no ranking, in the app and the prerendered page", () => {
+  assert.match(read("./renderMarkdown.jsx"), /external \? \{ target: "_blank", rel: "nofollow noopener noreferrer" \}/);
+  assert.match(read("../../scripts/prerender-blog.mjs"), /target="_blank" rel="nofollow noopener noreferrer"/);
+});
+
+test("no wedding guide wraps a link in bold (the renderer would print the raw markdown)", () => {
+  for (const slug of [...WEDDING_POSTS, COMPARISON]) {
+    assert.doesNotMatch(read(`./${slug}.md`), /\*\*[^*\n]*\]\([^)]*\)[^*\n]*\*\*/, `${slug} has a link inside bold`);
+  }
+});
+
+test("posts read the same with Windows (CRLF) line endings, as a checkout on Windows gives them", () => {
+  assert.ok(read("./index.js").includes('const raw = source.replace(/\\r\\n/g, "\\n");'));
 });

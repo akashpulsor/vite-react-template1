@@ -58,10 +58,10 @@ test("the guest list says it stays private", () => {
   assert.match(studio, /Only you see this list\. It never shows on the card/);
 });
 
-test("on the first screen a tap on the card goes to the names or the date", () => {
+test("on the first screen a tap on the card goes to the names or the date until both names are in", () => {
   const quick = readFileSync(new URL("./QuickStart.jsx", import.meta.url), "utf8");
   assert.match(quick, /onClickCapture=\{editFromCard\}/);
-  assert.match(quick, /part === "events" \? dateRef\.current/);
+  assert.match(quick, /\{ date: dateRef, groom: groomRef, bride: brideRef \}\[action\]/);
   assert.match(quick, /ref=\{dateRef\}/);
 });
 

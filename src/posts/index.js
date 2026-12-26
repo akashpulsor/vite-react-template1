@@ -3,6 +3,7 @@ import weddingRsvp from "./wedding-invitation-website-with-rsvp.md?raw";
 import digitalKankotri from "./digital-kankotri.md?raw";
 import marathiWedding from "./marathi-wedding-invitation-online.md?raw";
 import weddingEInvite from "./wedding-e-invite.md?raw";
+import weddingInvitationMaker from "./wedding-invitation-maker-india.md?raw";
 import weddingVideoPhotos from "./wedding-invitation-video-with-photos.md?raw";
 import whatsappWedding from "./whatsapp-wedding-invitation.md?raw";
 import hindiWedding from "./hindi-wedding-invitation-online.md?raw";
@@ -55,6 +56,7 @@ import { serviceComparisonPosts } from "./serviceComparisonPosts.js";
 import { videoOperationsPosts } from "./videoOperationsPosts.js";
 
 const rawPosts = [
+  weddingInvitationMaker,
   weddingRsvp,
   digitalKankotri,
   marathiWedding,
@@ -124,7 +126,9 @@ export function getPostBySlug(slug) {
   return posts.find((post) => post.slug === slug);
 }
 
-function parsePost(raw) {
+function parsePost(source) {
+  // A checkout on Windows turns posts into CRLF; read them the same either way.
+  const raw = source.replace(/\r\n/g, "\n");
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const frontmatter = match ? parseFrontmatter(match[1]) : {};
   const body = match ? match[2].trim() : raw.trim();
