@@ -74,4 +74,6 @@ test("the AI wedding video post is published, linked from the wedding and film p
   const res = await worker.fetch(new Request("https://dalaillama.in/blog/ai-bridal-video"), {}, { waitUntil() {} });
   assert.equal(res.status, 301);
   assert.equal(res.headers.get("location"), "https://dalaillama.in/blog/ai-wedding-video");
+  // Static files are served before the worker, so the worker must see this path first.
+  assert.match(read("../../wrangler.toml"), /run_worker_first = \[[^\]]*"\/blog\/ai-bridal-video"/);
 });

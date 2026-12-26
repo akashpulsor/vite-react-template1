@@ -12,7 +12,7 @@ directory = "./dist"
 binding = "ASSETS"
 html_handling = "drop-trailing-slash"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/w/*"]
+run_worker_first = ["/api/*", "/w/*", "/blog/ai-bridal-video"]
 
 [vars]
 LEADS_ALLOWED_ORIGIN = "https://dalaillama.in"
