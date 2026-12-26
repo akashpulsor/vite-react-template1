@@ -55,3 +55,16 @@ test("no wedding guide wraps a link in bold (the renderer would print the raw ma
 test("posts read the same with Windows (CRLF) line endings, as a checkout on Windows gives them", () => {
   assert.ok(read("./index.js").includes('const raw = source.replace(/\\r\\n/g, "\\n");'));
 });
+
+test("the AI bridal video post is published, linked from the wedding and film pages, and sends couples to the film request", () => {
+  const post = read("./ai-bridal-video.md");
+  assert.match(read("./index.js"), /\.\/ai-bridal-video\.md\?raw/);
+  assert.match(read("../../public/sitemap.xml"), /https:\/\/dalaillama.in\/blog\/ai-bridal-video</);
+  assert.match(read("../pages/WeddingInvite.jsx"), /"\/blog\/ai-bridal-video"/);
+  assert.match(read("../pages/WeddingVideoGuide.jsx"), /href="\/blog\/ai-bridal-video"/);
+  assert.match(post, /\]\(\/wedding-invitation-video\/ai-wedding-invitation-video\)/);
+  assert.match(post, /!\[[^\]]+\]\(\/wedding\/wedding-film-2\.webp\)/);
+  // The film's price is dated, so a reader can tell when it was right.
+  for (const m of post.matchAll(/₹5,999/g)) assert.match(post.slice(m.index, m.index + 60), /as of \d{1,2} \w+ 20\d\d/);
+  assert.doesNotMatch(post, /\*\*\[/, "a link inside bold renders as raw markdown");
+});
