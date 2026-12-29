@@ -9,9 +9,15 @@ const YT_LENGTH = "[YouTube Help: Shorts up to 3 minutes](https://support.google
 const MEET_TRANSCRIPT = "[Google Meet Help: Use transcripts](https://support.google.com/meet/answer/12849897)";
 const MEET_RECORD = "[Google Meet Help: Record a video meeting](https://support.google.com/meet/answer/9308681)";
 const TEAMS_TRANSCRIPT = "[Microsoft Support: Live transcripts in Teams](https://support.microsoft.com/en-us/office/view-live-transcription-in-microsoft-teams-meetings-dc1a8f23-2e20-4684-885e-2152e06a4a8b)";
+const YT_DVR = "[YouTube Help: Turn on DVR on live streams](https://support.google.com/youtube/answer/9296823)";
+const OBS_RECORD = "[OBS Knowledge Base: Standard Recording Output Guide](https://obsproject.com/kb/standard-recording-output-guide)";
 const W3C_CAPTIONS = "[W3C WAI: Captions/Subtitles](https://www.w3.org/WAI/media/av/captions/)";
 
-const liveStream = `## The method in one look
+const liveStream = `## Live stream to Shorts: the quick answer
+
+To turn a live stream into Shorts, download the full replay (or record it locally while you stream), log every moment that makes sense to someone who was not watching live, pick the one with a clear problem and payoff, move its strongest line to the very start as the hook, cut out the waiting and chat reading, crop to 9:16, burn in captions and export at 1080 by 1920. One strong 30 to 60 second clip beats ten weak ones.
+
+## The method in one look
 
 Turning a live stream into a Short is five decisions, made in this order:
 
@@ -44,6 +50,11 @@ Two shortcuts exist, and both are worth knowing:
 
 - Viewers and you can make Clips of 5 to 60 seconds from a live stream, but only if the stream had DVR on; the clips appear once the stream ends and is uploaded as a video (${YT_CLIPS}). The Clips viewers make are a free map of what they found worth sharing.
 - Edit into a Short turns up to 60 seconds of your own public long-form video into a Short inside YouTube (${YT_EDIT}). It is fast, but you cannot crop two cameras into one vertical layout or fix the captions the way you can in an editor.
+
+Two settings before you go live make all of this easier:
+
+- Turn on DVR. It lets viewers pause, rewind and continue during the stream, and it is what makes viewer Clips possible (${YT_DVR}).
+- Record locally while you stream. OBS Studio can record at the same time as streaming (${OBS_RECORD}), which gives you a full-quality file without waiting for the platform's replay.
 
 For this example we download the replay and edit it properly.
 
@@ -137,9 +148,25 @@ Captions are not only for muted viewers. They are how people who are Deaf or har
 - Title it with the problem, not the stream name: "Bitter and sour coffee? Fix your grind".
 - In the description, link the full stream, so viewers who liked the answer can find the rest.
 
-## A second example: a gaming stream
+## What to consider before converting a livestream to vertical
 
-The same five steps work on a gaming stream; only the signals change.
+Check these before you cut, because each one can force a different clip choice:
+
+| Consider | Why it matters | What to do |
+| --- | --- | --- |
+| Does the moment stand alone? | New viewers did not see the previous hour | Pick moments with their own question and payoff |
+| Layout | A 16:9 stream with two cameras does not fit 9:16 | Choose stacked or switching crop per beat |
+| Rights | Music, game footage, guests and other people's streams may not be yours to post | Remove music you do not own; ask guests; only clip other creators with permission |
+| Length | Shorts can run up to 3 minutes, but stream moments drag | Cut waiting, chat reading and repeated points |
+| Sound | Stream audio mixes voice, music, alerts and game sound | Put the voice first; remove alerts |
+| Captions | Many viewers watch muted; captions are an accessibility need | Burn in captions and check names by ear |
+| Where it links back | A good clip creates interest in the full stream | Link the full replay in the description |
+
+## Other kinds of streams
+
+The same five steps work on every stream type; only the signals and the core reason change.
+
+### Gaming streams
 
 | Step | Gaming version |
 | --- | --- |
@@ -149,7 +176,25 @@ The same five steps work on a gaming stream; only the signals change.
 | Cut | 3 seconds of setup, the play, 2 seconds of reaction; cut everything after |
 | Crop | Gameplay full screen with the face cam in a small box, or face cam on top for reaction-led clips |
 
-## Common mistakes
+### Music and K-pop streams
+
+| Step | Music version |
+| --- | --- |
+| Log | Song changes, first notes of a well-known song, crowd or chat reactions, talk between songs |
+| Core reason | One complete moment: a chorus, a dance break, or a story about a song |
+| Hook | Start on the first line of the moment, with text naming the song or the moment |
+| Rights | Only clip streams you own or have permission to clip; music in a Short has its own rights |
+
+### Podcast and talk streams
+
+| Step | Talk version |
+| --- | --- |
+| Log | Clear opinions, disagreements, stories with an ending, answers to listener questions |
+| Core reason | One idea with its reason, stated in under a minute |
+| Hook | The most quotable sentence, moved to the front |
+| Crop | The speaker who is talking, switching on each change of speaker |
+
+## Common mistakes when repurposing livestreams
 
 - Starting the Short where the moment started in the stream, instead of with its best line.
 - Keeping "chat, what do you think?" pauses.

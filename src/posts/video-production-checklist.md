@@ -1,14 +1,31 @@
 ---
-title: "Video Production Checklist"
+title: "Video Production Checklist: Pre-Production, Shoot, Edit and Publish"
 slug: "video-production-checklist"
-description: "A complete video production checklist for pre-production, recording, editing, review, export, publishing, and archive."
+description: "A complete video production checklist for every stage: strategy, brief, pre-production, recording, editing, captions, sound, review, export, publishing and archive."
 keywords: ["video production checklist", "video checklist", "pre production checklist", "video editing checklist"]
 readingTime: "15 min"
 date: "July 7, 2026"
+updated: "December 29, 2026"
 relatedArticles: ["Video Production Workflow", "Video Editing Workflow", "What Is a Shot List?"]
 ---
 
-# Video Production Checklist
+# Video Production Checklist: Pre-Production, Shoot, Edit and Publish
+
+
+## Updated December 2026: the one-screen version
+
+Use this short version on the day; the full checklist follows.
+
+| Stage | Must be true before moving on |
+| --- | --- |
+| Pre-production | One-sentence goal, audience, brief, script or outline, shot list, people and location confirmed |
+| Recording | Every shot on the list captured, clean audio checked on headphones, backup copy made |
+| Editing | First cut matches the brief, nothing in it the viewer does not need |
+| Captions and sound | Captions burned in or uploaded and spelled correctly; voice clear over music |
+| Review | One named reviewer approved it, notes resolved |
+| Export and publish | Right resolution and aspect ratio for the platform, title and description written, source archived |
+
+Planning before recording is what pre-production means ([Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production)); everything after recording is post-production ([Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production)).
 
 ## Introduction
 
@@ -331,8 +348,24 @@ Audio playback before recording. Many problems come from assuming the microphone
 
 Yes. The final video is not complete until the correct version, captions, thumbnail, copy, and delivery location are ready.
 
+### What is a pre-production checklist?
+
+The part of the checklist you finish before recording: goal, audience, brief, script or outline, shot list, people, location, equipment and schedule.
+
+### Should captions be on the checklist?
+
+Yes. Captions are how people who are Deaf or hard of hearing follow a video, many viewers watch muted, and WCAG 2.2 requires captions for prerecorded video.
+
 ## How Dalaillama Can Help
 
 Dalaillama helps teams skip the hardest part of the short-form production checklist: turning existing footage into a finished Short. Send a video, podcast, webinar, interview, demo, or raw clip, and we handle moment selection, hook shaping, captions, crop, sound polish, QA, export, and delivery.
 
 For busy creators and teams, that means fewer checklist items to manage internally. You still control the source and goal. We handle the edit and return a ready-to-post vertical video.
+
+## Authority References
+
+- [Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production) and [Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production) define the planning and finishing stages the checklist follows.
+- [Wikipedia: Filmmaking](https://en.wikipedia.org/wiki/Filmmaking) lists the five stages of production.
+- [YouTube Help: Video resolution and aspect ratios](https://support.google.com/youtube/answer/6375112) gives recommended upload resolutions and aspect ratios.
+- [YouTube Help: Upload YouTube videos](https://support.google.com/youtube/answer/57407) covers the upload steps in YouTube Studio.
+- [WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) and [W3C WAI: Captions/Subtitles](https://www.w3.org/WAI/media/av/captions/) explain the caption requirement.

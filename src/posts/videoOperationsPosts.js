@@ -188,6 +188,41 @@ export const videoOperationsConfigs = [
   {
     title: "Content Repurposing Workflow: Turn Long Assets Into Short-Form Output",
     slug: "content-repurposing-workflow",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: repurposing a webinar, worked example
+
+One 45-minute webinar is the easiest source to start with, because it already has a structure: an intro, a few teaching sections, and questions. Here is what one recording can become:
+
+| Output | Taken from | Length | Job |
+| --- | --- | --- | --- |
+| 3 Shorts or Reels | The best answer in each teaching section | 30 to 60 seconds each | Reach new viewers |
+| 1 Q&A Short | The question most attendees asked | Under 60 seconds | Answer a real search question |
+| 1 YouTube upload | The full recording with chapters | 45 minutes | Depth for people who want it |
+| 1 blog post | The transcript, edited into a how-to | 800 to 1,500 words | Search traffic |
+| 1 email | The single most useful tip plus a link | Short | Bring back past attendees |
+
+**How to repurpose webinar recordings, step by step:**
+
+1. Download the recording and the transcript.
+2. Mark every moment that makes one point on its own; most webinars have five to ten.
+3. Pick the strongest three and cut each into a vertical clip with the best line first.
+4. Burn in captions; they are an accessibility requirement for prerecorded video ([WCAG 2.2](https://www.w3.org/TR/WCAG22/#captions-prerecorded)).
+5. Publish the full recording with chapters, and link it from every clip.
+6. Note which clips performed, and use that to plan the next webinar's topics.
+
+Shorts can be up to 3 minutes ([YouTube Help](https://support.google.com/youtube/answer/15424877)), and if the webinar is already a public video on your YouTube channel, Edit into a Short can turn up to 60 seconds of it into a Short ([YouTube Help: Edit into a Short](https://support.google.com/youtube/answer/12836917)).`,
+    faq: [
+      [`What is a content repurposing workflow?`, `A repeatable process for turning one long piece of content, such as a webinar, podcast or interview, into several smaller pieces for other channels, each with its own job.`],
+      [`How do you repurpose webinar recordings?`, `Download the recording and transcript, mark the moments that stand alone, cut the best ones into captioned vertical clips, publish the full recording with chapters, and link back to it from every clip.`],
+      [`How many clips should come from one webinar?`, `Start with three to five strong ones. More clips that repeat the same point compete with each other and perform worse.`],
+      [`Which content is best to repurpose?`, `Content that answers real questions and does not date quickly: tutorials, interviews, Q&A sessions and talks. Avoid content with outdated claims or unclear rights.`],
+    ],
+    extraReferences: [
+      { label: `YouTube Help: YouTube Shorts up to 3 minutes`, url: `https://support.google.com/youtube/answer/15424877`, note: `for the current Shorts length limit and square or vertical aspect ratio` },
+      { label: `YouTube Help: Edit into a Short`, url: `https://support.google.com/youtube/answer/12836917`, note: `for turning up to 60 seconds of your own public long-form video into a Short` },
+      { label: `WCAG 2.2: Success Criterion 1.2.2 Captions (Prerecorded)`, url: `https://www.w3.org/TR/WCAG22/#captions-prerecorded`, note: `for the accessibility rule that prerecorded video needs captions` },
+      { label: `W3C WAI: Captions/Subtitles`, url: `https://www.w3.org/WAI/media/av/captions/`, note: `for who captions serve` },
+    ],
     description: "A content repurposing workflow for turning podcasts, webinars, interviews, demos, courses, and events into short videos.",
     primaryKeyword: "content repurposing workflow",
     intent: "repurpose existing content into video assets",
@@ -720,6 +755,7 @@ function buildVideoOperationsPost(config) {
     ],
     readingTime: "7 min read",
     date: PUBLISHED_DATE,
+    updated: config.updated || "",
     body: buildBody(config),
     heroImage: HERO_IMAGE,
     heroImageAlt: `${config.title} workflow`,
@@ -743,7 +779,7 @@ ${config.angle}
 
 This guide is written for ${config.audience}. The practical goal is ${config.outcome}.
 
-## Workflow Fit
+${config.update ? `${config.update.trim()}\n\n` : ""}## Workflow Fit
 
 | Decision | Recommended direction |
 | --- | --- |
@@ -770,9 +806,9 @@ Good operations work keeps queues, owners, review states, source context, and de
 
 Dalaillama can help teams turn long or raw source video into short-form output by handling moment selection, vertical crop, captions, sound polish, QA, and export. For operations-heavy teams, the value is not only editing the clip. It is making the production handoff predictable: clear briefs, source context, review notes, delivery files, and platform-ready exports.
 
-## Credible References
+${config.faq ? `## FAQ\n\n${config.faq.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}\n\n` : ""}## Credible References
 
-${referencesFor(config).map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
+${[...referencesFor(config), ...(config.extraReferences || [])].map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
 
 ## Related Guides
 

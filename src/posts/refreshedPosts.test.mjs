@@ -85,3 +85,38 @@ test("the newsroom guide talks to the reader, not about our positioning, and cit
   assert.match(refs, /reutersinstitute\.politics\.ox\.ac\.uk/);
   assert.match(refs, /c2pa\.org/);
 });
+
+// Second batch (29 Dec): pages falling in Search Console refreshed, pages rising strengthened.
+const SECOND_BATCH = ["video-production-workflow", "video-production-checklist", "creator-production-workflow", "how-to-learn-video-editing",
+  "scaling-ai-video-production", "reduce-ai-video-production-cost", "storyboard-shorts-with-images", "lighting-shorts-with-images", "how-to-plan-a-youtube-short"];
+
+test("the second batch of written guides is dated, answers questions and cites sources", () => {
+  for (const slug of SECOND_BATCH) {
+    const post = read(`./${slug}.md`);
+    assert.match(frontmatter(post), new RegExp(`^updated: "${UPDATED}"$`, "m"), `${slug} is dated`);
+    const faq = post.indexOf("\n## FAQ\n");
+    assert.ok(faq > 0 && post.slice(faq).split("\n### ").length - 1 >= 4, `${slug} has an FAQ with at least four questions`);
+    const refs = post.slice(post.indexOf("## Authority References"));
+    assert.ok(post.includes("## Authority References") && externalLinks(refs).length >= 3, `${slug} cites at least three sources`);
+    assert.doesNotMatch(post, /\*\*\[/, `${slug} puts a link inside bold`);
+  }
+});
+
+test("generated pages that were falling carry a dated update, an FAQ and their sources", () => {
+  const pages = [
+    ...programmaticShortsPosts.filter((p) => ["turn-youtube-video-into-shorts", "turn-match-highlights-into-shorts"].includes(p.slug)),
+  ];
+  assert.equal(pages.length, 2);
+  for (const post of pages) {
+    assert.equal(post.updated, UPDATED);
+    assert.ok(post.body.includes("## Updated December 2026"));
+    assert.ok(post.body.indexOf("## FAQ") < post.body.indexOf("## Credible References"));
+    assert.match(post.body, /support\.google\.com\/youtube\/answer\/9783148/, `${post.slug} links YouTube's fair use page`);
+  }
+  for (const [file, slug] of [["./videoOperationsPosts.js", "content-repurposing-workflow"], ["./serviceComparisonPosts.js", "best-video-repurposing-tool"]]) {
+    const source = read(file);
+    assert.ok(source.includes(`slug: "${slug}",\n    updated: "${UPDATED}"`), `${slug} is dated`);
+    assert.match(source, /config\.faq \?/, `${file} renders an FAQ`);
+    assert.match(source, /updated: config\.updated \|\| ""/, `${file} passes the updated date through`);
+  }
+});

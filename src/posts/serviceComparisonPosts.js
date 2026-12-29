@@ -421,6 +421,39 @@ export const serviceComparisonConfigs = [
   {
     title: "Best Video Repurposing Tool: What to Compare Before You Choose",
     slug: "best-video-repurposing-tool",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: how to test repurposing tools yourself
+
+Rankings go out of date quickly, and every tool performs differently on different footage. The reliable way to choose is a short test on your own content:
+
+1. Pick three real sources: one talking-head video, one with screen share or slides, and one with two or more speakers.
+2. Run all three through each tool you are considering.
+3. Score the results with the table below.
+4. Pick the tool with the best total, not the one with the most features.
+
+| Test | What a good result looks like | Score 0 to 2 |
+| --- | --- | --- |
+| Clip choice | Clips make sense on their own and start on a strong line | |
+| Vertical crop | Faces and the important part of the screen stay in frame | |
+| Captions | Names and terms are correct, timing matches the voice | |
+| Speakers | The crop follows whoever is talking | |
+| Edit control | You can change the start, end and crop easily | |
+| Export | 9:16 at full resolution, no watermark on the plan you would buy | |
+| Time to a postable clip | Minutes, not an hour of fixing | |
+
+A tool that scores well on clip choice and captions saves the most time; crop and export problems are quicker to fix by hand.`,
+    faq: [
+      [`What is the most recommended video repurposing software?`, `There is no single best tool for everyone. The best one is the tool that produces postable clips from your kind of footage with the least fixing. Test two or three on the same three real videos and compare.`],
+      [`What should a video repurposing tool do?`, `Find moments that stand alone, crop them to vertical, caption them accurately, let you adjust the edit, and export at full resolution for each platform.`],
+      [`Are free video repurposing tools good enough?`, `They are good for testing. Check the free plan for watermarks, export resolution and monthly limits before you rely on it.`],
+      [`Should I use a tool or a repurposing service?`, `Use a tool if you want control and have time to review every clip. Use a service if you want finished clips back without managing the edit.`],
+    ],
+    extraReferences: [
+      { label: `YouTube Help: YouTube Shorts up to 3 minutes`, url: `https://support.google.com/youtube/answer/15424877`, note: `for the current Shorts length limit and square or vertical aspect ratio` },
+      { label: `YouTube Help: Edit into a Short`, url: `https://support.google.com/youtube/answer/12836917`, note: `for turning up to 60 seconds of your own public long-form video into a Short` },
+      { label: `WCAG 2.2: Success Criterion 1.2.2 Captions (Prerecorded)`, url: `https://www.w3.org/TR/WCAG22/#captions-prerecorded`, note: `for the accessibility rule that prerecorded video needs captions` },
+      { label: `Wikipedia: Post-production`, url: `https://en.wikipedia.org/wiki/Post-production`, note: `for the finishing stages a repurposed clip still goes through` },
+    ],
     description: "A buyer guide to choosing the best video repurposing tool for long videos, podcasts, webinars, captions, reframing, and review.",
     primaryKeyword: "best video repurposing tool",
     intent: "compare tools for repurposing long video",
@@ -639,6 +672,7 @@ function buildServicePost(config) {
     ],
     readingTime: "7 min read",
     date: PUBLISHED_DATE,
+    updated: config.updated || "",
     body: buildBody(config),
     heroImage: HERO_IMAGE,
     heroImageAlt: `${config.title} evaluation workflow`,
@@ -662,7 +696,7 @@ When a buyer compares options for ${config.primaryKeyword}, they are usually clo
 
 This guide is for ${config.audience}. Use it to compare fit, quality checks, turnaround, ownership, and the handoff between tool output and final video.
 
-## Best Fit
+${config.update ? `${config.update.trim()}\n\n` : ""}## Best Fit
 
 | Decision | Recommendation |
 | --- | --- |
@@ -689,9 +723,9 @@ These guardrails keep the buying decision grounded in real production work. The 
 
 Dalaillama is best suited when you already have source footage and want a finished short-form video back without managing the timeline yourself. The service can help with moment selection, hook shaping, vertical crop, captions, audio polish, QA, and export. If you want self-serve editing control, a tool may fit better; if you want handled output, managed editing is the stronger path.
 
-## Credible References
+${config.faq ? `## FAQ\n\n${config.faq.map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}\n\n` : ""}## Credible References
 
-${referencesFor(config).map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
+${[...referencesFor(config), ...(config.extraReferences || [])].map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
 
 ## Related Guides
 

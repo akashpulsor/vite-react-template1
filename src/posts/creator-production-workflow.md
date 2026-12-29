@@ -1,10 +1,11 @@
 ---
-title: "The Solo Creator Production Workflow"
+title: "Production Workflow for Solo Creators: Plan, Shoot, Edit and Publish Alone"
 slug: "creator-production-workflow"
-description: "A practical creator production workflow for solo creators: idea, hook, script, shot list, lighting, sound, review, polish, and export."
+description: "A simple production workflow for solo creators: separate planning, shooting, editing and publishing into passes so one person can make better videos without burning out."
 keywords: ["creator production workflow", "solo creator workflow", "youtube shorts workflow", "creator studio workflow"]
 readingTime: "8 min"
 date: "June 4, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Minimal black and white infographic of solo creator production workflow: idea, hook, shot list, lighting, sound, shoot, review, polish, export. White background."
   comparison: "Comparison of chaotic solo creator workflow versus structured production workflow. Minimal editorial black and white diagram."
@@ -13,7 +14,7 @@ imagePrompts:
 relatedArticles: ["How to Plan a YouTube Short in 15 Minutes", "What Is a Shot List?", "How to Review Footage Before Editing"]
 ---
 
-# The Solo Creator Production Workflow
+# Production Workflow for Solo Creators: Plan, Shoot, Edit and Publish Alone
 
 ![Solo creator production workflow framework](/blog/creator-production-workflow/framework.webp)
 
@@ -28,6 +29,19 @@ Most workflow problems are role problems.
 You are trying to edit while writing. You are trying to shoot while discovering the idea. You are trying to polish footage before checking whether the story works.
 
 The workflow should separate the thinking.
+
+
+## Updated December 2026: the five stages, for one person
+
+Professional productions split work into five stages ([Wikipedia: Filmmaking](https://en.wikipedia.org/wiki/Filmmaking)). A solo creator does all five, so the trick is to do them in separate sessions instead of all at once:
+
+| Stage | Solo creator session | Output |
+| --- | --- | --- |
+| Development | 10 minutes: pick one idea and one viewer | A one-line promise |
+| Pre-production | 15 minutes: beats and shot list | A list of shots to record |
+| Production | One recording session | Every shot on the list |
+| Post-production | One editing session, then a break, then a review pass | A finished cut with captions |
+| Distribution | 10 minutes: title, description, post | A published video and a note of what to try next |
 
 ## A creator production workflow that stays simple
 
@@ -189,10 +203,36 @@ A good workflow keeps the speed and removes the confusion.
 
 We built Dalaillama Creator Studio around this observation: the creator does not need a big team, but the work still needs producer thinking, hook thinking, shot thinking, lighting thinking, sound thinking, editor thinking, and final polish.
 
+## FAQ
+
+### What is a production workflow?
+
+The ordered set of steps that takes a video from idea to published file: planning, recording, editing, review and publishing, with a clear output at each step.
+
+### How can a solo creator make videos faster?
+
+Batch the same kind of work: plan several videos in one session, record them in one session, and edit in another. Switching between planning, filming and editing every few minutes is what makes solo production slow.
+
+### What should a solo creator plan before filming?
+
+The promise of the video in one sentence, the beats, and a shot list. That is enough to record everything you need in one session.
+
+### Do solo creators need a review step?
+
+Yes. Watch the cut once after a break, on a phone, with sound off and then on. It catches most mistakes a second person would.
+
+### How long should a production workflow take for a Short?
+
+With practice, a simple talking Short can be planned in 15 minutes, recorded in under an hour and edited in an hour or two. The first ones take longer.
+
 ## Authority References
 
 - [YouTube Help: Get started creating YouTube Shorts](https://support.google.com/youtube/answer/10059070) gives the official platform context for short-form video creation and upload.
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) is a practical production reference for editing, color, audio, and post-production roles.
+- [Wikipedia: Filmmaking](https://en.wikipedia.org/wiki/Filmmaking) describes the five stages of production.
+- [Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production) defines planning before recording.
+- [Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production) defines everything after recording.
+- [WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) is the caption requirement for prerecorded video.
 
 ## Related Articles
 

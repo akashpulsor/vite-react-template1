@@ -1,14 +1,30 @@
 ---
-title: "Video Production Workflow"
+title: "Video Production Workflow: The 5 Stages, Step by Step"
 slug: "video-production-workflow"
-description: "A complete video production workflow for planning, recording, reviewing, editing, approving, and delivering short-form and long-form video."
+description: "A video production workflow in five stages (development, pre-production, production, post-production, distribution) and ten practical steps, with owners, checks and a template."
 keywords: ["video production workflow", "video production process", "video workflow", "short-form video workflow"]
 readingTime: "15 min"
 date: "July 7, 2026"
+updated: "December 29, 2026"
 relatedArticles: ["Video Operations Guide", "The Solo Creator Production Workflow", "Video Review Workflow: Build a Review System That Actually Moves"]
 ---
 
-# Video Production Workflow
+# Video Production Workflow: The 5 Stages, Step by Step
+
+
+## Updated December 2026: the workflow in one table
+
+| Stage | What happens | In this guide |
+| --- | --- | --- |
+| Development | Decide what the video is for and who it serves | Steps 1 and 2 |
+| Pre-production | Plan the structure, script, shots, people and locations | Steps 3 and 4 |
+| Production | Record the footage and sound | Step 5 |
+| Post-production | Organize, edit, caption, sound, color, review | Steps 6 to 9 |
+| Distribution | Export, publish, measure and archive | Step 10 |
+
+These five stages are the standard way filmmaking is described ([Wikipedia: Filmmaking](https://en.wikipedia.org/wiki/Filmmaking)); a video workflow is the same shape at a smaller scale.
+
+If your team only fixes one thing, fix the handoffs between stages: a brief that is complete before planning starts, a shot list that is complete before recording, and a single named reviewer before export.
 
 ## Introduction
 
@@ -305,8 +321,24 @@ Separate review types. Ask for structure feedback before polish, accuracy feedba
 
 Start with one viewer promise, choose one strong source moment, create a clear hook, crop for mobile, add accurate captions, review meaning, then export platform-ready versions.
 
+### What are the 5 stages of video production?
+
+Development, pre-production, production, post-production and distribution. Development decides why the video exists, pre-production plans it, production records it, post-production edits and finishes it, and distribution publishes and measures it.
+
+### What is the difference between pre-production and post-production?
+
+Pre-production is all the planning before recording: brief, script, shot list, people and locations. Post-production is everything after recording: organizing footage, editing, sound, captions, color and review.
+
 ## How Dalaillama Can Help
 
 Dalaillama helps when you already have source footage and need finished short-form output without managing the whole timeline yourself. You can send a video, podcast, webinar, interview, demo, lecture, or raw clip, and we turn it into a focused vertical Short with hook, pacing, captions, crop, sound polish, QA, and delivery-ready export.
 
 For teams, the value is speed without losing review. You do not need to build a full editing department for every short-form asset. Send the source, explain the goal, and get a finished Short back with the decisions handled.
+
+## Authority References
+
+- [Wikipedia: Filmmaking](https://en.wikipedia.org/wiki/Filmmaking) describes the five stages of production used in this guide.
+- [Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production) and [Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production) define the planning and finishing stages.
+- [Wikipedia: Video production](https://en.wikipedia.org/wiki/Video_production) gives the general definition of video production.
+- [YouTube Help: Video resolution and aspect ratios](https://support.google.com/youtube/answer/6375112) lists recommended upload resolutions and aspect ratios.
+- [WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) is the caption requirement for prerecorded video.

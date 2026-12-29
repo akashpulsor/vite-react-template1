@@ -1,16 +1,17 @@
 ---
-title: "How to Storyboard Shorts With Images"
+title: "How to Storyboard a Short With Images: A 7-Shot Example and Template"
 slug: "storyboard-shorts-with-images"
-description: "A practical image-based storyboard breakdown for a 30-second Short about a bored, low-energy woman who decides to exercise and feels recharged."
+description: "Storyboard a YouTube Short with images: a 7-shot example from hook to payoff, what each frame must show, and a template you can copy for your own vertical video."
 keywords: ["storyboard shorts with images", "shorts storyboard example", "youtube short storyboard images", "exercise short storyboard", "visual storyboard"]
 readingTime: "9 min"
 date: "June 19, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Image-based storyboard sequence for a 30-second vertical Short about a tired woman becoming energized through exercise."
 relatedArticles: ["Why Making Something Meaningful Is Hard", "How to DP Shorts With Images", "How to Light Shorts With Images"]
 ---
 
-# How to Storyboard Shorts With Images
+# How to Storyboard a Short With Images: A 7-Shot Example and Template
 
 A good Short storyboard does not start with pretty frames.
 
@@ -27,6 +28,11 @@ If you are planning your own Short, keep three layers connected:
 - **Lighting plan:** How does the scene stay readable, energetic, and consistent?
 
 For the broader method, pair this example with [Why Making Something Meaningful Is Hard](/blog/meaningful-short-video-ai), [How to DP Shorts With Images](/blog/dp-shorts-with-images), and [How to Light Shorts With Images](/blog/lighting-shorts-with-images).
+
+
+## Updated December 2026: what a storyboard is for
+
+A storyboard is a sequence of simple images that shows a video shot by shot before it is filmed ([Wikipedia: Storyboard](https://en.wikipedia.org/wiki/Storyboard)). For a Short it answers three questions per frame: what the viewer sees, what changes, and why this shot is next. Shorts can now run up to 3 minutes ([YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)), but this example still tells its story in seven frames, because each frame should earn its place.
 
 ## Build the Short around one emotional spine
 
@@ -212,11 +218,36 @@ The storyboard says what the viewer must see. The DP plan turns that into blocki
 
 When those three layers agree, shooting becomes calmer. You are not inventing the video while recording. You are executing the clearest version you already planned.
 
+## FAQ
+
+### What is a storyboard for a Short?
+
+A sequence of images, one per shot, that shows what the viewer sees and in what order before you record. It turns an idea into a shot list you can film.
+
+### How many frames should a Short storyboard have?
+
+One per shot. A 30 to 60 second Short usually has five to ten. This example uses seven.
+
+### Do I need to draw to make a storyboard?
+
+No. Stick figures, phone photos of a rehearsal, or AI-generated reference images all work. The frame only has to make the shot clear.
+
+### What is the difference between a storyboard and a shot list?
+
+A storyboard shows what each shot looks like. A shot list describes what to record and how: framing, action, audio and order. They work best together.
+
+### Should a storyboard be vertical for Shorts?
+
+Yes. Draw or generate frames in 9:16 so you see the real composition, including where captions and on-screen buttons will sit.
+
 ## Authority References
 
 - [YouTube Help: Get started creating YouTube Shorts](https://support.google.com/youtube/answer/10059070) gives the platform context for storyboard decisions in vertical short-form video.
 - [Adobe Learn: Premiere Pro](https://www.adobe.com/learn/premiere-pro) helps connect storyboard beats to timeline editing and post-production.
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) supports the article's connection between storyboard, DP choices, lighting, edit, color, and sound.
+- [Wikipedia: Storyboard](https://en.wikipedia.org/wiki/Storyboard) defines storyboards and how they are used.
+- [Wikipedia: Shot (filmmaking)](https://en.wikipedia.org/wiki/Shot_(filmmaking)) defines the shot, the unit each frame represents.
+- [YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) gives the current Shorts length and aspect ratio.
 
 ## Related Articles
 

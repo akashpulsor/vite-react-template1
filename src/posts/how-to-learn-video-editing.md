@@ -1,16 +1,17 @@
 ---
-title: "How to Learn Video Editing: A Practical Roadmap for Beginners"
+title: "How to Learn Video Editing: A 30-Day Roadmap for Beginners"
 slug: "how-to-learn-video-editing"
-description: "A beginner-friendly roadmap for learning video editing: what to practice first, what skills matter, where to learn, and which resources help with editing, YouTube growth, Shorts, audio, captions, and publishing."
+description: "A beginner roadmap for learning video editing: what to practice first, which skills matter, free places to learn, beginner projects and a 30-day plan."
 keywords: ["how to learn video editing", "learn video editing", "video editing roadmap", "beginner video editing", "short form video editing"]
 readingTime: "8 min"
 date: "June 24, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Beginner video editing roadmap showing source footage, timeline, cuts, audio, captions, color, export, and publishing. Clean editorial infographic."
 relatedArticles: ["Short-Form Video Editing: How to Hold Attention", "Reel Patterns Worth Editing", "How to Write Better Hooks for YouTube Shorts"]
 ---
 
-# How to Learn Video Editing: A Practical Roadmap for Beginners
+# How to Learn Video Editing: A 30-Day Roadmap for Beginners
 
 Learning video editing is not about memorizing every button inside Premiere Pro, DaVinci Resolve, Final Cut Pro, or CapCut.
 
@@ -19,6 +20,17 @@ The real skill is learning how to turn raw footage into a clear viewing experien
 That means you need to understand story, timing, sound, captions, pacing, structure, platform behavior, and export settings. Software matters, but software is only the workshop. Editing judgment is the craft.
 
 This roadmap is for beginners who want to learn video editing in a practical way, especially for YouTube videos, YouTube Shorts, Instagram Reels, TikToks, LinkedIn clips, interviews, podcasts, product demos, and creator content.
+
+
+## Updated December 2026: what changed for beginners
+
+| Change | What it means while you learn |
+| --- | --- |
+| YouTube Shorts can now be up to 3 minutes ([YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)) | Practice longer vertical edits, not only 30-second clips |
+| Shorts and Reels are vertical; long YouTube videos are mostly 16:9 ([YouTube Help: Video resolution and aspect ratios](https://support.google.com/youtube/answer/6375112)) | Learn to edit and export both aspect ratios |
+| Captions are expected | Learn captioning early; they are an accessibility requirement for prerecorded video ([WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded)) |
+
+Editing is one part of post-production, which covers everything after recording: editing, sound, color, effects and captions ([Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production)).
 
 ## Step 1: Learn what editing is actually for
 
@@ -299,6 +311,35 @@ Do not wait until you know every effect.
 Start with one clip. Cut it. Caption it. Fix the audio. Export it. Watch it on your phone. Then make it better.
 
 That loop is where editing skill grows.
+
+## FAQ
+
+### How long does it take to learn video editing?
+
+You can learn the basics of one editor in a few weeks of regular practice. Getting good at pacing and storytelling takes months of editing real projects and studying what keeps viewers watching.
+
+### What is the best video editing software for beginners?
+
+Any editor you will open every day. Pick one, learn its timeline, cuts, audio and captions, and stay with it for at least a month before switching.
+
+### Can I learn video editing for free?
+
+Yes. Several editors have free versions, and their makers publish training material, for example Blackmagic Design's DaVinci Resolve training. Free practice footage is your own phone footage.
+
+### What should I edit first as a beginner?
+
+A one-minute video of something you filmed yourself: one idea, a clear start, the boring parts cut out, captions and clean sound.
+
+### Is video editing hard to learn?
+
+The software is the easy part. The hard part is deciding what to cut, which is why practicing on real footage matters more than watching tutorials.
+
+## Authority References
+
+- [Wikipedia: Post-production](https://en.wikipedia.org/wiki/Post-production) explains where editing fits in production.
+- [Blackmagic Design: DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) is official training for one widely used editor.
+- [YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) and [YouTube Help: Video resolution and aspect ratios](https://support.google.com/youtube/answer/6375112) give the current Shorts length and aspect ratios.
+- [WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) is the caption requirement for prerecorded video.
 
 ## Related Articles
 

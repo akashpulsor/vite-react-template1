@@ -38,6 +38,41 @@ const referenceLibrary = {
     url: "https://support.google.com/youtube/answer/12836917",
     note: "for turning up to 60 seconds of your own public long-form video into a Short",
   },
+  youtubeDvr: {
+    label: "YouTube Help: Turn on DVR on live streams",
+    url: "https://support.google.com/youtube/answer/9296823",
+    note: "for letting viewers pause and rewind during a stream, which viewer Clips depend on",
+  },
+  youtubeArchive: {
+    label: "YouTube Help: Archive live streams",
+    url: "https://support.google.com/youtube/answer/6247592",
+    note: "for which live streams YouTube keeps as replays",
+  },
+  youtubeClips: {
+    label: "YouTube Help: Clips",
+    url: "https://support.google.com/youtube/answer/10332730",
+    note: "for 5 to 60 second clips from videos and live streams",
+  },
+  obsRecording: {
+    label: "OBS Knowledge Base: Standard Recording Output Guide",
+    url: "https://obsproject.com/kb/standard-recording-output-guide",
+    note: "for recording locally at the same time as streaming",
+  },
+  youtubeClips: {
+    label: "YouTube Help: Clips",
+    url: "https://support.google.com/youtube/answer/10332730",
+    note: "for 5 to 60 second clips that link back to the original video",
+  },
+  youtubeFairUse: {
+    label: "YouTube Help: Fair use on YouTube",
+    url: "https://support.google.com/youtube/answer/9783148",
+    note: "for how fair use is decided case by case",
+  },
+  youtubeLicenses: {
+    label: "YouTube Help: License types on YouTube",
+    url: "https://support.google.com/youtube/answer/2797468",
+    note: "for the standard YouTube and Creative Commons licenses",
+  },
   wcagCaptions: {
     label: "WCAG 2.2: Success Criterion 1.2.2 Captions (Prerecorded)",
     url: "https://www.w3.org/TR/WCAG22/#captions-prerecorded",
@@ -209,9 +244,35 @@ export const sourceToShortsConfigs = [
   {
     source: "YouTube Video",
     slug: "turn-youtube-video-into-shorts",
-    title: "Turn YouTube Video into Shorts: Repurpose Without Duplicating the Whole Video",
-    description: "A practical guide to turning existing YouTube videos into Shorts using chapters, comments, captions, and rights-safe edits.",
+    title: "How to Turn a YouTube Video Into Shorts (Your Own or Someone Else's)",
+    description: "Turn a YouTube video into Shorts: use Edit into a Short for up to 60 seconds, or cut, crop and caption it yourself up to 3 minutes. Plus the rules for other people's videos.",
     primaryKeyword: "turn YouTube video into shorts",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: the fastest ways to turn a YouTube video into a Short
+
+| Option | What it does | Limits | Source |
+| --- | --- | --- | --- |
+| Edit into a Short (inside YouTube) | Pick part of your own long video and publish it as a Short | Up to 60 seconds, from your own public long-form video | [YouTube Help: Edit into a Short](https://support.google.com/youtube/answer/12836917) |
+| Edit in your own editor | Download your video, cut, crop to 9:16, caption, upload as a Short | Shorts can run up to 3 minutes, square or vertical | [YouTube Help](https://support.google.com/youtube/answer/15424877) |
+| Clips | Share a 5 to 60 second piece of a video, which links back to the original | A Clip is not a Short; the owner of the source video can convert a Clip into a Short | [YouTube Help: Clips](https://support.google.com/youtube/answer/10332730) |
+
+**How to turn your YouTube video into a Short, step by step:**
+
+1. Open the long video and find one moment that makes sense on its own: a tip, an answer, a reveal or a strong opinion.
+2. Note its start and end time; aim for one complete point.
+3. For a quick Short, use Edit into a Short and select up to 60 seconds. For a better one, download the video and edit it yourself.
+4. Move the strongest line to the very start as the hook.
+5. Crop to 9:16 around the speaker or the action, and burn in captions.
+6. Upload as a Short and link the full video so viewers can watch the rest.
+
+Using someone else's video is different: you need permission or a license, and fair use is decided case by case ([YouTube Help: Fair use on YouTube](https://support.google.com/youtube/answer/9783148)).`,
+    faq: [
+      [`Can I turn my own YouTube video into a Short?`, `Yes. YouTube's Edit into a Short tool turns up to 60 seconds of your own public long-form video into a Short. For more control over crop, captions and length, edit the clip yourself and upload it as a Short.`],
+      [`How long can a Short made from a YouTube video be?`, `Shorts can be up to 3 minutes. The built-in Edit into a Short tool selects up to 60 seconds; editing it yourself lets you go longer.`],
+      [`Can I make Shorts from other people's YouTube videos?`, `Only with permission or a license, unless your use qualifies as fair use, which courts decide case by case. Reposting someone else's clip with captions is not automatically fair use.`],
+      [`What is the difference between a YouTube Clip and a Short?`, `A Clip is a 5 to 60 second share of an existing video that links back to it. A Short is its own vertical video in the Shorts feed.`],
+      [`Do Shorts made from long videos need captions?`, `Yes. Many viewers watch muted, and captions are part of the accessibility standard for prerecorded video (WCAG 2.2).`],
+    ],
     audience: "YouTubers, channel managers, editors, and creator teams",
     searchIntent: "repurpose a published YouTube video into Shorts",
     distinction: "A YouTube-to-Shorts edit should create a new entry point into the main video. The Short needs its own hook and payoff instead of feeling like a resized trailer.",
@@ -235,7 +296,7 @@ export const sourceToShortsConfigs = [
       "Do not hide the source context when the clip includes third-party material.",
       "Avoid turning every chapter into a Short if several chapters target the same query.",
     ],
-    references: ["youtubeShorts", "w3cMedia"],
+    references: ["youtubeShorts", "w3cMedia", "youtubeShortsLength", "youtubeEditIntoShort", "youtubeClips", "youtubeFairUse", "wcagCaptions"],
     related: ["turn-podcast-into-shorts", "turn-live-stream-into-shorts", "youtube-shorts-hooks"],
     funnel: "MOFU",
     businessIntent: "youtube repurposing order",
@@ -810,7 +871,7 @@ export const sourceToShortsConfigs = [
       "Avoid showing private chat, donations, or user data if not intended.",
       "Do not leave in technical artifacts that make the clip feel unfinished.",
     ],
-    references: ["youtubeShorts", "youtubeShortsLength", "youtubeEditIntoShort", "wcagCaptions", "w3cMedia", "ffmpegDocs"],
+    references: ["youtubeShorts", "youtubeShortsLength", "youtubeEditIntoShort", "youtubeClips", "youtubeDvr", "youtubeArchive", "obsRecording", "wcagCaptions", "w3cMedia", "ffmpegDocs"],
     related: ["turn-youtube-video-into-shorts", "turn-event-recording-into-shorts", "reel-patterns-worth-editing"],
     funnel: "MOFU",
     businessIntent: "live stream clip editing",
@@ -825,6 +886,8 @@ export const sourceToShortsConfigs = [
 
 People are actively searching for this workflow. Google Keyword Planner (average monthly searches worldwide, December 2025 to November 2026) shows "shorts editing" at 3,600, "ai video clipper" at 1,900, "highlight clips" at 480, "clip twitch stream" at 90 and "clip youtube live stream" at 70.`,
     faq: [
+      [`What should I consider when converting a livestream into vertical Shorts?`, `Whether the moment makes sense without the rest of the stream, how two cameras fit a 9:16 frame, whether you own the music, game footage and guest appearances, how much waiting to cut, and whether captions are burned in. The table "What to consider before converting a livestream to vertical" above covers each one.`],
+      [`What are common mistakes when repurposing livestream content into Shorts?`, `Starting where the moment started instead of with its best line, keeping chat-reading pauses, leaving alerts and overlays on screen, posting clips that need the stream for context, and cutting too many weak clips instead of one or two strong ones.`],
       [`Can I turn my YouTube live stream into a Short inside YouTube?`, `YouTube's Edit into a Short lets you take up to 60 seconds of a public long-form video you uploaded and turn it into a Short. YouTube's help page does not say whether every stream archive qualifies, so check the Remix option on your replay; if it is not there, download the replay and cut the clip in an editor.`],
       [`How long should a live stream Short be?`, `Shorts can now run up to 3 minutes, but most stream clips work best between 20 and 60 seconds: long enough for the moment and its reaction, short enough that nothing drags.`],
       [`How do I find the best moments in a long stream?`, `Use stream markers you dropped live, chat spikes, your own notes and the moments viewers clipped or commented on. Then watch those timestamps and keep only moments that make sense without the rest of the stream.`],
@@ -869,9 +932,36 @@ People are actively searching for this workflow. Google Keyword Planner (average
   {
     source: "Match Highlights",
     slug: "turn-match-highlights-into-shorts",
-    title: "Turn Match Highlights into Shorts: Sports Clips That Tell the Play Clearly",
-    description: "A match-highlights-to-Shorts workflow for turning key plays, goals, rallies, and turning points into vertical clips.",
+    title: "How to Turn Match Highlights Into Shorts: Rights, Cropping and the Perfect Clip",
+    description: "Turn match highlights into vertical Shorts: check footage rights first, then pick one play, crop to 9:16, add the score and caption it. Updated December 2026.",
     primaryKeyword: "turn match highlights into shorts",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: rights first, then the play
+
+Sports footage is one of the most tightly licensed kinds of video. Before clipping a match, know which of these you are in:
+
+| Your situation | What you can do |
+| --- | --- |
+| You filmed it (your club, your school, your own match) | Clip freely, with consent from people clearly shown, especially minors |
+| You are a club, league or broadcaster with the rights | Clip under your own rights and rules |
+| It is someone else's broadcast | You need a license or permission; fair use is decided case by case and is not a safe default ([YouTube Help: Fair use on YouTube](https://support.google.com/youtube/answer/9783148)) |
+
+Content uploaded under a Creative Commons license on YouTube can be reused with attribution, which is a different thing from the standard YouTube license ([YouTube Help: License types on YouTube](https://support.google.com/youtube/answer/2797468)).
+
+**How a good highlight Short is built:**
+
+1. Pick one play with a clear setup, action and result.
+2. Start one or two seconds before the decisive action, not at the kickoff of the move.
+3. Show the result, then a short reaction, then stop.
+4. Crop to 9:16 around the ball and the players involved; use a replay or slow-motion only if it explains the play.
+5. Add on-screen text with the score and minute, so the clip makes sense on its own.
+6. Shorts can run up to 3 minutes ([YouTube Help](https://support.google.com/youtube/answer/15424877)), but a single play rarely needs more than 30 seconds.`,
+    faq: [
+      [`Can I post sports highlights on YouTube Shorts?`, `You can post highlights you own or have permission to use. Clips from someone else's broadcast need a license or permission; fair use is decided case by case and should not be assumed.`],
+      [`How long should a sports highlight Short be?`, `Usually 10 to 30 seconds for one play: a second or two of setup, the play, the result and a short reaction.`],
+      [`How do I crop a wide match shot to vertical?`, `Follow the ball and the players involved in the play, keeping the action in the centre third of the frame. Re-center on each cut rather than panning slowly across the whole pitch.`],
+      [`Should highlight Shorts have captions or on-screen text?`, `Yes. Add the score, minute and players, and caption any commentary. Many viewers watch muted.`],
+    ],
     audience: "sports publishers, teams, leagues, creators, and broadcasters",
     searchIntent: "repurpose match highlights into short-form sports clips",
     distinction: "A match highlight Short needs sequence, stakes, and rights discipline. The viewer should know what happened, why it mattered, and who owns the footage.",
@@ -895,7 +985,7 @@ People are actively searching for this workflow. Google Keyword Planner (average
       "Avoid misleading edits that remove fouls, VAR, umpire calls, or sequence context.",
       "Keep scoreboard and player identification accurate.",
     ],
-    references: ["youtubeShorts", "w3cMedia", "ffmpegDocs"],
+    references: ["youtubeShorts", "w3cMedia", "ffmpegDocs", "youtubeShortsLength", "youtubeFairUse", "youtubeLicenses", "wcagCaptions"],
     related: ["turn-sports-interview-into-shorts", "turn-live-stream-into-shorts", "turn-news-broadcast-into-shorts"],
     funnel: "BOFU",
     businessIntent: "sports highlight editing",

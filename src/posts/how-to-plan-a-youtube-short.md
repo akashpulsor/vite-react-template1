@@ -1,10 +1,11 @@
 ---
-title: "How to Plan a YouTube Short in 15 Minutes"
+title: "How to Plan a YouTube Short in 15 Minutes (Step-by-Step Template)"
 slug: "how-to-plan-a-youtube-short"
-description: "A practical 15 minute method for how to plan a youtube short before you shoot, with a hook, beats, shots, sound, and a simple checklist."
+description: "Plan a YouTube Short in 15 minutes: pick the change the viewer gets, write the hook, turn it into beats and a shot list, with a complete worked example."
 keywords: ["how to plan a youtube short", "youtube shorts planning", "short video workflow", "creator shot plan"]
 readingTime: "7 min"
 date: "June 4, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Minimal black and white infographic showing a 15 minute YouTube Short planning framework: idea, viewer, hook, beats, shots, sound, checklist. Editorial design, white background, simple lines, Linear-inspired typography, no people."
   comparison: "Minimal black and white comparison diagram showing bad short planning as a messy pile and good short planning as a simple sequence of five boxes. White background, no gradients, no stock photos."
@@ -13,7 +14,7 @@ imagePrompts:
 relatedArticles: ["How to Write Better Hooks for YouTube Shorts", "How to Storyboard a YouTube Short", "The Solo Creator Production Workflow"]
 ---
 
-# How to Plan a YouTube Short in 15 Minutes
+# How to Plan a YouTube Short in 15 Minutes (Step-by-Step Template)
 
 ![15 minute YouTube Short planning framework](/blog/how-to-plan-a-youtube-short/framework.webp)
 
@@ -32,6 +33,18 @@ Sometimes it does.
 Usually the edit reveals the real problem: the short never had a point.
 
 The purpose of a 15 minute plan is not to make the video perfect. It is to remove the obvious mistakes before they become footage.
+
+
+## Updated December 2026: the 15-minute plan at a glance
+
+| Minutes | Decide | Output |
+| --- | --- | --- |
+| 0 to 3 | The change: what the viewer knows or can do after watching | One sentence |
+| 3 to 6 | The hook: first line and first frame | One line plus one image idea |
+| 6 to 10 | The beats: three to five moments from problem to payoff | A numbered list |
+| 10 to 15 | The shots: what to record for each beat | A shot list |
+
+Shorts can now be up to 3 minutes ([YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)), so planning the length matters: the plan tells you how long the Short needs to be, not the limit. Planning before recording is pre-production ([Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production)).
 
 ## How to plan a YouTube Short without making it complicated
 
@@ -203,10 +216,36 @@ The viewer enters with one question and leaves with one useful answer.
 
 We built Dalaillama Creator Studio around this observation: creators do not just need help generating ideas. They need help thinking through the hook, shot plan, lighting, sound, and review before they spend energy shooting the wrong thing.
 
+## FAQ
+
+### How do you plan a YouTube Short?
+
+Decide the one change the viewer gets, write a hook that promises it, break it into three to five beats, then list the shots for each beat. This takes about 15 minutes.
+
+### How long should a YouTube Short be?
+
+As long as the idea needs, up to 3 minutes. Many strong Shorts are 20 to 60 seconds because they make one point and stop.
+
+### Should I script a YouTube Short?
+
+Script the hook and the last line word for word. Bullet points are usually enough for the middle.
+
+### Can I turn part of a long video into a Short instead?
+
+Yes. YouTube's Edit into a Short tool turns up to 60 seconds of your own public long-form video into a Short.
+
+### Do Shorts need captions?
+
+Yes. Many viewers watch muted, and captions are an accessibility requirement for prerecorded video under WCAG 2.2.
+
 ## Authority References
 
 - [YouTube Help: Get started creating YouTube Shorts](https://support.google.com/youtube/answer/10059070) gives the platform context for planning vertical short-form videos.
 - [W3C WAI: Making Audio and Video Media Accessible](https://www.w3.org/WAI/media/av/) is useful when planning captions, transcripts, and sound notes before shooting.
+- [YouTube Help: Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) gives the current Shorts length and aspect ratio.
+- [YouTube Help: Edit into a Short](https://support.google.com/youtube/answer/12836917) explains turning part of a long video into a Short.
+- [Wikipedia: Pre-production](https://en.wikipedia.org/wiki/Pre-production) defines planning before recording.
+- [WCAG 2.2, 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) is the caption requirement for prerecorded video.
 
 ## Related Articles
 

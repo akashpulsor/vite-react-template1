@@ -1,16 +1,17 @@
 ---
-title: "How to Light Shorts With Images"
+title: "How to Light Shorts: A Shot-by-Shot Lighting Plan With Images"
 slug: "lighting-shorts-with-images"
-description: "A practical lighting plan breakdown for a 30-second vertical Short, using key light, fill, rim, negative fill, diffusion, and consistency images."
+description: "How to light a YouTube Short shot by shot: key light, fill, rim, practicals and contrast for vertical video, with images and a checklist you can reuse."
 keywords: ["light shorts with images", "lighting plan shorts", "short video lighting", "creator lighting setup", "vertical video lighting"]
 readingTime: "8 min"
 date: "June 19, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Lighting planning sheets for a 30-second vertical Short about a tired woman becoming energized through exercise."
 relatedArticles: ["Why Making Something Meaningful Is Hard", "How to Storyboard Shorts With Images", "How to DP Shorts With Images"]
 ---
 
-# How to Light Shorts With Images
+# How to Light Shorts: A Shot-by-Shot Lighting Plan With Images
 
 Lighting for a Short is not just brightness.
 
@@ -19,6 +20,16 @@ It is mood control.
 In this example, Maya begins bored, tired, and low on energy. She decides to exercise, pushes through a 30-second workout, and ends feeling charged. The lighting has to support that shift while staying believable inside one home location.
 
 Use this with [How to Storyboard Shorts With Images](/blog/storyboard-shorts-with-images), [How to DP Shorts With Images](/blog/dp-shorts-with-images), and the creator case study [Why Making Something Meaningful Is Hard](/blog/meaningful-short-video-ai). The storyboard decides what the viewer understands. The DP plan decides how the camera sees it. The lighting plan decides how the frame feels.
+
+
+## Updated December 2026: the two rules behind every shot below
+
+| Rule | What it means | Source |
+| --- | --- | --- |
+| Key, fill and back light each have one job | Key shapes the face from about 30 to 45 degrees; fill softens shadows; back light separates the subject from the background | [Wikipedia: Three-point lighting](https://en.wikipedia.org/wiki/Three-point_lighting) |
+| Distance changes brightness fast | Twice the distance from the light gives a quarter of the light | [Wikipedia: Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law) |
+
+Every shot in this plan is one of those two rules applied: move the key, add or remove fill, or change the distance.
 
 ## What a lighting sheet should decide
 
@@ -182,11 +193,31 @@ Use this before shooting:
 
 Lighting is not there to make the Short look expensive. It is there to make the story state visible.
 
+## FAQ
+
+### How do you light a YouTube Short?
+
+Start with one soft key light about 30 to 45 degrees to the side and a little above eye level, add a fill or bounce for the shadow side, and keep the background darker than the face. Change the setup per shot only when the story needs it.
+
+### Is a ring light good for Shorts?
+
+A ring light gives flat, even light that is easy for talking-head Shorts. A key light from the side gives more shape and mood. Use the ring light when speed matters more than look.
+
+### Can I light a Short with natural light?
+
+Yes. Face a window at an angle and use a white surface on the other side as fill. Record in one session, because window light changes through the day.
+
+### Why does vertical video need different lighting?
+
+The frame is tall and narrow, so more of the background above and below the subject is visible. Control the background brightness so it does not pull attention from the face.
+
 ## Authority References
 
 - [Adobe Premiere: basic color correction options](https://helpx.adobe.com/premiere/desktop/correct-color/color-correction-fundamentals/basic-color-correction-options.html) supports the article's connection between lighting, exposure, and post-production color.
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) includes professional color and editing training that reinforces why lighting consistency matters.
 - [Apple Support: Record a video with your iPhone camera](https://support.apple.com/guide/iphone/record-a-video-iph61f49e4bb/ios) is relevant for creators locking exposure and recording phone footage.
+- [Wikipedia: Three-point lighting](https://en.wikipedia.org/wiki/Three-point_lighting) explains key, fill and back light placement.
+- [Wikipedia: Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law) explains why light distance changes brightness so quickly.
 
 ## Related Articles
 
