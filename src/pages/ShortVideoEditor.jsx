@@ -108,7 +108,7 @@ const resourceLinks = [
     body: "How to identify the quiet, useful, tense, or transformational moments inside longer recordings.",
   },
   {
-    title: "How to Write Better Hooks for YouTube Shorts",
+    title: "YouTube Shorts Hooks: 12 Examples and a Simple Formula for the First Line",
     href: "/blog/youtube-shorts-hooks",
     body: "Hook patterns for creators who want viewers to understand the point before they scroll away.",
   },

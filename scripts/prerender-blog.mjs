@@ -441,6 +441,7 @@ function parsePost(raw) {
     keywords: frontmatter.keywords || [],
     readingTime: frontmatter.readingTime || "",
     date: frontmatter.date || "",
+    updated: frontmatter.updated || "",
     body: stripLeadingH1(fullBody),
     heroImage: frontmatter.ogImage || image?.src || DEFAULT_SOCIAL_IMAGE,
     heroImageAlt: frontmatter.ogImageAlt || image?.alt || title,
@@ -739,7 +740,7 @@ function postSeo(post) {
         description: post.description,
         image: [absoluteUrl(post.heroImage)],
         datePublished: published,
-        dateModified: published,
+        dateModified: isoDate(post.updated) || published,
         author: {
           "@type": "Organization",
           name: "Dalaillama",
@@ -1283,7 +1284,7 @@ function renderPost(post) {
   return `
     <article class="page essay-page">
       <p class="back-link"><a href="/">Back to home</a></p>
-      <p class="kicker">${escapeHtml(post.date)}</p>
+      <p class="kicker">${escapeHtml(post.updated ? `Updated ${post.updated}` : post.date)}</p>
       <h1>${escapeHtml(post.title)}</h1>
       <div class="post-body">${renderMarkdown(post.body)}</div>
       <p class="back-link"><a href="/blog">Back to blogs & case studies</a></p>
@@ -1394,7 +1395,7 @@ function buildSitemap(allPosts) {
     },
     ...allPosts.map((post) => ({
       loc: `/blog/${post.slug}`,
-      lastmod: isoDate(post.date) || CURRENT_LASTMOD,
+      lastmod: isoDate(post.updated) || isoDate(post.date) || CURRENT_LASTMOD,
       changefreq: "monthly",
       priority: post.slug.startsWith("turn-") ? "0.8" : "0.7",
     })),
@@ -1439,6 +1440,16 @@ function renderMarkdown(markdown) {
 
       if (isTable(block)) return renderTable(block);
 
+      if (isOrderedList(block)) {
+        return `
+          <ol class="plain-list">
+            ${block
+              .split("\n")
+              .map((item) => `<li>${formatInline(item.replace(/^\d+\.\s+/, ""))}</li>`)
+              .join("")}
+          </ol>`;
+      }
+
       if (block.startsWith("- ")) {
         return `
           <ul class="plain-list">
@@ -1452,6 +1463,10 @@ function renderMarkdown(markdown) {
       return `<p>${formatInline(block.replace(/\n/g, " "))}</p>`;
     })
     .join("");
+}
+
+function isOrderedList(block) {
+  return block.split("\n").every((line) => /^\d+\.\s+/.test(line));
 }
 
 function renderTable(block) {

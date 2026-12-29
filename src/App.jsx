@@ -516,7 +516,7 @@ function articleStructuredData(post, path, image) {
       description: post.description || "",
       image: [absoluteUrl(image)],
       datePublished: published,
-      dateModified: published,
+      dateModified: isoDate(post.updated) || published,
       author: {
         "@type": "Organization",
         name: "Dalaillama",

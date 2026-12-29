@@ -1,10 +1,11 @@
 ---
-title: "How to Review Footage Before Editing"
+title: "How to Review Footage Before Editing: A Checklist for Creators"
 slug: "review-footage-before-editing"
-description: "A practical way to review footage before editing so you catch missing shots, weak sound, continuity problems, and pacing issues early."
+description: "A footage review checklist for creators: catch missing shots, bad sound and continuity problems before you edit, build a selects folder, and save hours in the timeline."
 keywords: ["review footage before editing", "footage review checklist", "creator editing workflow", "video review"]
 readingTime: "7 min"
 date: "June 4, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Minimal black and white infographic for reviewing footage before editing: story, shots, sound, continuity, selects. White background, editorial."
   comparison: "Good vs bad footage review comparison showing random importing versus structured selects. Simple black and white diagram."
@@ -13,7 +14,7 @@ imagePrompts:
 relatedArticles: ["What Is a Shot List?", "How to Make Phone Footage Look Professional", "The Solo Creator Production Workflow"]
 ---
 
-# How to Review Footage Before Editing
+# How to Review Footage Before Editing: A Checklist for Creators
 
 ![Footage review framework](/blog/review-footage-before-editing/framework.webp)
 
@@ -24,6 +25,20 @@ Editing is not where you want to find out that the audio is unusable, the close-
 By then the room is gone. The light is gone. Your energy is gone.
 
 Footage review is the bridge between shooting and editing. It is not glamorous, but it is one of the most useful habits a creator can build.
+
+
+## Updated December 2026: what to check, in order
+
+Run this pass once, in this order, before you open a timeline:
+
+| Check | What you are looking for | Fix before editing |
+| --- | --- | --- |
+| Story | Does every planned beat exist on camera? | List missing shots and reshoot or rewrite |
+| Sound | Clipping, noise, room echo, mic rub | Mark takes with clean audio; flag ones that need dialogue repair |
+| Picture | Focus, exposure, white balance, shake | Drop unusable takes now, not mid-edit |
+| Continuity | Props, hair, light and position between takes | Note which takes can cut together |
+| Captions | Words a viewer must read on mute | Note names and terms to spell correctly; captions are required for accessible prerecorded media ([WCAG 2.2, Success Criterion 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded)) |
+| Format | Vertical or square framing for Shorts, up to 3 minutes ([YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)) | Flag shots that will not survive a 9:16 crop |
 
 ## Review footage before editing with a checklist
 
@@ -163,11 +178,35 @@ You are not polishing yet. You are deciding what the footage can honestly become
 
 We built Dalaillama Creator Studio around this kind of review thinking: plan the shot, record it, inspect it, then polish from a clear understanding of what the footage actually contains.
 
+## FAQ
+
+### What is footage review?
+
+Footage review is watching and logging everything you recorded before editing: marking the best takes, noting problems and confirming every story beat was captured.
+
+### How long should footage review take?
+
+Plan on watching the footage at least once at normal speed, plus time for notes. Skipping it usually costs more time later, when a missing shot surfaces halfway through the edit.
+
+### What is a selects folder?
+
+A selects folder (or selects bin) holds only the takes you plan to use. Editing from selects instead of every clip keeps the timeline fast and the decisions clear.
+
+### Should I review footage on my phone or a big screen?
+
+Do a first pass on a large screen with headphones to catch focus and sound problems, then check key shots on a phone, because that is where most Shorts are watched.
+
+### What should I do if a key shot is missing?
+
+Decide early: reshoot it, cover it with b-roll or a screen recording, or rewrite the line that needed it. Deciding before the edit is cheaper than patching it at the end.
+
 ## Authority References
 
 - [Adobe Learn: Premiere Pro](https://www.adobe.com/learn/premiere-pro) is a practical editing reference for organizing, reviewing, and shaping footage in a professional workflow.
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) supports the article's edit-review focus across trim, color, sound, and final polish.
 - [W3C WAI: Making Audio and Video Media Accessible](https://www.w3.org/WAI/media/av/) is relevant when reviewing whether voice, captions, and media accessibility are strong enough before editing.
+- [WCAG 2.2, Success Criterion 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) defines the caption requirement checked in the review table.
+- [YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) gives the current Shorts length and aspect ratio rules.
 
 ## Related Articles
 

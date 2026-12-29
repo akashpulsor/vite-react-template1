@@ -1,3 +1,4 @@
+import { shortsTutorials } from "./shortsTutorials.js";
 const PUBLISHED_DATE = "July 1, 2026";
 const HERO_IMAGE = "/blog/reddit-shorts-editing-workflow/shorts-editing-workflow.png";
 
@@ -18,14 +19,29 @@ const referenceLibrary = {
     note: "for recording, captions, Drive storage, and participant consent context",
   },
   microsoftTeams: {
-    label: "Microsoft Support: Start, stop, and find meeting recordings in Teams",
-    url: "https://support.microsoft.com/en-US/teams/meetings/start-stop-and-find-meeting-recordings-in-microsoft-teams",
+    label: "Microsoft Support: Start, stop, and find meeting recordings in Microsoft Teams",
+    url: "https://support.microsoft.com/en-us/office/record-a-meeting-in-teams-34dfbe7f-b07d-4a27-b4c6-de62f1348c24",
     note: "for Teams recording, transcript, OneDrive, and SharePoint details",
   },
   zoomSupport: {
     label: "Zoom Support",
     url: "https://support.zoom.com/hc/en",
     note: "for current Zoom recording and account permission documentation",
+  },
+  youtubeShortsLength: {
+    label: "YouTube Help: YouTube Shorts up to 3 minutes",
+    url: "https://support.google.com/youtube/answer/15424877",
+    note: "for the current Shorts length limit and square or vertical aspect ratio",
+  },
+  youtubeEditIntoShort: {
+    label: "YouTube Help: Edit into a Short",
+    url: "https://support.google.com/youtube/answer/12836917",
+    note: "for turning up to 60 seconds of your own public long-form video into a Short",
+  },
+  wcagCaptions: {
+    label: "WCAG 2.2: Success Criterion 1.2.2 Captions (Prerecorded)",
+    url: "https://www.w3.org/TR/WCAG22/#captions-prerecorded",
+    note: "for the accessibility rule that prerecorded video needs captions",
   },
   ffmpegDocs: {
     label: "FFmpeg documentation",
@@ -50,7 +66,7 @@ const supportingGuides = {
   "reddit-shorts-editing-workflow": "What Reddit Creators Actually Ask About Shorts Editing",
   "short-form-video-editor-attention-span": "Short-Form Video Editing: How to Hold Attention",
   "reel-patterns-worth-editing": "Reel Patterns Worth Editing",
-  "youtube-shorts-hooks": "How to Write Better Hooks for YouTube Shorts",
+  "youtube-shorts-hooks": "YouTube Shorts Hooks: 12 Examples and a Simple Formula for the First Line",
 };
 
 export const sourceToShortsConfigs = [
@@ -261,8 +277,8 @@ export const sourceToShortsConfigs = [
   {
     source: "Google Meet Recording",
     slug: "turn-google-meet-recording-into-shorts",
-    title: "Turn Google Meet Recording into Shorts: Drive Clips With Captions and Context",
-    description: "A Google Meet recording workflow for extracting short clips from lessons, team calls, interviews, and demos.",
+    title: "How to Trim a Google Meet Recording and Turn It Into Shorts",
+    description: "Find your Google Meet recording in Drive (new recordings go to the Google Meet folder), trim the useful part, crop it to vertical and add captions. Updated December 2026.",
     primaryKeyword: "turn Google Meet recording into shorts",
     audience: "Google Workspace teams, educators, consultants, and internal comms teams",
     searchIntent: "turn a Google Meet recording into short-form video",
@@ -287,16 +303,32 @@ export const sourceToShortsConfigs = [
       "Remove participant tiles, emails, and private chat where they are not needed.",
       "Follow the organization's Meet recording and consent policy before editing.",
     ],
-    references: ["googleMeet", "youtubeShorts", "w3cMedia"],
+    references: ["googleMeet", "youtubeShorts", "youtubeShortsLength", "wcagCaptions", "w3cMedia"],
     related: ["turn-zoom-recording-into-shorts", "turn-microsoft-teams-recording-into-shorts", "turn-internal-meeting-into-shorts"],
     funnel: "BOFU",
     businessIntent: "Google Meet clip editing",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: where your Meet recording is and how to trim it
+
+| Question | Answer | Source |
+| --- | --- | --- |
+| Where is the recording saved? | In the meeting organizer's Google Drive. From July 2026, new recordings go to the "Google Meet" folder; older ones stay in "Meet Recordings". | [Google Meet Help](https://support.google.com/meet/answer/9308681) |
+| Who gets the link? | The meeting organizer and the person who started the recording receive an email with the link. | [Google Meet Help](https://support.google.com/meet/answer/9308681) |
+| What else is saved? | Captions can be recorded with the video, and when continuous chat is off the chat is saved as an .SBV file. | [Google Meet Help](https://support.google.com/meet/answer/9308681) |
+| How long can the Short be? | Up to 3 minutes, square or vertical. | [YouTube Help](https://support.google.com/youtube/answer/15424877) |`,
+    faq: [
+      [`Where do Google Meet recordings go?`, `To the meeting organizer's Google Drive. Since July 2026 new recordings are saved in the "Google Meet" folder; recordings made before that stay in the "Meet Recordings" folder.`],
+      [`Who receives the Google Meet recording link?`, `Google emails the link to the meeting organizer and to the person who started the recording.`],
+      [`Can I trim a Google Meet recording?`, `Yes. Download the recording from Drive, open it in a video editor, set your in and out points and export the part you need. Then crop it to vertical if it is going to be a Short.`],
+      [`Can I post a Meet recording clip publicly?`, `Only if everyone shown has agreed and your organization's recording policy allows it. A recording in Drive is not automatically approved for public posting.`],
+      [`How long can a Short from a Meet recording be?`, `YouTube Shorts can be up to 3 minutes. For meeting clips, one complete answer or explanation, often 30 to 90 seconds, usually works best.`],
+    ],
   },
   {
     source: "Microsoft Teams Recording",
     slug: "turn-microsoft-teams-recording-into-shorts",
-    title: "Turn Microsoft Teams Recording into Shorts: OneDrive and SharePoint Clip Workflow",
-    description: "How to turn Microsoft Teams recordings into Shorts while handling transcripts, permissions, screen shares, and review.",
+    title: "How to Clip a Microsoft Teams Recording Into Short Videos",
+    description: "Find your Teams recording in OneDrive or SharePoint, check when it expires, cut the useful part and turn it into captioned vertical clips. Updated December 2026.",
     primaryKeyword: "turn Microsoft Teams recording into shorts",
     audience: "Microsoft 365 teams, enterprise comms, sales enablement, and training teams",
     searchIntent: "repurpose a Teams meeting recording into short-form clips",
@@ -321,10 +353,25 @@ export const sourceToShortsConfigs = [
       "Do not show whiteboards, notes, or shared apps if they were not captured or approved.",
       "Avoid exporting public clips from internal meetings without legal or comms review.",
     ],
-    references: ["microsoftTeams", "youtubeShorts", "w3cMedia"],
+    references: ["microsoftTeams", "youtubeShorts", "youtubeShortsLength", "wcagCaptions", "w3cMedia"],
     related: ["turn-google-meet-recording-into-shorts", "turn-zoom-recording-into-shorts", "turn-internal-meeting-into-shorts"],
     funnel: "BOFU",
     businessIntent: "Teams recording repurposing",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: find the recording before it expires
+
+| Question | Answer | Source |
+| --- | --- | --- |
+| Where is the recording saved? | For most non-channel meetings, in the meeting organizer's OneDrive. For channel meetings, in the channel team's SharePoint site. | [Microsoft Support](https://support.microsoft.com/en-us/office/record-a-meeting-in-teams-34dfbe7f-b07d-4a27-b4c6-de62f1348c24) |
+| Does it expire? | Your admin settings decide when a recording expires. The owner gets an email when it does and has up to 90 days to recover it from the recycle bin. | [Microsoft Support](https://support.microsoft.com/en-us/office/record-a-meeting-in-teams-34dfbe7f-b07d-4a27-b4c6-de62f1348c24) |
+| How long can the Short be? | Up to 3 minutes, square or vertical. | [YouTube Help](https://support.google.com/youtube/answer/15424877) |`,
+    faq: [
+      [`Where are Microsoft Teams recordings saved?`, `For most non-channel meetings, in the meeting organizer's OneDrive. For channel meetings, in the channel team's SharePoint site.`],
+      [`Do Teams recordings expire?`, `They can. Your organization's admin settings decide when a recording expires, so download or clip what you need early.`],
+      [`Can I recover an expired Teams recording?`, `The owner gets an email when a recording expires and has up to 90 days to recover it from the recycle bin.`],
+      [`How do I clip a Teams recording?`, `Find the moment with the transcript, download the recording if your policy allows it, cut that part in a video editor, crop it to vertical and add captions.`],
+      [`Can I post clips from an internal Teams meeting publicly?`, `Only with the consent of the people shown and approval from whoever owns the meeting content, such as communications or legal. Internal meetings often include details that should not leave the company.`],
+    ],
   },
   {
     source: "Lecture",
@@ -737,8 +784,8 @@ export const sourceToShortsConfigs = [
   {
     source: "Live Stream",
     slug: "turn-live-stream-into-shorts",
-    title: "Turn Live Stream into Shorts: Clip the Best Moments After the Broadcast",
-    description: "A live-stream-to-Shorts workflow for creators, brands, streamers, and teams repurposing long broadcasts.",
+    title: "How to Turn a Live Stream Into Shorts: Find, Clip and Caption the Best Moments",
+    description: "Turn a long live stream into Shorts: find the peaks, cut vertical clips up to 3 minutes, use YouTube's Edit into a Short, and add captions. Updated December 2026.",
     primaryKeyword: "turn live stream into shorts",
     audience: "streamers, creators, event teams, and brand social teams",
     searchIntent: "turn a live stream recording into short clips",
@@ -763,10 +810,27 @@ export const sourceToShortsConfigs = [
       "Avoid showing private chat, donations, or user data if not intended.",
       "Do not leave in technical artifacts that make the clip feel unfinished.",
     ],
-    references: ["youtubeShorts", "w3cMedia", "ffmpegDocs"],
+    references: ["youtubeShorts", "youtubeShortsLength", "youtubeEditIntoShort", "wcagCaptions", "w3cMedia", "ffmpegDocs"],
     related: ["turn-youtube-video-into-shorts", "turn-event-recording-into-shorts", "reel-patterns-worth-editing"],
     funnel: "MOFU",
     businessIntent: "live stream clip editing",
+    updated: "December 29, 2026",
+    update: `## Updated December 2026: what changed for live stream clips
+
+| Change | What it means for your stream clips | Source |
+| --- | --- | --- |
+| Shorts can be up to 3 minutes, square or vertical | A full story from a stream (setup, moment, reaction) can now fit in one Short | [YouTube Help](https://support.google.com/youtube/answer/15424877) |
+| Edit into a Short takes up to 60 seconds of your own public long-form video | A fast way to cut one moment without downloading; private and unlisted videos do not qualify | [YouTube Help: Edit into a Short](https://support.google.com/youtube/answer/12836917) |
+| Prerecorded video should carry captions | Captions make muted viewing work and meet the accessibility standard | [WCAG 2.2](https://www.w3.org/TR/WCAG22/#captions-prerecorded) |
+
+People are actively searching for this workflow. Google Keyword Planner (average monthly searches worldwide, December 2025 to November 2026) shows "shorts editing" at 3,600, "ai video clipper" at 1,900, "highlight clips" at 480, "clip twitch stream" at 90 and "clip youtube live stream" at 70.`,
+    faq: [
+      [`Can I turn my YouTube live stream into a Short inside YouTube?`, `YouTube's Edit into a Short lets you take up to 60 seconds of a public long-form video you uploaded and turn it into a Short. YouTube's help page does not say whether every stream archive qualifies, so check the Remix option on your replay; if it is not there, download the replay and cut the clip in an editor.`],
+      [`How long should a live stream Short be?`, `Shorts can now run up to 3 minutes, but most stream clips work best between 20 and 60 seconds: long enough for the moment and its reaction, short enough that nothing drags.`],
+      [`How do I find the best moments in a long stream?`, `Use stream markers you dropped live, chat spikes, your own notes and the moments viewers clipped or commented on. Then watch those timestamps and keep only moments that make sense without the rest of the stream.`],
+      [`Do stream clips need captions?`, `Yes. Many viewers scroll with the sound off, and captions are part of the accessibility standard for prerecorded video (WCAG 2.2, criterion 1.2.2).`],
+      [`Can I post the same stream clip to Shorts, Reels and TikTok?`, `Usually yes, if you own the content and any music, game footage or guest appearance allows it. Export a clean version for each platform rather than reposting a file with another app's watermark.`],
+    ],
   },
   {
     source: "Sports Interview",
@@ -1106,6 +1170,7 @@ function buildProgrammaticPost(config) {
     ],
     readingTime: "7 min read",
     date: PUBLISHED_DATE,
+    updated: config.updated || "",
     body: buildBody(config),
     heroImage: HERO_IMAGE,
     heroImageAlt: `${config.source} to Shorts editing workflow`,
@@ -1138,8 +1203,40 @@ This guide is for ${config.audience}. The goal is a focused, source-specific wor
 | Best moment | ${config.bestMoment} |
 | Avoid | ${config.avoid} |
 | Review owner | ${config.reviewOwner} |
+${config.update ? `\n${config.update.trim()}\n` : ""}
+${tutorialOrGeneric(config, sourceLower)}
 
-## What to Clip First
+## How Dalaillama Would Handle This Source
+
+Dalaillama treats a ${sourceLower} as a source format, not just a video file. We look for the moment with the strongest standalone promise, shape the hook, trim the drag, crop for vertical viewing, add readable captions, polish sound, and return a ready-to-post Short. For sensitive sources, the edit should include an approval checkpoint before publishing.
+
+## FAQ
+
+${(config.faq || []).map(([question, answer]) => `### ${question}\n\n${answer}`).join("\n\n")}${config.faq ? "\n\n" : ""}### Can Dalaillama turn a ${sourceLower} into Shorts?
+
+Yes. Send the source video or link, tell us the target platform and the content goal, and we can create one focused vertical Short with captions, crop, pacing, and export handled for you.
+
+### How many Shorts should come from one ${sourceLower}?
+
+Start with one or two strong clips. A single clear Short is better than ten weak fragments that target the same idea and compete with each other in search, feeds, and internal reporting.
+
+### What should I send with the recording?
+
+Send the file or link, the target platform, any usage restrictions, the audience, and any timestamps you already know are important. If the source includes private, financial, legal, medical, civic, or internal information, include the review owner before editing starts.
+
+## Credible References
+
+${referencesFor(config).map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
+
+## Related Guides
+
+${relatedGuides.map((guide) => `- [${guide.title}](${guide.href})`).join("\n")}`;
+}
+
+function tutorialOrGeneric(config, sourceLower) {
+  const tutorial = shortsTutorials[config.slug];
+  if (tutorial) return tutorial.trim();
+  return `## What to Clip First
 
 ${config.signals.map((item) => `- ${item}`).join("\n")}
 
@@ -1155,31 +1252,7 @@ This is intentionally narrower than a general "make more Shorts" checklist. A ${
 
 ${config.guardrails.map((item) => `- ${item}`).join("\n")}
 
-Guardrails matter because short-form editing removes context by design. The fix is not to make the Short longer. The fix is to keep the piece of context that protects the meaning: the question, the speaker role, the date, the source, the screen state, the consent boundary, or the missing visual label.
-
-## How Dalaillama Would Handle This Source
-
-Dalaillama treats a ${sourceLower} as a source format, not just a video file. We look for the moment with the strongest standalone promise, shape the hook, trim the drag, crop for vertical viewing, add readable captions, polish sound, and return a ready-to-post Short. For sensitive sources, the edit should include an approval checkpoint before publishing.
-
-## Credible References
-
-${referencesFor(config).map((ref) => `- [${ref.label}](${ref.url}) ${ref.note}.`).join("\n")}
-
-## Related Guides
-
-${relatedGuides.map((guide) => `- [${guide.title}](${guide.href})`).join("\n")}
-
-### Can Dalaillama turn a ${sourceLower} into Shorts?
-
-Yes. Send the source video or link, tell us the target platform and the content goal, and we can create one focused vertical Short with captions, crop, pacing, and export handled for you.
-
-### How many Shorts should come from one ${sourceLower}?
-
-Start with one or two strong clips. A single clear Short is better than ten weak fragments that target the same idea and compete with each other in search, feeds, and internal reporting.
-
-### What should I send with the recording?
-
-Send the file or link, the target platform, any usage restrictions, the audience, and any timestamps you already know are important. If the source includes private, financial, legal, medical, civic, or internal information, include the review owner before editing starts.`;
+Guardrails matter because short-form editing removes context by design. The fix is not to make the Short longer. The fix is to keep the piece of context that protects the meaning: the question, the speaker role, the date, the source, the screen state, the consent boundary, or the missing visual label.`;
 }
 
 function referencesFor(config) {

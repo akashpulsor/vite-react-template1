@@ -1,16 +1,17 @@
 ---
-title: "How to DP Shorts With Images"
+title: "DP Shorts With Images: A Director of Photography Plan for Vertical Video"
 slug: "dp-shorts-with-images"
-description: "A practical DP planning breakdown for a 30-second vertical Short, using camera, blocking, lens, movement, safe frame, and coverage images."
+description: "How to DP a YouTube Short shot by shot: camera, blocking, lens, movement, safe frame and coverage for vertical video, with images. Updated for 3-minute Shorts."
 keywords: ["dp shorts with images", "director of photography shorts", "short video dp plan", "vertical video camera plan", "shorts blocking"]
 readingTime: "8 min"
 date: "June 19, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Director of photography planning sheets for a 30-second vertical Short about a tired woman becoming energized through exercise."
 relatedArticles: ["Why Making Something Meaningful Is Hard", "How to Storyboard Shorts With Images", "How to Light Shorts With Images"]
 ---
 
-# How to DP Shorts With Images
+# DP Shorts With Images: A Director of Photography Plan for Vertical Video
 
 DP planning for a Short is not about making every shot cinematic.
 
@@ -19,6 +20,17 @@ It is about making every shot shootable.
 In this example, Maya starts bored, tired, and low on energy. She decides to do a 30-second exercise burst, moves through jumping jacks, high knees, and squats, then ends energized. The storyboard tells us the emotional change. The DP plan tells us how the camera captures that change without losing the action.
 
 Use this guide with [How to Storyboard Shorts With Images](/blog/storyboard-shorts-with-images), [How to Light Shorts With Images](/blog/lighting-shorts-with-images), and the creator case study [Why Making Something Meaningful Is Hard](/blog/meaningful-short-video-ai).
+
+
+## Updated December 2026: the frame you are shooting for
+
+DP here means director of photography: the person who decides how each shot is framed, lit and moved. Before planning shots, lock the delivery format:
+
+| Decision | Current YouTube rule | What it means for the DP |
+| --- | --- | --- |
+| Length | Shorts can run up to 3 minutes ([YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)) | Plan coverage for the length the story needs, not a fixed 60 seconds |
+| Aspect ratio | Square or vertical | Frame for 9:16 and keep the action inside the centre so a square crop still works |
+| Resolution | Maximum upload resolution of 1080p ([YouTube Help](https://support.google.com/youtube/answer/10059070)) | Shoot at 1080p or higher; extra resolution gives room to reframe in the edit |
 
 ## What a DP sheet should decide
 
@@ -184,11 +196,34 @@ Use this before shooting any vertical Short:
 
 The best DP plan for a creator Short is usually simple. It lets the viewer understand the action without feeling the camera struggle.
 
+## FAQ
+
+### What does DP mean in Shorts?
+
+DP stands for director of photography. In a Short, the DP plan decides framing, camera height, lens, movement and coverage for every beat, so the footage can be cut into a vertical video without gaps.
+
+### What aspect ratio should a YouTube Short be?
+
+YouTube accepts square or vertical Shorts. Most creators frame for 9:16 vertical and keep faces and key action near the centre so the shot also survives a square crop.
+
+### How long can a YouTube Short be?
+
+Up to 3 minutes for uploads since October 15, 2024. Most Shorts still work best when every second earns its place, so plan the length from the story, not the limit.
+
+### How many shots does a 30-second Short need?
+
+This example uses seven planned shots for 30 seconds. A talking-head Short may need three or four; an action Short like this one needs a new angle every few seconds.
+
+### Can I DP a Short with just a phone?
+
+Yes. The plan matters more than the camera: decide the frame, the light direction and the movement for each beat before you record.
+
 ## Authority References
 
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) is a strong reference for how camera, edit, color, and sound decisions connect in post.
 - [Apple Support: Record a video with your iPhone camera](https://support.apple.com/guide/iphone/record-a-video-iph61f49e4bb/ios) is useful for creators shooting vertical footage on phones.
 - [YouTube Help: Get started creating YouTube Shorts](https://support.google.com/youtube/answer/10059070) gives the Shorts-specific platform context for framing and delivery.
+- [YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) confirms the current length limit and the square or vertical aspect ratio.
 
 ## Related Articles
 

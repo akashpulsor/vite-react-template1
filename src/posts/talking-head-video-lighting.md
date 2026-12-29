@@ -1,10 +1,11 @@
 ---
-title: "How to Light a Talking Head Video"
+title: "How to Light a Talking Head Video: One-Light and Three-Point Setups"
 slug: "talking-head-video-lighting"
-description: "A simple guide to talking head video lighting, including key light placement, bounce, shadows, rim light, and background control."
+description: "Light a talking head video with one light or a three-point setup: key light angle, fill, rim light, distance and background control, explained simply."
 keywords: ["talking head video lighting", "creator lighting setup", "key light", "rim light", "video lighting"]
 readingTime: "8 min"
 date: "June 4, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Minimal black and white infographic of talking head video lighting: key light, bounce, shadow side, rim light, background separation. Editorial diagram, white background."
   comparison: "Good vs bad talking head lighting comparison using simple abstract rectangles and light arrows. No people, no stock photos, black and white."
@@ -13,7 +14,7 @@ imagePrompts:
 relatedArticles: ["How to Light Shorts With Images", "How to Storyboard Shorts With Images", "How to Shoot Professional Videos With a Phone", "How to Make Phone Footage Look Professional", "How to Improve Audio Quality in Videos"]
 ---
 
-# How to Light a Talking Head Video
+# How to Light a Talking Head Video: One-Light and Three-Point Setups
 
 ![Talking head video lighting framework](/blog/talking-head-video-lighting/framework.webp)
 
@@ -26,6 +27,21 @@ Many creator videos look amateur because the brightest thing in the frame is not
 Lighting is attention control.
 
 Once you see it that way, the setup becomes simpler.
+
+
+## Updated December 2026: the two rules that do most of the work
+
+**Three-point lighting in one table.** The classic setup uses three lights, each with one job ([Wikipedia: Three-point lighting](https://en.wikipedia.org/wiki/Three-point_lighting)):
+
+| Light | Where it goes | Job |
+| --- | --- | --- |
+| Key | 30 to 45 degrees to one side of the camera, a little above eye level | Main light that shapes the face |
+| Fill | The other side, softer | Lifts the shadows; often up to half the key's brightness |
+| Back (rim) | Behind and above the speaker | Draws a thin edge of light that separates them from the background |
+
+With one light, use it as the key and let a white wall or a reflector act as the fill.
+
+**Distance changes brightness fast.** Light follows the inverse square law: a subject twice as far from the light receives only one quarter of the light ([Wikipedia: Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law)). Moving the key light closer makes it brighter and softer on the face, and lets the background fall darker without touching the camera settings.
 
 ## Talking head video lighting starts with the key light
 
@@ -163,11 +179,35 @@ Place the viewer's attention where it belongs. Remove distractions. Give the fac
 
 We built Dalaillama Creator Studio around this production thinking: a creator does not need a big crew, but they do need key light, bounce, shadow, rim, background, and sound decisions before recording.
 
+## FAQ
+
+### What is the best lighting for a talking head video?
+
+A soft key light about 30 to 45 degrees to one side and slightly above eye level, a fill or bounce on the other side, and a darker background. Add a rim light if the speaker blends into the background.
+
+### Can I light a talking head video with one light?
+
+Yes. Use the single light as the key, place it close and to one side, and bounce some of it back with a white wall, foam board or reflector to soften the shadow side.
+
+### How far should the key light be from my face?
+
+Close enough to look soft, usually just outside the frame. Because of the inverse square law, small moves change brightness a lot: doubling the distance cuts the light to a quarter.
+
+### Should I use a window as my key light?
+
+A window makes an excellent soft key when you face it at an angle. Watch the time of day: the light changes colour and strength, so record in one session or add a lamp to keep it steady.
+
+### Why does my background look brighter than my face?
+
+The background is getting more light than you are. Move the key light closer to you, turn off or block lights hitting the wall, or move yourself further from the background.
+
 ## Authority References
 
 - [Apple Support: Record a video with your iPhone camera](https://support.apple.com/guide/iphone/record-a-video-iph61f49e4bb/ios) is relevant for creators shooting talking-head footage on a phone.
 - [Adobe Premiere: basic color correction options](https://helpx.adobe.com/premiere/desktop/correct-color/color-correction-fundamentals/basic-color-correction-options.html) supports the article's guidance on exposure, color, and post-production restraint.
 - [Blackmagic Design DaVinci Resolve Training](https://www.blackmagicdesign.com/products/davinciresolve/training) provides professional color and editing learning resources that connect lighting choices to final image quality.
+- [Wikipedia: Three-point lighting](https://en.wikipedia.org/wiki/Three-point_lighting) explains key, fill and back light placement.
+- [Wikipedia: Inverse-square law](https://en.wikipedia.org/wiki/Inverse-square_law) explains why light distance changes brightness so quickly.
 
 ## Related Articles
 

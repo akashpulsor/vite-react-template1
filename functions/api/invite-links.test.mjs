@@ -113,7 +113,7 @@ test("the publish page is noindex and never embeds a key", async () => {
 test("worker routes /w/* before the static site", async () => {
   const { readFileSync } = await import("node:fs");
   const toml = readFileSync(new URL("../../wrangler.toml", import.meta.url), "utf8");
-  assert.match(toml, /run_worker_first = \["\/api\/\*", "\/w\/\*"\]/);
+  assert.match(toml, /run_worker_first = \["\/api\/\*", "\/w\/\*"[,\]]/);
   const worker = readFileSync(new URL("../../src/worker.js", import.meta.url), "utf8");
   assert.match(worker, /onInviteVisit/);
 });

@@ -1,10 +1,11 @@
 ---
-title: "What Is a Shot List?"
+title: "What Is a Shot List? Definition, Template and Examples"
 slug: "what-is-a-shot-list"
-description: "What is a shot list? A complete creator-friendly guide to shot list examples, templates, storyboards, camera planning, and shoot-day workflow."
+description: "What is a shot list? A clear definition, a shot list template you can copy, real examples for Shorts and videos, and how it differs from a storyboard."
 keywords: ["what is a shot list", "shot list template", "shot list example", "creator shot list", "video planning"]
 readingTime: "15 min"
 date: "July 7, 2026"
+updated: "December 29, 2026"
 imagePrompts:
   framework: "Minimal black and white infographic defining a shot list: shot number, framing, action, audio, purpose. Editorial style, white background."
   comparison: "Minimal comparison between vague filming notes and a useful shot list. Two-column black and white diagram, no people."
@@ -13,9 +14,22 @@ imagePrompts:
 relatedArticles: ["How to Storyboard a YouTube Short", "How to Storyboard Shorts With Images", "How to DP Shorts With Images", "How to Light Shorts With Images", "Video Production Workflow", "Video Production Checklist"]
 ---
 
-# What Is a Shot List?
+# What Is a Shot List? Definition, Template and Examples
 
 ![Shot list framework](/blog/what-is-a-shot-list/framework.webp)
+
+
+## Updated December 2026: a shot list for today's Shorts
+
+A shot list plans every shot you need to record. For a vertical Short, add two columns to the usual template: whether the shot works in 9:16, and how long it runs, because Shorts can now be up to 3 minutes ([YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877)).
+
+| Shot | Framing | Action | Audio | Purpose | 9:16 safe? | Seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Close-up | Speaker states the problem | Lav mic | Hook | Yes | 3 |
+| 2 | Medium | Shows the mistake | Natural sound | Proof | Yes | 5 |
+| 3 | Over-the-shoulder | Fixes it on screen | Voiceover | Payoff | Check text size | 6 |
+
+A shot is one continuous run of the camera between cuts ([Wikipedia: Shot (filmmaking)](https://en.wikipedia.org/wiki/Shot_(filmmaking))); the shot list is simply the plan for all of them.
 
 ## Introduction
 
@@ -457,6 +471,14 @@ Yes. A shot list is a plan, not a prison. You can change it when a better idea a
 
 The biggest mistake is writing visuals without purpose. Every shot should help the viewer understand, feel, believe, or follow something.
 
+### How many shots does a YouTube Short need?
+
+It depends on pace and length. A 30-second talking-head Short may need three to five shots; a fast tutorial or story Short may need a new shot every two to four seconds.
+
+### What should a shot list include for vertical video?
+
+The usual columns (shot number, framing, action, audio, purpose) plus whether the composition works in 9:16 and the planned duration, so you do not discover a crop problem in the edit.
+
 ## How Dalaillama Can Help
 
 Dalaillama helps creators move from idea to shootable plan faster. You can choose a topic, create a story, and use an AI-driven shot list to see what needs to be recorded before you pick up the camera.
@@ -466,6 +488,12 @@ The useful part is the generated storyboard. Instead of staring at a blank page,
 Dalaillama also remembers the shots and stories you create, so future ideas do not all follow the same shape. As you plan more videos, it can help vary the structure, pacing, visual style, and shot choices, making it easier to create different kinds of videos without boring your audience.
 
 After the footage is recorded, Dalaillama can also help turn the source video into a finished short-form edit with hook, pacing, captions, crop, sound polish, and export.
+
+## Authority References
+
+- [YouTube Help: YouTube Shorts up to 3 minutes](https://support.google.com/youtube/answer/15424877) confirms the current Shorts length and aspect ratio.
+- [Wikipedia: Shot (filmmaking)](https://en.wikipedia.org/wiki/Shot_(filmmaking)) defines a shot, the unit every shot list is built from.
+- [WCAG 2.2, Success Criterion 1.2.2 Captions (Prerecorded)](https://www.w3.org/TR/WCAG22/#captions-prerecorded) is the accessibility rule to plan captions for.
 
 ## Related Articles
 

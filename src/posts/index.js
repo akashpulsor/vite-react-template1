@@ -141,6 +141,7 @@ function parsePost(source) {
     keywords: frontmatter.keywords || [],
     readingTime: frontmatter.readingTime || "",
     date: frontmatter.date || "",
+    updated: frontmatter.updated || "",
     body: stripLeadingH1(body),
     heroImage: frontmatter.ogImage || firstImage(body)?.src || "",
     heroImageAlt: frontmatter.ogImageAlt || firstImage(body)?.alt || "",

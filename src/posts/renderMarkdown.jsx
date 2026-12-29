@@ -25,6 +25,15 @@ export function renderMarkdown(markdown) {
     if (isTable(block)) {
       return renderTable(block, index);
     }
+    if (isOrderedList(block)) {
+      return (
+        <ol key={index} className="plain-list">
+          {block.split("\n").map((item) => (
+            <li key={item}>{formatInline(item.replace(/^\d+\.\s+/, ""))}</li>
+          ))}
+        </ol>
+      );
+    }
     if (block.startsWith("- ")) {
       return (
         <ul key={index} className="plain-list">
@@ -36,6 +45,10 @@ export function renderMarkdown(markdown) {
     }
     return <p key={index}>{formatInline(block)}</p>;
   });
+}
+
+export function isOrderedList(block) {
+  return block.split("\n").every((line) => /^\d+\.\s+/.test(line));
 }
 
 function isTable(block) {

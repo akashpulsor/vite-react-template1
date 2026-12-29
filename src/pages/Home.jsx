@@ -277,7 +277,7 @@ const shortVideoEditorLinks = [
     body: "How to spot the long-form moments that can become useful Reels and Shorts.",
   },
   {
-    title: "How to Write Better Hooks for YouTube Shorts",
+    title: "YouTube Shorts Hooks: 12 Examples and a Simple Formula for the First Line",
     href: "/blog/youtube-shorts-hooks",
     body: "Hook patterns for creators who want viewers to understand the point quickly.",
   },
