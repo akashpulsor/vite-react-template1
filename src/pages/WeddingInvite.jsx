@@ -61,6 +61,21 @@ const steps = [
   ["Approve and share", "A creator makes your invitation. You check it, ask for changes, then send your link to your guests."],
 ];
 
+// What the free card really includes, in the words people search with ("free wedding invitation maker").
+export const FREE_POINTS = [
+  ["Your own link", "Published at a link with your names in it, like dalaillama.in/w/priya-weds-rahul. Not a JPG that gets lost in the chat."],
+  ["Every function, with its map", "Haldi, mehndi, sangeet, the wedding and the reception, each with its date, time and a map guests can tap."],
+  ["RSVP on the card", "Guests tap yes or no for each function, and you see who is coming in one list."],
+  [`One-tap WhatsApp sending, up to ${FREE_GUEST_LIMIT} guests`, "Add your guests and send each one the card on WhatsApp with a single tap."],
+  ["Designs that open like a card", "It opens from an envelope, petals fall, and your photos and song play as guests scroll."],
+  ["What's different on paid plans", "The free card shows our logo and ads. Paid plans remove them, greet every family by name, allow any number of guests, and add your card as a video."],
+];
+
+const FREE_FAQS = [
+  ["Is it really free?", `Yes. Making, previewing and publishing your card costs nothing, for up to ${FREE_GUEST_LIMIT} guests. The free card shows our logo and ads; you pay only if you want them gone, more guests, or a video.`],
+  ["Do I need to sign up?", "Not to start. Type your names and make the whole card first. You sign up only when you publish."],
+];
+
 const faqs = [
   ["How does the invitation video work?", `Make your card in the studio and open "Card as video": your card opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your song. Preview it free; card video ${WEDDING_VIDEO_PRICE} (with your own song) or ${WEDDING_VIDEO_MUSIC_PRICE} (with a song made for you with AI). It's ready in minutes to download and send on WhatsApp.`],
   ["What does it cost?", `The e-card is free: your card at your own link, with up to ${FREE_GUEST_LIMIT} guests, our logo and our ads. Card + guest management ${WEDDING_GUESTS_PRICE} (no logo or ads, any number of guests, each greeted by name), card video ${WEDDING_VIDEO_PRICE}, card video + AI song ${WEDDING_VIDEO_MUSIC_PRICE}. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
@@ -156,6 +171,11 @@ const HEROES = {
     kicker: "Wedding invitation card + video",
     title: "Make your wedding invitation free, and publish it free.",
     body: `Pick a design, add your photos, names and functions, and publish it at your own link at no cost, with up to ${FREE_GUEST_LIMIT} guests. Every guest greeted by name and no logo: ${WEDDING_PRICE}. Your card as a video for WhatsApp status: ${WEDDING_VIDEO_PRICE}.`,
+  },
+  free: {
+    kicker: "Free wedding invitation maker",
+    title: "Make your wedding invitation online, free.",
+    body: `Type your two names and your card appears in a real design straight away. Add every function with its map, your photos and your family names, then publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to ${FREE_GUEST_LIMIT} guests. No sign-up to start, no design work.`,
   },
   rsvp: {
     kicker: "Wedding invitation website with RSVP",
@@ -253,6 +273,21 @@ function SampleCard() {
   );
 }
 
+function FreeSection({ createButton }) {
+  return (
+    <section className="landing-section" id="free">
+      <p className="kicker">What's free</p>
+      <h2>A complete wedding card, not a free sample.</h2>
+      <div className="crew-grid">
+        {FREE_POINTS.map(([title, body]) => (
+          <div className="crew-card creator-panel-muted" key={title}><h3>{title}</h3><p>{body}</p></div>
+        ))}
+      </div>
+      <div className="hero-actions">{createButton("wedding_free", "Make my invitation free")}</div>
+    </section>
+  );
+}
+
 function RsvpSection() {
   return (
     <section className="landing-section split-section wedding-rsvp" id="rsvp">
@@ -298,6 +333,12 @@ export default function WeddingInvite({ focus = "default" }) {
       Have us make it
     </a>
   );
+  const sampleButton = (location) => (
+    <a className="creator-secondary hero-button" href="/w/demo" target="_blank" rel="noopener"
+       data-ga-event="cta_click" data-ga-cta-location={location} data-ga-cta-text="See a sample card">
+      See a sample card
+    </a>
+  );
   const whatsappButton = (location, className = "creator-secondary hero-button whatsapp-button") => (
     <a className={className} href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer"
        data-ga-event="whatsapp_click" data-ga-cta-location={location} data-ga-cta-text="WhatsApp" data-meta-event="Contact">
@@ -314,17 +355,18 @@ export default function WeddingInvite({ focus = "default" }) {
           <div className="hero-body"><p>{hero.body}</p></div>
           <div className="hero-actions">
             {createButton("wedding_hero", "Make my invitation free")}
-            {focus === "rsvp" ? formButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
+            {focus === "rsvp" ? formButton("wedding_hero") : focus === "free" ? sampleButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
           </div>
           <p className="hero-note">No sign-up to start · Make it and publish it free · Sign up only when you publish</p>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>
         </div>
-        {focus === "rsvp" ? <SamplePhone /> : <div className="wedding-hero-phone"><VideoPhone video={HERO_VIDEO} autoPlay /></div>}
+        {focus === "rsvp" || focus === "free" ? <SamplePhone /> : <div className="wedding-hero-phone"><VideoPhone video={HERO_VIDEO} autoPlay /></div>}
       </section>
 
-      {focus !== "rsvp" && <VideoSamples videoButton={videoButton} />}
+      {focus === "free" && <FreeSection createButton={createButton} />}
+      {focus === "default" && <VideoSamples videoButton={videoButton} />}
       <SampleCard />
       {focus === "rsvp" && <RsvpSection />}
       <section className="landing-section" id="included">
@@ -383,7 +425,7 @@ export default function WeddingInvite({ focus = "default" }) {
         <p className="kicker">Questions</p>
         <h2>Before you request.</h2>
         <div className="crew-grid">
-          {faqs.map(([question, answer]) => (
+          {(focus === "free" ? [...FREE_FAQS, ...faqs] : faqs).map(([question, answer]) => (
             <div className="crew-card creator-panel-muted" key={question}>
               <h3>{question}</h3>
               <p>{answer}</p>
@@ -396,6 +438,7 @@ export default function WeddingInvite({ focus = "default" }) {
         <h2>Planning your invitation.</h2>
         <div className="crew-grid">
           {[
+            ["/free-wedding-invitation-maker", "Free wedding invitation maker", "What the free card includes: your own link, every function with its map, RSVP and WhatsApp sending."],
             ["/blog/ai-wedding-video", "AI wedding video and bridal video", "Turn your wedding into content: a 1-minute wedding, bridal or couple film from your phone photos, made in a day."],
             ["/blog/wedding-invitation-maker-india", "Wedding card makers compared", "Free and paid wedding card makers in India side by side, with what each costs."],
             ["/blog/wedding-invitation-website-with-rsvp", "Wedding invitation website with RSVP", "How RSVP works for an Indian wedding with many functions, and how you see who is coming."],

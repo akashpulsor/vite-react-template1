@@ -8,6 +8,8 @@ import { INVITE_SIGN_IN_URL } from "./invites/links.js";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
+import ShortsClipper from "./pages/ShortsClipper.jsx";
+import { CLIPPER_PATH, CLIPPER_SEO } from "./clipper.js";
 import VideoRepurposing from "./pages/VideoRepurposing.jsx";
 import WeddingVideoGuide from "./pages/WeddingVideoGuide.jsx";
 import { getWeddingVideoGuide, weddingVideoGuidePath, weddingVideoGuideStructuredData, SAMPLE_FILM } from "./weddingVideoGuides.js";
@@ -44,6 +46,10 @@ const WEDDING_TITLE = "Wedding Invitation Card and Video, Free at Your Own Link 
 const WEDDING_DESCRIPTION =
   `Your digital wedding invitation card with RSVP, free at your own link, and your card as a video for WhatsApp in minutes. Card + guest management ${WEDDING_PRICE}, card video ${WEDDING_VIDEO_PRICE}.`;
 
+const FREE_MAKER_TITLE = "Free Wedding Invitation Maker: Card, Link, RSVP and WhatsApp Sending | Dalaillama";
+const FREE_MAKER_DESCRIPTION =
+  "Make your wedding invitation online free: type your names, pick a design, add every function with its map, and publish at your own link with RSVP for up to 100 guests. No sign-up to start.";
+
 const WEDDING_RSVP_TITLE = "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama";
 const WEDDING_RSVP_DESCRIPTION =
   `A wedding invitation website with RSVP for every function: guests answer on the card, you see who is coming in one list, with a personal link for each guest. From ${WEDDING_PRICE}.`;
@@ -63,6 +69,8 @@ function routeFromPath(pathname) {
   const weddingGuide = pathname.match(/^\/wedding-invitation-video\/([a-z0-9-]+)\/?$/);
   if (weddingGuide && getWeddingVideoGuide(weddingGuide[1])) return { page: "weddingGuide", slug: weddingGuide[1] };
   if (pathname === "/wedding-invitation-with-rsvp" || pathname === "/wedding-invitation-with-rsvp/") return { page: "wedding", focus: "rsvp" };
+  if (pathname === "/free-wedding-invitation-maker" || pathname === "/free-wedding-invitation-maker/") return { page: "wedding", focus: "free" };
+  if (pathname === CLIPPER_PATH || pathname === `${CLIPPER_PATH}/`) return { page: "clipper" };
   if (pathname === "/blog" || pathname === "/blog/") return { page: "blog" };
   if (pathname.startsWith("/blog/")) {
     return { page: "post", slug: pathname.replace("/blog/", "").replace(/\/$/, "") };
@@ -129,6 +137,13 @@ function Site({ route }) {
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
               <a className="nav-cta" href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
             </nav>
+          ) : route.page === "clipper" ? (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
+              <a href="#uses" data-ga-event="nav_click" data-ga-label="Made for">Made for</a>
+              <a href="#guides" data-ga-event="nav_click" data-ga-label="Guides">Guides</a>
+              <a className="nav-cta" href="#waitlist" data-ga-event="nav_click" data-ga-label="Join the waitlist">Join the waitlist</a>
+            </nav>
           ) : route.page === "hire" || route.page === "agency" ? (
             <nav className="nav-links" aria-label="Primary navigation">
               <a href="#films" data-ga-event="nav_click" data-ga-label="Films">Films</a>
@@ -154,6 +169,7 @@ function Site({ route }) {
           {route.page === "blog" && <Blog />}
           {route.page === "post" && <BlogPost slug={route.slug} />}
           {route.page === "shortVideoEditor" && <ShortVideoEditor />}
+          {route.page === "clipper" && <ShortsClipper />}
           {route.page === "videoRepurposing" && <VideoRepurposing />}
           {route.page === "videoRepurposingChild" && <VideoRepurposing slug={route.slug} />}
           {route.page === "home" && <Home />}
@@ -212,6 +228,20 @@ function seoForRoute(route, post, videoRepurposingPage) {
       image: SAMPLE_FILM.poster,
       imageAlt: guide.title,
       structuredData: weddingVideoGuideStructuredData(guide, SITE_URL),
+    };
+  }
+
+  if (route.page === "clipper") {
+    return { ...CLIPPER_SEO, path: CLIPPER_PATH, image: DEFAULT_SOCIAL_IMAGE, imageAlt: "Dalaillama Clipper: long video to Shorts" };
+  }
+
+  if (route.page === "wedding" && route.focus === "free") {
+    return {
+      title: FREE_MAKER_TITLE,
+      description: FREE_MAKER_DESCRIPTION,
+      path: "/free-wedding-invitation-maker",
+      image: DEFAULT_SOCIAL_IMAGE,
+      imageAlt: "Free wedding invitation maker",
     };
   }
 

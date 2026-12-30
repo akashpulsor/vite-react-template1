@@ -15,6 +15,9 @@ import {
   weddingVideoGuideStructuredData,
   weddingVideoGuides,
 } from "../src/weddingVideoGuides.js";
+import {
+  CLIPPER_BANNER, CLIPPER_HERO, CLIPPER_PATH, CLIPPER_READING, CLIPPER_SEO, CLIPPER_STORIES, CLIPPER_STAGES, CLIPPER_USES, isClipperGuide,
+} from "../src/clipper.js";
 
 const SITE_URL = "https://dalaillama.in";
 const CURRENT_LASTMOD = "2026-07-01";
@@ -314,6 +317,20 @@ await writeFile(
   buildPage(template, weddingRsvpSeo(), renderShell(renderWeddingPage("rsvp")))
 );
 
+// "Free wedding invitation maker": the free card, what it includes, straight into the studio.
+await mkdir(path.join(distDir, "free-wedding-invitation-maker"), { recursive: true });
+await writeFile(
+  path.join(distDir, "free-wedding-invitation-maker", "index.html"),
+  buildPage(template, freeMakerSeo(), renderShell(renderWeddingPage("free")))
+);
+
+// Clipper is not live yet: this page explains it and collects the waitlist.
+await mkdir(path.join(distDir, CLIPPER_PATH.slice(1)), { recursive: true });
+await writeFile(
+  path.join(distDir, CLIPPER_PATH.slice(1), "index.html"),
+  buildPage(template, { ...CLIPPER_SEO, path: CLIPPER_PATH, type: "website", image: DEFAULT_SOCIAL_IMAGE, imageAlt: "Dalaillama Clipper: long video to Shorts" }, renderShell(renderClipperPage()))
+);
+
 // One page per wedding-video search intent (Bengali, marriage/shadi card, AI): steps, then the sample film.
 for (const guide of weddingVideoGuides) {
   const outputDir = path.join(distDir, "wedding-invitation-video", guide.slug);
@@ -427,7 +444,9 @@ async function loadPosts() {
   ].filter(Boolean);
 }
 
-function parsePost(raw) {
+function parsePost(source) {
+  // A checkout on Windows turns posts into CRLF; read them the same either way (as src/posts/index.js does).
+  const raw = source.replace(/\r\n/g, "\n");
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const frontmatter = match ? parseFrontmatter(match[1]) : {};
   const fullBody = match ? match[2].trim() : raw.trim();
@@ -555,11 +574,44 @@ function weddingRsvpSeo() {
   };
 }
 
+function freeMakerSeo() {
+  return {
+    title: "Free Wedding Invitation Maker: Card, Link, RSVP and WhatsApp Sending | Dalaillama",
+    description: "Make your wedding invitation online free: type your names, pick a design, add every function with its map, and publish at your own link with RSVP for up to 100 guests. No sign-up to start.",
+    path: "/free-wedding-invitation-maker",
+    type: "website",
+    image: DEFAULT_SOCIAL_IMAGE,
+    imageAlt: "Free wedding invitation maker",
+  };
+}
+
+function renderClipperPage() {
+  const cards = (items) => items.map(([h, p]) => `<div class="crew-card creator-panel-muted"><h3>${escapeHtml(h)}</h3><p>${escapeHtml(p)}</p></div>`).join("");
+  const steps = CLIPPER_STAGES.map(([h, p], i) => `<li class="guide-step creator-panel-muted"><span class="guide-step-number">${i + 1}</span><div><h3>${escapeHtml(h)}</h3><p>${escapeHtml(p)}</p></div></li>`).join("");
+  return `
+    <article class="landing-page clipper-page">
+      <section class="landing-hero" id="hero" aria-label="Dalaillama Clipper">
+        <div class="hero-copy">
+          <p class="kicker">${escapeHtml(CLIPPER_HERO.kicker)}</p>
+          <h1>${escapeHtml(CLIPPER_HERO.title)}</h1>
+          <div class="hero-body"><p>${escapeHtml(CLIPPER_HERO.body)}</p></div>
+          <div class="hero-actions"><a class="creator-primary hero-button" href="#waitlist">Join the waitlist</a></div>
+        </div>
+      </section>
+      <section class="landing-section" id="how"><p class="kicker">How it works</p><h2>Three steps, a few minutes.</h2><ol class="guide-steps">${steps}</ol></section>
+      <section class="landing-section" id="uses"><p class="kicker">Made for</p><h2>News desks, podcasters, streamers and teams.</h2><div class="crew-grid crew-grid-two">${cards(CLIPPER_USES)}</div></section>
+      <section class="landing-section" id="waitlist"><p class="kicker">Early access</p><h2>Get in first.</h2><p class="section-lede">Tell us what you would clip and how to reach you, and we\'ll write when early access opens.</p></section>
+      <section class="landing-section" id="guides"><p class="kicker">Guides</p><h2>Doing it by hand today? Start here.</h2><div class="clipper-stories">${CLIPPER_STORIES.map((story) => `<a class="clipper-story" href="/blog/${story.slug}"><img src="${escapeAttribute(story.img)}" alt="${escapeAttribute(story.alt)}" loading="lazy"><span><b>${escapeHtml(story.title)}</b><small>${escapeHtml(story.line)}</small><em>${escapeHtml(story.credit)}</em></span></a>`).join("")}</div><ul class="clipper-guides">${CLIPPER_READING.map(([slug, label]) => `<li><a href="/blog/${slug}">${escapeHtml(label)}</a></li>`).join("")}</ul></section>
+    </article>`;
+}
+
 function renderWeddingPage(focus = "default") {
 // The first screen as plain HTML (search engines and slow phones read this before the app loads).
   const WEDDING_HEROES = {
   default: ["Wedding invitation card + video", "Make your wedding invitation free. Pay only when you publish.",
     "Pick a design, add your photos, names and functions, and see the finished card before you pay anything. Guests RSVP on your own link. Want a video too? Our team makes it from your photos within 24 hours."],
+  free: ["Free wedding invitation maker", "Make your wedding invitation online, free.",
+    "Type your two names and your card appears in a real design straight away. Add every function with its map, your photos and your family names, then publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests. No sign-up to start, no design work."],
   rsvp: ["Wedding invitation website with RSVP", "Your wedding invitation, with RSVP built in.",
     "An invitation website made from your photos and family details, where guests RSVP for each function, and you see who is coming in one list. A personal link for every guest if you want."],
 };
@@ -1287,6 +1339,7 @@ function renderPost(post) {
       <p class="kicker">${escapeHtml(post.updated ? `Updated ${post.updated}` : post.date)}</p>
       <h1>${escapeHtml(post.title)}</h1>
       <div class="post-body">${renderMarkdown(post.body)}</div>
+      ${isClipperGuide(post.slug) ? `<aside class="clipper-banner"><h3>${escapeHtml(CLIPPER_BANNER.title)}</h3><p>${escapeHtml(CLIPPER_BANNER.body)}</p><a class="creator-primary hero-button" href="${CLIPPER_PATH}">${escapeHtml(CLIPPER_BANNER.cta)}</a></aside>` : ""}
       <p class="back-link"><a href="/blog">Back to blogs & case studies</a></p>
     </article>`;
 }
@@ -1362,6 +1415,18 @@ function buildSitemap(allPosts) {
       lastmod: CURRENT_LASTMOD,
       changefreq: "weekly",
       priority: "0.9",
+    },
+    {
+      loc: "/free-wedding-invitation-maker",
+      lastmod: "2026-12-30",
+      changefreq: "weekly",
+      priority: "0.9",
+    },
+    {
+      loc: CLIPPER_PATH,
+      lastmod: "2026-12-30",
+      changefreq: "weekly",
+      priority: "0.8",
     },
     ...weddingVideoGuides.map((guide) => ({
       loc: weddingVideoGuidePath(guide),

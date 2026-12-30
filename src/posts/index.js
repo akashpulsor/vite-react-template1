@@ -29,6 +29,8 @@ import learnVideoEditing from "./how-to-learn-video-editing.md?raw";
 import shortFormVideoEditorAttentionSpan from "./short-form-video-editor-attention-span.md?raw";
 import redditShortsEditingWorkflow from "./reddit-shorts-editing-workflow.md?raw";
 import aiVideoEditingNewsrooms from "./ai-video-editing-newsrooms.md?raw";
+import rajShamaniSubscribers from "./how-raj-shamani-got-22-million-subscribers.md?raw";
+import samayRainaMembers from "./how-samay-raina-got-1-million-paying-members.md?raw";
 import aiVideoWorkflowDigitalPublishers from "./ai-video-workflow-digital-publishers.md?raw";
 import videoProductionWorkflow from "./video-production-workflow.md?raw";
 import videoEditingWorkflow from "./video-editing-workflow.md?raw";
@@ -81,6 +83,8 @@ const rawPosts = [
   aiVideoProcessD2cBrands,
   aiVideoWorkflowDigitalPublishers,
   aiVideoEditingNewsrooms,
+  rajShamaniSubscribers,
+  samayRainaMembers,
   videoProductionWorkflow,
   videoEditingWorkflow,
   videoProductionChecklist,

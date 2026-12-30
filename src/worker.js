@@ -1,6 +1,7 @@
 import { onRequestGet, onRequestOptions, onRequestPost } from "../functions/api/leads.js";
 import { onFailedRequestPost } from "../functions/api/failed-requests.js";
 import { onWeddingRequestPost } from "../functions/api/wedding-requests.js";
+import { onWaitlistPost } from "../functions/api/waitlist.js";
 import { onInviteCheck, onInvitePublish, onInviteVisit, onPublishPage } from "../functions/api/invite-links.js";
 
 export default {
@@ -38,6 +39,10 @@ export default {
 
     if (url.pathname === "/api/wedding-requests" && request.method === "POST") {
       return onWeddingRequestPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
+    }
+
+    if (url.pathname === "/api/waitlist" && request.method === "POST") {
+      return onWaitlistPost({ request, env, waitUntil: ctx.waitUntil.bind(ctx) });
     }
 
     if (url.pathname === "/api/invite-links/check" && request.method === "POST") {
