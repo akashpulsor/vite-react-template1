@@ -3,6 +3,7 @@ import { trackEvent, trackMetaEvent } from "../analytics.js";
 import { useAfterLoad } from "../afterLoad.js";
 import { HERO_VIDEO, SAMPLE_VIDEOS } from "./weddingVideos.js";
 import { PHONE_DISPLAY, PHONE_LINK } from "./HireCreator.jsx";
+import { FREE_COMPARE, FREE_FAQS, FREE_POINTS, seasonProofLine } from "../freeMaker.js";
 import { FREE_GUEST_LIMIT, LAUNCH_ENDS_LABEL, WANT_VIDEO_KEY, inr, priceNow, riseNote } from "../invites/price.js";
 
 // A consumer test: a personalised digital wedding invitation, made by a Dalaillama creator and
@@ -62,20 +63,6 @@ const steps = [
 ];
 
 // What the free card really includes, in the words people search with ("free wedding invitation maker").
-export const FREE_POINTS = [
-  ["Your own link", "Published at a link with your names in it, like dalaillama.in/w/priya-weds-rahul. Not a JPG that gets lost in the chat."],
-  ["Every function, with its map", "Haldi, mehndi, sangeet, the wedding and the reception, each with its date, time and a map guests can tap."],
-  ["RSVP on the card", "Guests tap yes or no for each function, and you see who is coming in one list."],
-  [`One-tap WhatsApp sending, up to ${FREE_GUEST_LIMIT} guests`, "Add your guests and send each one the card on WhatsApp with a single tap."],
-  ["Designs that open like a card", "It opens from an envelope, petals fall, and your photos and song play as guests scroll."],
-  ["What's different on paid plans", "The free card shows our logo and ads. Paid plans remove them, greet every family by name, allow any number of guests, and add your card as a video."],
-];
-
-const FREE_FAQS = [
-  ["Is it really free?", `Yes. Making, previewing and publishing your card costs nothing, for up to ${FREE_GUEST_LIMIT} guests. The free card shows our logo and ads; you pay only if you want them gone, more guests, or a video.`],
-  ["Do I need to sign up?", "Not to start. Type your names and make the whole card first. You sign up only when you publish."],
-];
-
 const faqs = [
   ["How does the invitation video work?", `Make your card in the studio and open "Card as video": your card opens from its envelope and moves through your photos, functions and RSVP, with your words on screen and your song. Preview it free; card video ${WEDDING_VIDEO_PRICE} (with your own song) or ${WEDDING_VIDEO_MUSIC_PRICE} (with a song made for you with AI). It's ready in minutes to download and send on WhatsApp.`],
   ["What does it cost?", `The e-card is free: your card at your own link, with up to ${FREE_GUEST_LIMIT} guests, our logo and our ads. Card + guest management ${WEDDING_GUESTS_PRICE} (no logo or ads, any number of guests, each greeted by name), card video ${WEDDING_VIDEO_PRICE}, card video + AI song ${WEDDING_VIDEO_MUSIC_PRICE}. If you want separate invitations for haldi, mehndi or sangeet, we'll tell you the price on WhatsApp before we start.`],
@@ -283,6 +270,11 @@ function FreeSection({ createButton }) {
           <div className="crew-card creator-panel-muted" key={title}><h3>{title}</h3><p>{body}</p></div>
         ))}
       </div>
+      <h3 className="free-compare-title">A card image or a free invitation link?</h3>
+      <div className="post-table-wrap"><table className="post-table free-compare">
+        <thead><tr>{FREE_COMPARE.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{FREE_COMPARE.rows.map((row) => <tr key={row[0]}>{row.map((c, i) => (i ? <td key={i}>{c}</td> : <th key={i} scope="row">{c}</th>))}</tr>)}</tbody>
+      </table></div>
       <div className="hero-actions">{createButton("wedding_free", "Make my invitation free")}</div>
     </section>
   );
@@ -358,6 +350,7 @@ export default function WeddingInvite({ focus = "default" }) {
             {focus === "rsvp" ? formButton("wedding_hero") : focus === "free" ? sampleButton("wedding_hero") : videoButton("wedding_hero_video", "creator-secondary hero-button")}
           </div>
           <p className="hero-note">No sign-up to start · Make it and publish it free · Sign up only when you publish</p>
+          <p className="wedding-trust"><b>Trusted this season:</b> {seasonProofLine()}</p>
           <ul className="hire-proof">
             {proofPoints.map((point) => <li key={point}>{point}</li>)}
           </ul>

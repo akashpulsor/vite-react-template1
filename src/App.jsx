@@ -8,6 +8,7 @@ import { INVITE_SIGN_IN_URL } from "./invites/links.js";
 import Blog from "./pages/Blog.jsx";
 import BlogPost from "./pages/BlogPost.jsx";
 import ShortVideoEditor from "./pages/ShortVideoEditor.jsx";
+import { FREE_MAKER_SEO } from "./freeMaker.js";
 import ShortsClipper from "./pages/ShortsClipper.jsx";
 import { CLIPPER_PATH, CLIPPER_SEO } from "./clipper.js";
 import VideoRepurposing from "./pages/VideoRepurposing.jsx";
@@ -46,9 +47,6 @@ const WEDDING_TITLE = "Wedding Invitation Card and Video, Free at Your Own Link 
 const WEDDING_DESCRIPTION =
   `Your digital wedding invitation card with RSVP, free at your own link, and your card as a video for WhatsApp in minutes. Card + guest management ${WEDDING_PRICE}, card video ${WEDDING_VIDEO_PRICE}.`;
 
-const FREE_MAKER_TITLE = "Free Wedding Invitation Maker: Card, Link, RSVP and WhatsApp Sending | Dalaillama";
-const FREE_MAKER_DESCRIPTION =
-  "Make your wedding invitation online free: type your names, pick a design, add every function with its map, and publish at your own link with RSVP for up to 100 guests. No sign-up to start.";
 
 const WEDDING_RSVP_TITLE = "Wedding Invitation Website With RSVP, Made From Your Photos | Dalaillama";
 const WEDDING_RSVP_DESCRIPTION =
@@ -237,8 +235,8 @@ function seoForRoute(route, post, videoRepurposingPage) {
 
   if (route.page === "wedding" && route.focus === "free") {
     return {
-      title: FREE_MAKER_TITLE,
-      description: FREE_MAKER_DESCRIPTION,
+      title: FREE_MAKER_SEO.title,
+      description: FREE_MAKER_SEO.description,
       path: "/free-wedding-invitation-maker",
       image: DEFAULT_SOCIAL_IMAGE,
       imageAlt: "Free wedding invitation maker",

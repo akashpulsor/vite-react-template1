@@ -18,6 +18,7 @@ import {
 import {
   CLIPPER_BANNER, CLIPPER_HERO, CLIPPER_PATH, CLIPPER_READING, CLIPPER_SEO, CLIPPER_STORIES, CLIPPER_STAGES, CLIPPER_USES, isClipperGuide,
 } from "../src/clipper.js";
+import { FREE_COMPARE, FREE_FAQS, FREE_MAKER_PATH, FREE_MAKER_SEO, FREE_POINTS, seasonProofLine } from "../src/freeMaker.js";
 
 const SITE_URL = "https://dalaillama.in";
 const CURRENT_LASTMOD = "2026-07-01";
@@ -576,13 +577,51 @@ function weddingRsvpSeo() {
 
 function freeMakerSeo() {
   return {
-    title: "Free Wedding Invitation Maker: Card, Link, RSVP and WhatsApp Sending | Dalaillama",
-    description: "Make your wedding invitation online free: type your names, pick a design, add every function with its map, and publish at your own link with RSVP for up to 100 guests. No sign-up to start.",
-    path: "/free-wedding-invitation-maker",
+    ...FREE_MAKER_SEO,
+    path: FREE_MAKER_PATH,
     type: "website",
     image: DEFAULT_SOCIAL_IMAGE,
     imageAlt: "Free wedding invitation maker",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: "Dalaillama free wedding invitation maker",
+        url: `${SITE_URL}${FREE_MAKER_PATH}`,
+        applicationCategory: "DesignApplication",
+        operatingSystem: "Any (works in the browser)",
+        inLanguage: ["en", "hi", "gu", "mr", "pa", "bn", "ta", "te", "ml", "kn", "ur"],
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+        description: FREE_MAKER_SEO.description,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FREE_FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      },
+    ],
   };
+}
+
+/** What the free card includes, the image-vs-link table and the free FAQs, as plain HTML. */
+function renderFreeExtras() {
+  const cards = FREE_POINTS.map(([h, p]) => `<div class="crew-card creator-panel-muted"><h3>${escapeHtml(h)}</h3><p>${escapeHtml(p)}</p></div>`).join("");
+  const head = FREE_COMPARE.head.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+  const rows = FREE_COMPARE.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${escapeHtml(c)}</td>` : `<th scope="row">${escapeHtml(c)}</th>`)).join("")}</tr>`).join("");
+  const faqs = FREE_FAQS.map(([q, a]) => `<details class="faq-item"><summary>${escapeHtml(q)}</summary><p>${escapeHtml(a)}</p></details>`).join("");
+  return `
+      <section class="landing-section" id="free">
+        <p class="kicker">What's free</p>
+        <h2>A complete wedding card, not a free sample.</h2>
+        <div class="crew-grid">${cards}</div>
+        <h3 class="free-compare-title">A card image or a free invitation link?</h3>
+        <div class="post-table-wrap"><table class="post-table free-compare"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+      </section>
+      <section class="landing-section" id="faq">
+        <p class="kicker">Questions</p>
+        <h2>Free wedding invitation maker: questions</h2>
+        ${faqs}
+      </section>`;
 }
 
 function renderClipperPage() {
@@ -617,7 +656,7 @@ function renderWeddingPage(focus = "default") {
 };
   const WEDDING_RSVP_POINTS = [
   ["Guests answer on the invitation", "Every invitation has an RSVP: guests tap yes or no for each function, right on the card. No app, no sign-up."],
-  ["A personal link for every guest", "With guest links (₹2,999), each family gets their own link that greets them by name and shows only the functions they're invited to."],
+  ["A personal link for every guest", "With the guest plan, each family gets their own link that greets them by name and shows only the functions they're invited to."],
   ["One list of who is coming", "You see every answer in one table: who said yes, how many people, and for which function, so catering counts are easy."],
   ["Works on WhatsApp", "Send the link on WhatsApp like any message. Guests open it on their phone and answer in a few seconds."],
 ];
@@ -636,13 +675,14 @@ function renderWeddingPage(focus = "default") {
             <a class="creator-primary hero-button" href="/invite-studio">Make my invitation free</a>
             <a class="creator-secondary hero-button whatsapp-button" href="${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
+          <p class="wedding-trust"><b>Trusted this season:</b> ${escapeHtml(seasonProofLine())}</p>
         </div>
       </section>
       <section class="landing-section essay-section" id="rsvp">
         <p class="kicker">RSVP</p>
         <h2>Know who is coming, function by function.</h2>
         <div class="crew-grid crew-grid-two crew-grid-pairs">${rsvp}</div>
-      </section>
+      </section>${focus === "free" ? renderFreeExtras() : ""}
     </article>`;
 }
 
