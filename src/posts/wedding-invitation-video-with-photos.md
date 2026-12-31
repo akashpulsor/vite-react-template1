@@ -5,7 +5,7 @@ description: "How a wedding invitation video is made from your photos, which pho
 keywords: ["wedding invitation video", "wedding invitation video with photos", "wedding invitation video for whatsapp", "save the date video", "wedding invite video", "Dalaillama"]
 readingTime: "5 min"
 date: "December 18, 2026"
-relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp"]
+relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp"]
 ---
 
 # Wedding Invitation Video With Photos: What to Send and How It's Made
@@ -40,12 +40,12 @@ The video gets attention; the card does the work. The best combination is a vide
 
 ## How long it takes
 
-A good invitation video takes a few hours of editing: choosing the photos, timing them to music, adding the names and dates, and making it look right on a phone. On Dalaillama our team makes it from your photos within 24 hours of your order.
+A good invitation video takes a few hours of editing: choosing the photos, timing them to music, adding the names and dates, and making it look right on a phone. In the Dalaillama studio, your card becomes a video in about a minute: it opens from its envelope and moves through your photos, functions and RSVP, with your song.
 
 ## Getting yours
 
 1. **Make your invitation card** in our studio, free to make and preview.
-2. **Choose the card with video** when you publish, and upload your photos.
-3. **Our team sends your video within 24 hours**, and it plays at the top of your card.
+2. **Open "Card as video"** and make it: about 30 seconds, vertical, ready in about a minute.
+3. **Watch it free**, change anything and make it again; pay only when you want to download it.
 
 [See a sample invitation video](/wedding-invitation-video) or [start your card free](/invite-studio).

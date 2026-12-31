@@ -5,7 +5,7 @@ description: "How a wedding invitation website with RSVP works for an Indian wed
 keywords: ["wedding invitation website with rsvp", "wedding invitation with rsvp", "wedding website with rsvp", "online rsvp for wedding", "digital wedding invitation with rsvp", "wedding invite website", "Dalaillama"]
 readingTime: "6 min"
 date: "December 14, 2026"
-relatedArticles: ["Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp", "Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp"]
+relatedArticles: ["Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp", "Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp"]
 ---
 
 # Wedding Invitation Website With RSVP: How It Works for an Indian Wedding
@@ -64,6 +64,6 @@ There are two ways to get one.
 
 ## Making yours on Dalaillama
 
-Make your invitation yourself in our studio: pick a design, add your functions, venues and photos, and preview it free, exactly as guests will see it. You pay only when you publish it at your own link. Add a personal link for every family, so each one is greeted by name and sees only their functions, and an invitation video our team makes from your photos within 24 hours.
+Make your invitation yourself in our studio: pick a design, add your functions, venues and photos, and preview it free, exactly as guests will see it, and publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests. Paid plans add a personal link for every family, so each one is greeted by name and sees only their functions, and your card as a video for family groups, made in the studio in about a minute (watch it free, pay only to download it).
 
 [Make your invitation free](/invite-studio) or [see how the RSVP invitation works](/wedding-invitation-with-rsvp).

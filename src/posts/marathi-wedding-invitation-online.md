@@ -1,14 +1,14 @@
 ---
-title: "Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp"
+title: "Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp"
 slug: "marathi-wedding-invitation-online"
 description: "How to make a Marathi wedding invitation online: what goes on a lagna patrika, from the Ganesh blessing to the akshata, and how to send it on WhatsApp with RSVP for every function."
 keywords: ["marathi wedding invitation", "marathi wedding invitation video", "lagna patrika", "digital lagna patrika", "marathi lagna patrika online", "marathi wedding card for whatsapp", "Dalaillama"]
 readingTime: "5 min"
 date: "December 14, 2026"
-relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp"]
+relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp"]
 ---
 
-# Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp
+# Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp
 
 Most Marathi families still print a lagna patrika. Most guests now first see it as a photo on WhatsApp.
 
@@ -45,6 +45,6 @@ Many couples search for a Marathi wedding invitation video to send on WhatsApp s
 
 ## Making yours on Dalaillama
 
-Make your digital lagna patrika yourself in our studio: write the blessing and names in Marathi, add every function and venue, and preview it free. You pay only when you publish it at your own link, ready for WhatsApp. Add a personal link for every family, and an invitation video our team makes from your photos within 24 hours.
+Make your digital lagna patrika yourself in our studio: write the blessing and names in Marathi, add every function and venue, and publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests. Paid plans add a personal link for every family and your card as a video for family groups, made in the studio in about a minute (watch it free, pay only to download it).
 
 [Make your lagna patrika free](/invite-studio) or [see how RSVP works](/wedding-invitation-with-rsvp).

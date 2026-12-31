@@ -5,7 +5,7 @@ description: "What goes on a Hindi wedding invitation, from Shri Ganeshay Namah 
 keywords: ["hindi wedding invitation", "shadi card online", "digital shadi card", "shubh vivah invitation", "hindi wedding card online", "Dalaillama"]
 readingTime: "5 min"
 date: "December 18, 2026"
-relatedArticles: ["Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp", "Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp"]
+relatedArticles: ["Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp", "Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp"]
 ---
 
 # Hindi Wedding Invitation Online: A Digital Shaadi Card for WhatsApp
@@ -38,6 +38,6 @@ Elders read the blessing and the names in Hindi; friends often need the details 
 
 ## Making your shaadi card on Dalaillama
 
-Make it yourself in our studio: choose a design, write your names and functions in Hindi, English or both, and add photos. It's free to make and preview; you pay only when you publish at your own link. Add an invitation video our team makes from your photos within 24 hours if you want one.
+Make it yourself in our studio: choose a design, write your names and functions in Hindi, English or both, and add photos. It's free to make, preview and publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests. If you want, add your card as a video for family groups, made in the studio in about a minute (watch it free, pay only to download it).
 
 [Make your shaadi card free](/invite-studio) or [see a sample with video](/wedding-invitation-video).

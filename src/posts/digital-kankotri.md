@@ -1,14 +1,14 @@
 ---
-title: "Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp"
+title: "Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp"
 slug: "digital-kankotri"
 description: "What a digital kankotri is, what to put on a Gujarati wedding invitation, from the Ganesh blessing to every function, and how to send it on WhatsApp with RSVP."
 keywords: ["digital kankotri", "kankotri", "gujarati wedding invitation", "gujarati kankotri online", "kankotri for whatsapp", "e kankotri", "Dalaillama"]
 readingTime: "5 min"
 date: "December 14, 2026"
-relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Marathi Wedding Invitation Online: A Digital Lagna Patrika for WhatsApp"]
+relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Lagna Patrika Free: Marathi Wedding Invitation Online for WhatsApp"]
 ---
 
-# Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp
+# Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp
 
 The kankotri is more than a card. In many Gujarati families the first one goes to Ganesh or the family deity, and every family that receives one knows it was sent with respect.
 
@@ -42,6 +42,6 @@ Many families want the blessing and family names in Gujarati and the details in 
 
 ## Making yours on Dalaillama
 
-Make your digital kankotri yourself in our studio: write the blessing and family names in Gujarati, add every function and venue, and preview it free. You pay only when you publish it at your own link, like dalaillama.in/w/riya-weds-arjun, ready to send on WhatsApp. Add a personal link for every family, and an invitation video our team makes from your photos within 24 hours.
+Make your digital kankotri yourself in our studio: write the blessing and family names in Gujarati, add every function and venue, and publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests, like dalaillama.in/w/riya-weds-arjun. Paid plans add a personal link for every family and your card as a video for family groups, made in the studio in about a minute (watch it free, pay only to download it).
 
 [Make your kankotri free](/invite-studio) or [see how RSVP works](/wedding-invitation-with-rsvp).

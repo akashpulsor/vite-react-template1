@@ -1,6 +1,7 @@
 import planShort from "./how-to-plan-a-youtube-short.md?raw";
 import weddingRsvp from "./wedding-invitation-website-with-rsvp.md?raw";
 import digitalKankotri from "./digital-kankotri.md?raw";
+import nikahInvitation from "./nikah-invitation-card-online.md?raw";
 import marathiWedding from "./marathi-wedding-invitation-online.md?raw";
 import weddingEInvite from "./wedding-e-invite.md?raw";
 import weddingInvitationMaker from "./wedding-invitation-maker-india.md?raw";
@@ -63,6 +64,7 @@ const rawPosts = [
   weddingInvitationMaker,
   weddingRsvp,
   digitalKankotri,
+  nikahInvitation,
   marathiWedding,
   weddingEInvite,
   weddingVideoPhotos,

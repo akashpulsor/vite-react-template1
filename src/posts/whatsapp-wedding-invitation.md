@@ -5,7 +5,7 @@ description: "The ways to invite guests to an Indian wedding on WhatsApp, an ima
 keywords: ["whatsapp wedding invitation", "wedding invitation for whatsapp", "how to send wedding invitation on whatsapp", "digital wedding invitation", "online wedding invitation india", "Dalaillama"]
 readingTime: "5 min"
 date: "December 18, 2026"
-relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp"]
+relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp"]
 ---
 
 # WhatsApp Wedding Invitation: Card, Link or Video?
@@ -39,6 +39,6 @@ Write the WhatsApp message the way you'd speak: who is inviting, for whose weddi
 
 ## Making a WhatsApp invitation on Dalaillama
 
-Make your invitation link yourself in our studio: pick a design, add the functions, venues and photos, and preview it free. Pay only when you publish it at your own link. Add a personal link for every family, and an invitation video our team makes from your photos within 24 hours.
+Make your invitation link yourself in our studio: pick a design, add the functions, venues and photos, and publish it free at your own link, with RSVP and one-tap WhatsApp sending for up to 100 guests. Paid plans add a personal link for every family and your card as a video for family groups, made in the studio in about a minute (watch it free, pay only to download it).
 
 [Make your invitation free](/invite-studio) or [see an invitation with video](/wedding-invitation-video).

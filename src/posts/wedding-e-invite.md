@@ -5,7 +5,7 @@ description: "What a wedding e-invite is, what to put on it for an Indian weddin
 keywords: ["wedding e invite", "e invite for wedding", "wedding e invitation", "e invitation card for wedding", "online wedding invitation", "Dalaillama"]
 readingTime: "5 min"
 date: "December 18, 2026"
-relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri: A Gujarati Wedding Invitation for WhatsApp"]
+relatedArticles: ["Wedding Invitation Website With RSVP: How It Works for an Indian Wedding", "Digital Kankotri Free: A Gujarati Wedding Invitation for WhatsApp"]
 ---
 
 # Wedding E-Invite: How to Make One and Send It on WhatsApp
@@ -51,8 +51,8 @@ You can make your wedding e-invite yourself in a few minutes:
 
 - **Pick a design** and add your names, functions, venues and photos.
 - **Preview it free**, exactly as guests will see it.
-- **Pay only when you publish** it at your own link, like dalaillama.in/w/riya-weds-arjun.
+- **Publish it free** at your own link, like dalaillama.in/w/riya-weds-arjun, for up to 100 guests.
 
-Want a video too? Our team makes a short invitation video from your photos within 24 hours, and it plays at the top of your e-invite.
+Want a video too? Make your card as a video in the studio in about a minute: watch it free, and pay only to download it.
 
 [Make your e-invite free](/invite-studio) or [see an invitation with video](/wedding-invitation-video).
