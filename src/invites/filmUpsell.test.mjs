@@ -56,3 +56,9 @@ test("sample film watching is counted in Analytics and Clarity: play, half and e
   const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
   assert.match(css, /\.inv-film-sample video \{[^}]*aspect-ratio: 9 \/ 16;[^}]*object-fit: contain;/);
 });
+
+test("the film panel scrolls with no visible scrollbar and does not scroll the card behind it", () => {
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(css, /\.inv-film-card \{[^}]*scrollbar-width: none;[^}]*overscroll-behavior: contain;/);
+  assert.match(css, /\.inv-film-card::-webkit-scrollbar \{ display: none; \}/);
+});
