@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, session } from "./inviteApi.js";
 import { studioStep } from "./funnel.js";
 import { FILM_PRICE, filmRequestBody, isOwnCard } from "./filmUpsell.js";
@@ -12,6 +12,7 @@ export default function FilmUpsell({ invite, handle }) {
   const [phone, setPhone] = useState("");
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
+  const seen = useRef(new Set());
 
   useEffect(() => {
     if (!session.get()) return;
@@ -26,6 +27,10 @@ export default function FilmUpsell({ invite, handle }) {
   }, [handle]);
 
   if (!mine) return null;
+
+  // Sample film plays: counted once each per open card, in Google Analytics and Clarity (studio_film_sample_*).
+  const watched = (step) => { if (!seen.current.has(step)) { seen.current.add(step); studioStep(step); } };
+  const onProgress = (e) => { const v = e.currentTarget; if (v.duration && v.currentTime / v.duration >= 0.5) watched("film_sample_half"); };
 
   const show = () => { setOpen(true); studioStep("film_offer_open"); };
   const send = async (e) => {
@@ -65,19 +70,19 @@ export default function FilmUpsell({ invite, handle }) {
             ) : (
               <>
                 <p className="inv-film-only">Only you see this. Your guests don't.</p>
-                <h2>Your wedding, as your own film</h2>
+                <h2>Your wedding, your film 🎬</h2>
                 <figure className="inv-film-sample">
-                  <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls playsInline preload="none" onPlay={() => studioStep("film_sample_play")} />
-                  <figcaption>A sample we made · the people and the voice are AI-generated</figcaption>
+                  <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls playsInline preload="none"
+                    onPlay={() => watched("film_sample_play")} onTimeUpdate={onProgress} onEnded={() => watched("film_sample_end")} />
+                  <figcaption>Sample · the people and the voice are AI-generated</figcaption>
                 </figure>
-                <p>You get married once. It's one of the few days the whole family, and everyone who follows you, wants to see you. Dressed up, styled, at your best: it's the best content you'll ever have.</p>
-                <p>Share it as a reel, on your status and in both families' groups, and let people see who you are. No one can promise a reel goes viral, but a wedding film is the kind people watch to the end and send on, and it may bring you new followers.</p>
-                <ul>
-                  <li>A 1-minute AI bridal or couple film, from your phone photos</li>
-                  <li>Made in a day, around a story you choose</li>
-                  <li>You approve it before it's final</li>
-                  <li>{FILM_PRICE} for the 1-minute film</li>
+                <ul className="inv-film-points">
+                  <li><b>💍 You marry once.</b> Your best look deserves a film.</li>
+                  <li><b>▶️ YouTube:</b> your guests are your first viewers, a start toward a channel you can monetise.</li>
+                  <li><b>📈 Instagram:</b> a good reel can bring views and new followers.</li>
+                  <li><b>🎞️ 1-minute AI film</b> from your photos, made in a day. You approve it first.</li>
                 </ul>
+                <p className="inv-film-price">{FILM_PRICE} · <span>views and earnings are never guaranteed</span></p>
                 <label>Your WhatsApp number
                   <input type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" />
                 </label>

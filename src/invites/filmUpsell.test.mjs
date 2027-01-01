@@ -45,6 +45,14 @@ test("the offer plays our sample film only when tapped, says the people are AI, 
   const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
   assert.match(upsell, /<video src=\{HERO_VIDEO\.src\}[^>]*preload="none"/);
   assert.match(upsell, /AI-generated/);
-  assert.match(upsell, /No one can promise a reel goes viral/);
-  assert.equal(/will go viral|guaranteed|lakh views/i.test(upsell), false);
+  assert.match(upsell, /views and earnings are never guaranteed/);
+  assert.equal(/will go viral|guaranteed (views|followers|earnings)|lakh views/i.test(upsell), false);
+});
+
+test("sample film watching is counted in Analytics and Clarity: play, half and end, once each", () => {
+  const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
+  for (const step of ["film_sample_play", "film_sample_half", "film_sample_end"]) assert.match(upsell, new RegExp(`watched\\("${step}"\\)`));
+  assert.match(upsell, /seen\.current\.has\(step\)/);
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(css, /\.inv-film-sample video \{[^}]*aspect-ratio: 9 \/ 16;[^}]*object-fit: contain;/);
 });
