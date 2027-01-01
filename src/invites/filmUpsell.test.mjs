@@ -62,3 +62,29 @@ test("the film panel scrolls with no visible scrollbar and does not scroll the c
   assert.match(css, /\.inv-film-card \{[^}]*scrollbar-width: none;[^}]*overscroll-behavior: contain;/);
   assert.match(css, /\.inv-film-card::-webkit-scrollbar \{ display: none; \}/);
 });
+
+test("the /bridal-film form sends everything it asks, marked as the film page, with the ad that sent them", async () => {
+  const { filmPageRequestBody, filmSourceOf } = await import("./filmUpsell.js");
+  const body = filmPageRequestBody({ role: "Groom", name: " Ravi ", phone: "98765 43210", email: "r@example.com", weddingDate: "2027-02-08", website: "" },
+    "?utm_source=meta&utm_campaign=wedding_test_jan27&utm_content=bridal_film");
+  assert.deepEqual(body, {
+    plan: "FILM", source: "film_page", role: "Groom", name: "Ravi", phone: "98765 43210", email: "r@example.com",
+    weddingDate: "2027-02-08", message: "meta · bridal_film", website: "",
+  });
+  assert.equal(filmSourceOf(""), "");
+});
+
+test("the film page tells Meta about a Lead only after the request is saved, and says the same points as the card", () => {
+  const page = readFileSync(new URL("../pages/BridalFilm.jsx", import.meta.url), "utf8");
+  const saved = page.indexOf('throw new Error(result.message');
+  const lead = page.indexOf('trackMetaEvent("Lead"');
+  assert.ok(saved > 0 && lead > saved, "Lead fires after the save check");
+  for (const field of ['name="role"', 'type="email"', 'type="date"', 'type="tel"']) assert.ok(page.includes(field), field);
+  assert.match(page, /views and earnings are never guaranteed/);
+  assert.match(page, /AI-generated/);
+  assert.match(page, /FILM_POINTS\.map/);
+  assert.match(readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8"), /FILM_POINTS\.map/);
+  const app = readFileSync(new URL("../App.jsx", import.meta.url), "utf8");
+  assert.match(app, /pathname === BRIDAL_FILM_PATH/);
+  assert.match(app, /route\.page === "bridalFilm" && <BridalFilm \/>/);
+});

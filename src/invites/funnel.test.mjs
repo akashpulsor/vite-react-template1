@@ -55,3 +55,19 @@ test("an exit answer is not a step: the step they left at stays", () => {
   studioStep("exit_kharmas");
   assert.equal(lastStudioStep(), "tab_events");
 });
+
+test("a published card reaches Meta as CompleteRegistration, and a payment as Meta's own Purchase", async () => {
+  const calls = [];
+  globalThis.window = { fbq: (...args) => calls.push(args) };
+  try {
+    const funnel = await import("./funnel.js");
+    funnel.studioStep("published", { plan: "FREE" });
+    funnel.studioStep("tab", { tab: "couple" });
+    funnel.studioPaid({ paymentId: "pay_1", amountPaise: 149900, description: "Guests" });
+    assert.deepEqual(calls[0], ["track", "CompleteRegistration", { content_name: "Card published", plan: "FREE" }]);
+    assert.deepEqual(calls[1], ["track", "Purchase", { value: 1499, currency: "INR" }]);
+    assert.equal(calls.length, 2);
+  } finally {
+    delete globalThis.window;
+  }
+});

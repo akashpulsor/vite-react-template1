@@ -24,6 +24,9 @@ export function studioStep(step, params = {}) {
   trackEvent(`studio_${step}`, { event_category: "invite_studio", ...params });
   clarity("event", clarityName(step, params));
   clarity("set", "studio_step", step);
+  // A card going live at its own link (free or paid) is what the free-card ads are judged on: Meta
+  // gets it as CompleteRegistration, so a campaign can optimise for people who actually publish.
+  if (step === "published") trackMetaEvent("CompleteRegistration", { content_name: "Card published", plan: params.plan || "PAID" });
   // Help and leaving are about the step, not steps themselves: they must not overwrite it.
   if (!step.startsWith("help_") && !step.startsWith("exit_") && step !== "left") lastStep = clarityName(step, params).replace(/^studio_/, "");
 }

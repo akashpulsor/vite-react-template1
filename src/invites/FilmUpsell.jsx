@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, session } from "./inviteApi.js";
 import { studioStep } from "./funnel.js";
-import { FILM_PRICE, filmRequestBody, isOwnCard } from "./filmUpsell.js";
+import { FILM_POINTS, FILM_PRICE, filmRequestBody, isOwnCard } from "./filmUpsell.js";
 import { HERO_VIDEO } from "../pages/weddingVideos.js";
 
 /** The couple's own live card: a small "Make our bridal / couple film" button only they see. */
@@ -77,10 +77,7 @@ export default function FilmUpsell({ invite, handle }) {
                   <figcaption>Sample · the people and the voice are AI-generated</figcaption>
                 </figure>
                 <ul className="inv-film-points">
-                  <li><b>💍 You marry once.</b> Your best look deserves a film.</li>
-                  <li><b>▶️ YouTube:</b> your guests are your first viewers, a start toward a channel you can monetise.</li>
-                  <li><b>📈 Instagram:</b> a good reel can bring views and new followers.</li>
-                  <li><b>🎞️ 1-minute AI film</b> from your photos, made in a day. You approve it first.</li>
+                  {FILM_POINTS.map(([lead, rest]) => <li key={lead}><b>{lead}</b> {rest}</li>)}
                 </ul>
                 <p className="inv-film-price">{FILM_PRICE} · <span>views and earnings are never guaranteed</span></p>
                 <label>Your WhatsApp number

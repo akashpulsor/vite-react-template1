@@ -84,3 +84,33 @@ test("the owner mail marks a bridal film request and carries the couple and the 
   assert.match(rec.message, /Asha & Ravi/);
   assert.match(rec.message, /w\/asha-weds-ravi/);
 });
+
+const filmPage = { plan: "FILM", source: "film_page", role: "Bride", name: "Asha", phone: "98765 43210", email: "asha@example.com", weddingDate: "2027-02-08" };
+
+test("a film request from the /bridal-film page must say who they are, with name, WhatsApp, email and date", () => {
+  assert.deepEqual(validateWeddingRequest(normalizeWeddingRequest(filmPage)), []);
+  const without = (key, value = "") => validateWeddingRequest(normalizeWeddingRequest({ ...filmPage, [key]: value })).join(" ");
+  assert.match(without("role"), /bride, the groom or family/);
+  assert.match(without("role", "Photographer"), /bride, the groom or family/);
+  assert.match(without("name"), /your name/);
+  assert.match(without("phone", "123"), /WhatsApp number/);
+  assert.match(without("email"), /email/);
+  assert.match(without("email", "not-an-email"), /email/);
+  assert.match(without("weddingDate"), /wedding date/);
+});
+
+test("the owner mail says the film request came from the page, who is asking and which ad sent them", () => {
+  const rec = toLeadRecord("id2", "2027-01-01T10:00:00Z", normalizeWeddingRequest({ ...filmPage, message: "meta · bridal_film" }), "https://dalaillama.in/bridal-film");
+  assert.match(rec.name, /^BRIDAL FILM - Asha/);
+  assert.match(rec.message, /asked on the bridal film page/);
+  assert.match(rec.message, /They are: Bride/);
+  assert.match(rec.message, /From: meta · bridal_film/);
+  assert.equal(rec.email, "asha@example.com");
+});
+
+test("a film page request is saved and mailed like every other request", async () => {
+  const LEADS_KV = kv();
+  const res = await onWeddingRequestPost({ request: post(filmPage), env: { LEADS_KV } });
+  assert.equal(res.status, 201);
+  assert.equal(LEADS_KV.puts[0].v.role, "Bride");
+});

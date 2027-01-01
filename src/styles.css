@@ -2584,3 +2584,21 @@ button.pricing-card-link {
 .free-compare th[scope="row"] { font-weight: 700; color: #f8fafc; }
 .wedding-trust { margin: 12px 0 0; font-size: 14px; color: #cbd5e1; }
 .wedding-trust b { color: #fbbf24; }
+
+/* /bridal-film: the film points as a tidy list, and the price line under them. */
+.film-points{list-style:none;padding:0;margin:22px 0 14px;display:grid;gap:8px}
+.film-price{margin:0 0 18px;font-size:.95rem;opacity:.9}
+.film-price b{font-size:1.15rem}
+.film-request .lead-form{margin-top:0;max-width:none;align-self:start;padding:22px;border:1px solid rgba(226,232,240,.12);border-radius:16px;background:rgba(5,6,10,.55)}
+.film-roles{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.film-roles legend{padding:0;margin-bottom:8px;color:#cbd5e1;font-size:13px;font-weight:800}
+.lead-form .film-roles .wedding-plan{justify-content:center;padding:10px 8px;gap:8px}
+.lead-form .film-roles .wedding-plan span{flex:none}
+.film-request .section-lede{margin-top:12px}
+.film-ai-note{margin-top:18px !important;font-size:13px !important;color:#94a3b8 !important}
+@media (max-width: 860px){.film-request{grid-template-columns:1fr}}
+@media (max-width: 420px){.film-roles{grid-template-columns:1fr}}
+/* /bridal-film is one short ad page: hero, then the form straight after, with no screen-tall gaps. */
+.bridal-film .landing-hero{min-height:0;padding:20px 0 28px}
+.bridal-film .film-request{margin-top:8px;padding:clamp(20px,3vw,32px);gap:clamp(20px,4vw,48px);align-items:start}
+.bridal-film .film-request h2{font-size:clamp(28px,3.4vw,42px);line-height:1.05;margin-top:6px}

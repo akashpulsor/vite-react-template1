@@ -17,7 +17,8 @@ const SOCIAL_LINK_HOSTS = [
 
 // Meta's standard events (Lead, ViewContent) can be optimised for in Ads Manager directly;
 // anything else is sent as a custom event.
-const META_STANDARD_EVENTS = new Set(["Lead", "ViewContent", "Contact", "CompleteRegistration", "SubmitApplication"]);
+// Meta counts only these as its own (standard) events; any other name goes in as a custom event.
+const META_STANDARD_EVENTS = new Set(["Lead", "ViewContent", "Contact", "CompleteRegistration", "SubmitApplication", "Purchase"]);
 
 let initialized = typeof window !== "undefined" && window.__DALAILLAMA_GA4_INITIALIZED__ === true;
 let lastTrackedPath = "";

@@ -5,10 +5,11 @@
 // who pick a paid card can send one: the names, date, city and plan are required, so every request
 // is someone ready to pay.
 import { notifyLead } from "./lead-notify.js";
+import { FILM_ROLES } from "../../src/invites/filmUpsell.js";
 
 const LIMITS = {
   name: 120, phone: 40, email: 180, coupleNames: 160, weddingDate: 40, city: 80,
-  language: 40, events: 200, message: 1000, website: 200, source: 60, gclid: 200, plan: 20,
+  language: 40, events: 200, message: 1000, website: 200, source: 60, gclid: 200, plan: 20, role: 40,
 };
 
 /** The paid cards a couple can ask for. There is no free one. */
@@ -27,6 +28,12 @@ export const CALLBACK = "CALLBACK";
  * Their names and date come from the card; a WhatsApp number is all we need to start. */
 export const FILM = "FILM";
 
+/** The same FILM request from the /bridal-film page (where the film ads land). Strangers, not card
+ * owners, so the form asks more: who they are, name, WhatsApp, email and the date. Only people who
+ * mean it fill all of that in, and those are the people the ads learn to find. */
+export const FILM_PAGE_SOURCE = "film_page";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Only text, trimmed and cut to its limit, so a bad payload can never bloat KV. */
 export function normalizeWeddingRequest(payload = {}) {
   const out = {};
@@ -39,14 +46,25 @@ export function normalizeWeddingRequest(payload = {}) {
 export function validateWeddingRequest(request) {
   const errors = [];
   const phoneOk = request.phone.replace(/\D/g, "").length >= 10;
+  if (request.plan === FILM && request.source === FILM_PAGE_SOURCE) return filmPageErrors(request, phoneOk);
   if (request.plan === CALLBACK || request.plan === FILM) return phoneOk ? [] : ["Please add a WhatsApp number we can reach."];
   if (!request.name) errors.push("Please add your name.");
   if (!phoneOk) errors.push("Please add a WhatsApp number we can reach.");
-  if (request.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.push("That email doesn't look right.");
+  if (request.email && !EMAIL.test(request.email)) errors.push("That email doesn't look right.");
   if (!request.coupleNames) errors.push("Please add the couple's names.");
   if (!request.weddingDate) errors.push("Please add the wedding date.");
   if (!request.city) errors.push("Please add the wedding city.");
   if (!WEDDING_PLANS[request.plan]) errors.push("Please pick the invitation you want.");
+  return errors;
+}
+
+function filmPageErrors(request, phoneOk) {
+  const errors = [];
+  if (!FILM_ROLES.includes(request.role)) errors.push("Please tell us if you are the bride, the groom or family.");
+  if (!request.name) errors.push("Please add your name.");
+  if (!phoneOk) errors.push("Please add a WhatsApp number we can reach.");
+  if (!EMAIL.test(request.email)) errors.push("Please add an email we can reach.");
+  if (!request.weddingDate) errors.push("Please add the wedding date.");
   return errors;
 }
 
@@ -96,10 +114,13 @@ function callbackRecord(id, createdAt, request, referer) {
 
 function filmRecord(id, createdAt, request, referer) {
   const details = [
-    "BRIDAL / COUPLE FILM: asked from their own live card. WhatsApp them to collect photos and the storyline.",
+    request.source === FILM_PAGE_SOURCE
+      ? "BRIDAL / COUPLE FILM: asked on the bridal film page. WhatsApp them to collect photos and the storyline."
+      : "BRIDAL / COUPLE FILM: asked from their own live card. WhatsApp them to collect photos and the storyline.",
+    request.role && `They are: ${request.role}`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
-    request.message && `Card: ${request.message}`,
+    request.message && (request.source === FILM_PAGE_SOURCE ? `From: ${request.message}` : `Card: ${request.message}`),
   ].filter(Boolean).join("\n");
   return {
     id,

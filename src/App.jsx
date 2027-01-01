@@ -13,6 +13,9 @@ import ShortsClipper from "./pages/ShortsClipper.jsx";
 import { CLIPPER_PATH, CLIPPER_SEO } from "./clipper.js";
 import VideoRepurposing from "./pages/VideoRepurposing.jsx";
 import WeddingVideoGuide from "./pages/WeddingVideoGuide.jsx";
+import BridalFilm from "./pages/BridalFilm.jsx";
+import { HERO_VIDEO } from "./pages/weddingVideos.js";
+import { BRIDAL_FILM_PATH, BRIDAL_FILM_SEO } from "./bridalFilm.js";
 import { getWeddingVideoGuide, weddingVideoGuidePath, weddingVideoGuideStructuredData, SAMPLE_FILM } from "./weddingVideoGuides.js";
 import BrandLogo from "./components/BrandLogo.jsx";
 import { getPostBySlug } from "./posts/index.js";
@@ -66,6 +69,7 @@ function routeFromPath(pathname) {
   if (pathname === "/wedding-invitation-video" || pathname === "/wedding-invitation-video/") return { page: "wedding" };
   const weddingGuide = pathname.match(/^\/wedding-invitation-video\/([a-z0-9-]+)\/?$/);
   if (weddingGuide && getWeddingVideoGuide(weddingGuide[1])) return { page: "weddingGuide", slug: weddingGuide[1] };
+  if (pathname === BRIDAL_FILM_PATH || pathname === `${BRIDAL_FILM_PATH}/`) return { page: "bridalFilm" };
   if (pathname === "/wedding-invitation-with-rsvp" || pathname === "/wedding-invitation-with-rsvp/") return { page: "wedding", focus: "rsvp" };
   if (pathname === "/free-wedding-invitation-maker" || pathname === "/free-wedding-invitation-maker/") return { page: "wedding", focus: "free" };
   if (pathname === CLIPPER_PATH || pathname === `${CLIPPER_PATH}/`) return { page: "clipper" };
@@ -135,6 +139,12 @@ function Site({ route }) {
               <a href="#faq" data-ga-event="nav_click" data-ga-label="FAQ">FAQ</a>
               <a className="nav-cta" href={WEDDING_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" data-ga-event="whatsapp_click" data-ga-cta-location="nav" data-ga-label="WhatsApp">WhatsApp us</a>
             </nav>
+          ) : route.page === "bridalFilm" ? (
+            <nav className="nav-links" aria-label="Primary navigation">
+              <a href="#hero" data-ga-event="nav_click" data-ga-label="Sample">Sample</a>
+              <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
+              <a className="nav-cta" href="#request" data-ga-event="nav_click" data-ga-label="Request our film">Request our film</a>
+            </nav>
           ) : route.page === "clipper" ? (
             <nav className="nav-links" aria-label="Primary navigation">
               <a href="#how" data-ga-event="nav_click" data-ga-label="How it works">How it works</a>
@@ -175,6 +185,7 @@ function Site({ route }) {
           {route.page === "agency" && <AiVideoAgency />}
           {route.page === "wedding" && <WeddingInvite focus={route.focus} />}
           {route.page === "weddingGuide" && <WeddingVideoGuide slug={route.slug} />}
+          {route.page === "bridalFilm" && <BridalFilm />}
           {route.page === "inviteStudio" && (
             <Suspense fallback={<div className="inv-spinner" aria-label="Loading" />}><InviteStudio inSite /></Suspense>
           )}
@@ -227,6 +238,10 @@ function seoForRoute(route, post, videoRepurposingPage) {
       imageAlt: guide.title,
       structuredData: weddingVideoGuideStructuredData(guide, SITE_URL),
     };
+  }
+
+  if (route.page === "bridalFilm") {
+    return { ...BRIDAL_FILM_SEO, path: BRIDAL_FILM_PATH, image: HERO_VIDEO.poster, imageAlt: "A sample AI bridal film" };
   }
 
   if (route.page === "clipper") {

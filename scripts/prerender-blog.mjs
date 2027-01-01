@@ -18,6 +18,9 @@ import {
 import {
   CLIPPER_BANNER, CLIPPER_HERO, CLIPPER_PATH, CLIPPER_READING, CLIPPER_SEO, CLIPPER_STORIES, CLIPPER_STAGES, CLIPPER_USES, isClipperGuide,
 } from "../src/clipper.js";
+import { BRIDAL_FILM_PATH, BRIDAL_FILM_SEO } from "../src/bridalFilm.js";
+import { FILM_POINTS, FILM_PRICE } from "../src/invites/filmUpsell.js";
+import { HERO_VIDEO } from "../src/pages/weddingVideos.js";
 import { FREE_COMPARE, FREE_FAQS, FREE_MAKER_PATH, FREE_MAKER_SEO, FREE_POINTS, seasonProofLine } from "../src/freeMaker.js";
 
 const SITE_URL = "https://dalaillama.in";
@@ -312,6 +315,12 @@ await writeFile(
   path.join(distDir, "wedding-invitation-video", "index.html"),
   buildPage(template, weddingSeo(), renderShell(renderWeddingPage()))
 );
+// Where the bridal film ads land: its own first paint, so the brand home never flashes up first.
+await mkdir(path.join(distDir, BRIDAL_FILM_PATH.slice(1)), { recursive: true });
+await writeFile(
+  path.join(distDir, BRIDAL_FILM_PATH.slice(1), "index.html"),
+  buildPage(template, bridalFilmSeo(), renderShell(renderBridalFilmPage()))
+);
 await mkdir(path.join(distDir, "wedding-invitation-with-rsvp"), { recursive: true });
 await writeFile(
   path.join(distDir, "wedding-invitation-with-rsvp", "index.html"),
@@ -562,6 +571,20 @@ function weddingSeo() {
     image: DEFAULT_SOCIAL_IMAGE,
     imageAlt: "Dalaillama wedding invitations",
   };
+}
+
+function bridalFilmSeo() {
+  return { ...BRIDAL_FILM_SEO, path: BRIDAL_FILM_PATH, type: "website", image: HERO_VIDEO.poster, imageAlt: "A sample AI bridal film" };
+}
+
+function renderBridalFilmPage() {
+  const points = FILM_POINTS.map(([lead, rest]) => `<li><b>${escapeHtml(lead)}</b> ${escapeHtml(rest)}</li>`).join("");
+  return `<article class="landing-page wedding-video-guide"><section class="landing-hero" id="hero"><div class="hero-copy">
+    <p class="kicker">AI bridal / couple film</p><h1>Your wedding, your film.</h1>
+    <ul class="hero-body film-points">${points}</ul>
+    <p class="film-price"><b>${escapeHtml(FILM_PRICE)}</b> for a 1-minute film · views and earnings are never guaranteed</p>
+    <div class="hero-actions"><a class="creator-primary hero-button" href="#request">Request our film</a></div>
+  </div></section></article>`;
 }
 
 function weddingRsvpSeo() {
@@ -1455,6 +1478,12 @@ function buildSitemap(allPosts) {
       lastmod: CURRENT_LASTMOD,
       changefreq: "weekly",
       priority: "0.9",
+    },
+    {
+      loc: BRIDAL_FILM_PATH,
+      lastmod: "2027-01-01",
+      changefreq: "weekly",
+      priority: "0.8",
     },
     {
       loc: "/free-wedding-invitation-maker",
