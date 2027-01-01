@@ -864,3 +864,20 @@ body:has(.st-stepbar) .st-help-fab { display: none; }
 .st-card-editor .st-actions { display: flex; gap: 12px; align-items: center; }
 .st-card-editor .st-family .st-row { grid-template-columns: 1fr 1fr auto; }
 @media (max-width: 860px) { .st-preview.show .st-card-editor { left: 4px; right: 4px; } }
+
+/* The couple's own live card: the bridal / couple film offer (FilmUpsell.jsx). Guests never see it. */
+.inv-film-fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 0; border-radius: 999px; background: #f5b82e; color: #3a0d18; font: 700 0.95rem/1.2 "Inter", system-ui, sans-serif; box-shadow: 0 6px 20px rgba(58,13,24,.35); cursor: pointer; white-space: nowrap; }
+.inv-film-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(20,8,14,.55); display: grid; place-items: end center; padding: 12px; }
+.inv-film-card { position: relative; width: 100%; max-width: 420px; background: #fffaf2; color: #2a1017; border-radius: 18px; padding: 22px 20px 18px; font-family: "Inter", system-ui, sans-serif; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.inv-film-card h2 { margin: 4px 0 8px; font-size: 1.3rem; }
+.inv-film-card p { margin: 0 0 10px; line-height: 1.45; }
+.inv-film-card ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.6; }
+.inv-film-card label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
+.inv-film-card input { padding: 11px 12px; border: 1px solid #d9c6b8; border-radius: 10px; font-size: 1rem; background: #fff; color: #2a1017; }
+.inv-film-only { font-size: .8rem; color: #8a5a2b; font-weight: 600; }
+.inv-film-go { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #6b1428; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.inv-film-go:disabled { opacity: .6; }
+.inv-film-more { display: block; text-align: center; margin-top: 10px; color: #6b1428; font-size: .9rem; }
+.inv-film-close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.6rem; line-height: 1; color: #6b5a60; cursor: pointer; }
+.inv-film-error { color: #b3261e; font-size: .9rem; }
+@media (min-width: 700px) { .inv-film-sheet { place-items: center; } }

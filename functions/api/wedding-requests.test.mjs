@@ -69,3 +69,18 @@ test("bots that fill the hidden field are accepted quietly and not stored", asyn
   assert.equal(response.status, 202);
   assert.equal(LEADS_KV.puts.length, 0);
 });
+
+test("a bridal film request from the couple's own card needs only a WhatsApp number", () => {
+  assert.deepEqual(validateWeddingRequest(normalizeWeddingRequest({ plan: "FILM", phone: "98765 43210" })), []);
+  assert.match(validateWeddingRequest(normalizeWeddingRequest({ plan: "FILM", phone: "123" })).join(" "), /WhatsApp number/);
+});
+
+test("the owner mail marks a bridal film request and carries the couple and the card", () => {
+  const rec = toLeadRecord("id1", "2027-01-01T10:00:00Z", normalizeWeddingRequest({
+    plan: "FILM", phone: "9876543210", name: "Asha", coupleNames: "Asha & Ravi", weddingDate: "8 Feb 2027", message: "dalaillama.in/w/asha-weds-ravi",
+  }), "https://dalaillama.in/w/asha-weds-ravi");
+  assert.match(rec.name, /^BRIDAL FILM - Asha/);
+  assert.match(rec.message, /BRIDAL \/ COUPLE FILM/);
+  assert.match(rec.message, /Asha & Ravi/);
+  assert.match(rec.message, /w\/asha-weds-ravi/);
+});

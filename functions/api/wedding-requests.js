@@ -23,6 +23,10 @@ export const WEDDING_PLANS = {
  * phone number is needed; what they were looking at goes in the message. */
 export const CALLBACK = "CALLBACK";
 
+/** "Make our bridal / couple film", tapped by a couple on their own live card (only they see it).
+ * Their names and date come from the card; a WhatsApp number is all we need to start. */
+export const FILM = "FILM";
+
 /** Only text, trimmed and cut to its limit, so a bad payload can never bloat KV. */
 export function normalizeWeddingRequest(payload = {}) {
   const out = {};
@@ -35,7 +39,7 @@ export function normalizeWeddingRequest(payload = {}) {
 export function validateWeddingRequest(request) {
   const errors = [];
   const phoneOk = request.phone.replace(/\D/g, "").length >= 10;
-  if (request.plan === CALLBACK) return phoneOk ? [] : ["Please add a WhatsApp number we can reach."];
+  if (request.plan === CALLBACK || request.plan === FILM) return phoneOk ? [] : ["Please add a WhatsApp number we can reach."];
   if (!request.name) errors.push("Please add your name.");
   if (!phoneOk) errors.push("Please add a WhatsApp number we can reach.");
   if (request.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(request.email)) errors.push("That email doesn't look right.");
@@ -49,6 +53,7 @@ export function validateWeddingRequest(request) {
 /** The owner mail reuses the landing-lead shape; the name marks it as a wedding request. */
 export function toLeadRecord(id, createdAt, request, referer) {
   if (request.plan === CALLBACK) return callbackRecord(id, createdAt, request, referer);
+  if (request.plan === FILM) return filmRecord(id, createdAt, request, referer);
   const details = [
     `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "from Rs 1,499"}. Reply on WhatsApp.`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
@@ -79,6 +84,26 @@ function callbackRecord(id, createdAt, request, referer) {
   return {
     id,
     name: `STUDIO HELP - ${request.name || "no name given"}`.slice(0, 160),
+    email: request.email,
+    phoneNumber: request.phone,
+    country: "India",
+    youtubeHandle: "",
+    message: details.slice(0, 1400),
+    createdAt,
+    request: { referer },
+  };
+}
+
+function filmRecord(id, createdAt, request, referer) {
+  const details = [
+    "BRIDAL / COUPLE FILM: asked from their own live card. WhatsApp them to collect photos and the storyline.",
+    request.coupleNames && `Couple: ${request.coupleNames}`,
+    request.weddingDate && `Wedding date: ${request.weddingDate}`,
+    request.message && `Card: ${request.message}`,
+  ].filter(Boolean).join("\n");
+  return {
+    id,
+    name: `BRIDAL FILM - ${request.name || request.coupleNames || "no name given"}`.slice(0, 160),
     email: request.email,
     phoneNumber: request.phone,
     country: "India",

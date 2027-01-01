@@ -3,6 +3,7 @@ import InviteView from "./InviteView.jsx";
 import { api } from "./inviteApi.js";
 import { sampleCard } from "./demo.js";
 import SampleRsvps from "./SampleRsvps.jsx";
+import FilmUpsell from "./FilmUpsell.jsx";
 import { paletteOf } from "./themes.jsx";
 import { runAutoplay } from "./cardAutoplay.js";
 import "./invites.css";
@@ -107,5 +108,10 @@ function LiveCard({ handle }) {
     );
   }
   if (!invite) return <div className="inv-message"><div className="inv-spinner" aria-label="Loading" /></div>;
-  return <InviteView invite={invite} onRsvp={onRsvp} />;
+  return (
+    <>
+      <InviteView invite={invite} onRsvp={onRsvp} />
+      <FilmUpsell invite={invite} handle={handle} />
+    </>
+  );
 }
