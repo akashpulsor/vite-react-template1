@@ -71,3 +71,9 @@ test("a published card reaches Meta as CompleteRegistration, and a payment as Me
     delete globalThis.window;
   }
 });
+
+test("the site loads the Meta Pixel that lives in the Dalaillama business (the one the ad account can use)", () => {
+  const html = read("../../index.html");
+  assert.equal((html.match(/1673296024547784/g) || []).length, 3);
+  assert.equal(html.includes("1602578124469554"), false);
+});
