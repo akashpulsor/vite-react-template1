@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, session } from "./inviteApi.js";
 import { studioStep } from "./funnel.js";
 import { FILM_PRICE, filmRequestBody, isOwnCard } from "./filmUpsell.js";
+import { HERO_VIDEO } from "../pages/weddingVideos.js";
 
 /** The couple's own live card: a small "Make our bridal / couple film" button only they see. */
 export default function FilmUpsell({ invite, handle }) {
@@ -64,10 +65,16 @@ export default function FilmUpsell({ invite, handle }) {
             ) : (
               <>
                 <p className="inv-film-only">Only you see this. Your guests don't.</p>
-                <h2>A film of the two of you</h2>
-                <p>A 1-minute AI bridal or couple film made from your photos, around a story you choose. Post it, put it on your status, send it to both families.</p>
+                <h2>Your wedding, as your own film</h2>
+                <figure className="inv-film-sample">
+                  <video src={HERO_VIDEO.src} poster={HERO_VIDEO.poster} controls playsInline preload="none" onPlay={() => studioStep("film_sample_play")} />
+                  <figcaption>A sample we made · the people and the voice are AI-generated</figcaption>
+                </figure>
+                <p>You get married once. It's one of the few days the whole family, and everyone who follows you, wants to see you. Dressed up, styled, at your best: it's the best content you'll ever have.</p>
+                <p>Share it as a reel, on your status and in both families' groups, and let people see who you are. No one can promise a reel goes viral, but a wedding film is the kind people watch to the end and send on, and it may bring you new followers.</p>
                 <ul>
-                  <li>Made from your phone photos, in a day</li>
+                  <li>A 1-minute AI bridal or couple film, from your phone photos</li>
+                  <li>Made in a day, around a story you choose</li>
                   <li>You approve it before it's final</li>
                   <li>{FILM_PRICE} for the 1-minute film</li>
                 </ul>

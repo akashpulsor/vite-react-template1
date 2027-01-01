@@ -40,3 +40,11 @@ test("only the live card shows the offer: not the sample card or the video recor
   assert.match(upsell, /isOwnCard\(cards, handle\)/);
   assert.match(upsell, /Only you see this/);
 });
+
+test("the offer plays our sample film only when tapped, says the people are AI, and promises no views", () => {
+  const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
+  assert.match(upsell, /<video src=\{HERO_VIDEO\.src\}[^>]*preload="none"/);
+  assert.match(upsell, /AI-generated/);
+  assert.match(upsell, /No one can promise a reel goes viral/);
+  assert.equal(/will go viral|guaranteed|lakh views/i.test(upsell), false);
+});
