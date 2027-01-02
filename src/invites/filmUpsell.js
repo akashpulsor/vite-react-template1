@@ -1,6 +1,7 @@
-// The bridal / couple film offer on a live card. Only the couple (or their creator) sees it: the
-// card is theirs when their studio session on this device lists a card with this link. Guests have
-// no session, or one that lists other cards, so they never see it.
+// The bridal / couple film offer on a live card. The couple (or their creator) see it on any card:
+// the card is theirs when their studio session on this device lists a card with this link. Guests
+// see it only on a FREE card (which carries our promotions anyway), offered for their own wedding;
+// a paid card shows its guests nothing of ours.
 
 export const FILM_PRICE = "₹5,999";
 
@@ -26,6 +27,26 @@ export function isOwnCard(cards, handle) {
 export function weddingDateOf(invite) {
   const first = [...(invite?.events || [])].filter((e) => e.startsAt).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))[0];
   return first ? new Date(first.startsAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+/** Who is looking: "owner" (their card, any plan), "guest" (someone else, on a FREE card only) or
+ * null (a guest on a paid card: no offer). */
+export function filmViewer({ cards, handle, plan }) {
+  if (isOwnCard(cards, handle)) return "owner";
+  return plan === "FREE" ? "guest" : null;
+}
+
+/** What /api/wedding-requests gets from a guest: the FILM plan and their own WhatsApp number. The
+ * card they saw it on goes in the note; its couple's names do not, they are not the ones asking. */
+export function guestFilmRequestBody({ handle, phone, weddingDate }) {
+  return {
+    plan: "FILM",
+    phone: String(phone || "").trim(),
+    weddingDate: String(weddingDate || "").trim(),
+    message: `Guest on dalaillama.in/w/${handle}`,
+    source: "live_card_guest",
+    website: "",
+  };
 }
 
 /** What /api/wedding-requests gets: the FILM plan, their WhatsApp number and the card's names. */

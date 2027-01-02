@@ -114,3 +114,30 @@ test("a film page request is saved and mailed like every other request", async (
   assert.equal(res.status, 201);
   assert.equal(LEADS_KV.puts[0].v.role, "Bride");
 });
+
+test("a request says where the visitor came from, read from our own cookie and never from the form", async () => {
+  const LEADS_KV = kv();
+  const request = new Request("https://dalaillama.in/api/wedding-requests", {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie: "other=1; dl_came_from=Meta%20ad%20%C2%B7%20free_card" },
+    body: JSON.stringify({ plan: "CALLBACK", phone: "9876543210", cameFrom: "forged" }),
+  });
+  assert.equal((await onWeddingRequestPost({ request, env: { LEADS_KV } })).status, 201);
+  assert.equal(LEADS_KV.puts[0].v.cameFrom, "Meta ad · free_card");
+  assert.match(toLeadRecord("x", "t", LEADS_KV.puts[0].v, "").message, /Came from: Meta ad · free_card/);
+});
+
+test("with no cookie the request is still saved, with no source", async () => {
+  const LEADS_KV = kv();
+  assert.equal((await onWeddingRequestPost({ request: post({ plan: "CALLBACK", phone: "9876543210" }), env: { LEADS_KV } })).status, 201);
+  assert.equal(LEADS_KV.puts[0].v.cameFrom, "");
+});
+
+test("a guest's film request is saved with only a number, and the mail says it is a guest", async () => {
+  const LEADS_KV = kv();
+  const body = { plan: "FILM", phone: "9876543210", weddingDate: "14 Feb 2027", message: "Guest on dalaillama.in/w/asha-weds-ravi", source: "live_card_guest", website: "" };
+  assert.equal((await onWeddingRequestPost({ request: post(body), env: { LEADS_KV } })).status, 201);
+  const rec = toLeadRecord("x", "t", LEADS_KV.puts[0].v, "");
+  assert.match(rec.message, /a GUEST asked for their own wedding/);
+  assert.match(rec.message, /Card: Guest on dalaillama.in\/w\/asha-weds-ravi/);
+});

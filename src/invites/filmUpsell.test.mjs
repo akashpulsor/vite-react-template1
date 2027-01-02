@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isOwnCard, filmRequestBody, weddingDateOf } from "./filmUpsell.js";
+import { isOwnCard, filmRequestBody, weddingDateOf, filmViewer, guestFilmRequestBody } from "./filmUpsell.js";
 
 const invite = {
   brideName: "Asha", groomName: "Ravi",
@@ -36,7 +36,7 @@ test("only the live card shows the offer: not the sample card or the video recor
   assert.match(live, /<FilmUpsell invite=\{invite\} handle=\{handle\} \/>/);
   assert.equal(page.slice(0, page.indexOf("function LiveCard")).includes("<FilmUpsell"), false);
   const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
-  assert.match(upsell, /if \(!session\.get\(\)\) return;/);
+  assert.match(upsell, /if \(!session\.get\(\)\) \{ asGuest\(\); return; \}/);
   assert.match(upsell, /isOwnCard\(cards, handle\)/);
   assert.match(upsell, /Only you see this/);
 });
@@ -87,4 +87,32 @@ test("the film page tells Meta about a Lead only after the request is saved, and
   const app = readFileSync(new URL("../App.jsx", import.meta.url), "utf8");
   assert.match(app, /pathname === BRIDAL_FILM_PATH/);
   assert.match(app, /route\.page === "bridalFilm" && <BridalFilm \/>/);
+});
+
+test("the couple see the offer on any card; guests only on a FREE card, never on a paid one", () => {
+  const cards = [{ handle: "asha-weds-ravi" }];
+  for (const plan of ["FREE", "GUESTS", "VIDEO", "VIDEO_MUSIC", undefined]) assert.equal(filmViewer({ cards, handle: "asha-weds-ravi", plan }), "owner");
+  assert.equal(filmViewer({ cards: [], handle: "asha-weds-ravi", plan: "FREE" }), "guest");
+  assert.equal(filmViewer({ cards: [{ handle: "other" }], handle: "asha-weds-ravi", plan: "FREE" }), "guest");
+  for (const plan of ["LINK", "GUESTS", "VIDEO", "VIDEO_MUSIC", undefined, null]) assert.equal(filmViewer({ cards: [], handle: "asha-weds-ravi", plan }), null);
+});
+
+test("a guest's request is for their own wedding: their number and date, not the card couple's names", () => {
+  const body = guestFilmRequestBody({ handle: "asha-weds-ravi", phone: " 98765 43210 ", weddingDate: " 14 Feb 2027 " });
+  assert.deepEqual(body, { plan: "FILM", phone: "98765 43210", weddingDate: "14 Feb 2027", message: "Guest on dalaillama.in/w/asha-weds-ravi", source: "live_card_guest", website: "" });
+  assert.equal("coupleNames" in body, false);
+});
+
+test("guests get their own words and no 'only you see this'", () => {
+  const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
+  assert.match(upsell, /guest \? "Make your wedding film" : "Make our bridal \/ couple film"/);
+  assert.match(upsell, /guest\s*\? <h2>Getting married\? Get your film/);
+  assert.match(upsell, /film_guest_offer_seen/);
+});
+
+test("on a free card the film button sits above the free-card stamp, so the stamp never covers it", () => {
+  const upsell = readFileSync(new URL("./FilmUpsell.jsx", import.meta.url), "utf8");
+  assert.match(upsell, /invite\?\.plan === "FREE" \? " inv-film-fab--above-stamp" : ""/);
+  const css = readFileSync(new URL("./invites.css", import.meta.url), "utf8");
+  assert.match(css, /\.inv-film-fab\.inv-film-fab--above-stamp \{ bottom: calc\(62px \+ env\(safe-area-inset-bottom\)\); \}/);
 });

@@ -6,6 +6,7 @@
 // is someone ready to pay.
 import { notifyLead } from "./lead-notify.js";
 import { FILM_ROLES } from "../../src/invites/filmUpsell.js";
+import { cameFromCookie } from "../../src/cameFrom.js";
 
 const LIMITS = {
   name: 120, phone: 40, email: 180, coupleNames: 160, weddingDate: 40, city: 80,
@@ -74,6 +75,7 @@ export function toLeadRecord(id, createdAt, request, referer) {
   if (request.plan === FILM) return filmRecord(id, createdAt, request, referer);
   const details = [
     `WEDDING INVITATION request: ${WEDDING_PLANS[request.plan] || "from Rs 1,499"}. Reply on WhatsApp.`,
+    request.cameFrom && `Came from: ${request.cameFrom}`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
     request.city && `City: ${request.city}`,
@@ -97,6 +99,7 @@ export function toLeadRecord(id, createdAt, request, referer) {
 function callbackRecord(id, createdAt, request, referer) {
   const details = [
     "STUDIO HELP: wants a professional to help make their invitation. Call or WhatsApp them now.",
+    request.cameFrom && `Came from: ${request.cameFrom}`,
     request.message && `They were: ${request.message}`,
   ].filter(Boolean).join("\n");
   return {
@@ -116,7 +119,10 @@ function filmRecord(id, createdAt, request, referer) {
   const details = [
     request.source === FILM_PAGE_SOURCE
       ? "BRIDAL / COUPLE FILM: asked on the bridal film page. WhatsApp them to collect photos and the storyline."
-      : "BRIDAL / COUPLE FILM: asked from their own live card. WhatsApp them to collect photos and the storyline.",
+      : request.source === "live_card_guest"
+        ? "BRIDAL / COUPLE FILM: a GUEST asked for their own wedding, from a free card they were invited on. WhatsApp them."
+        : "BRIDAL / COUPLE FILM: asked from their own live card. WhatsApp them to collect photos and the storyline.",
+    request.cameFrom && `Came from: ${request.cameFrom}`,
     request.role && `They are: ${request.role}`,
     request.coupleNames && `Couple: ${request.coupleNames}`,
     request.weddingDate && `Wedding date: ${request.weddingDate}`,
@@ -139,7 +145,8 @@ export async function onWeddingRequestPost({ request, env, waitUntil }) {
   const headers = { "content-type": "application/json; charset=utf-8" };
   const reply = (body, status) => new Response(JSON.stringify(body), { status, headers });
   try {
-    const wedding = normalizeWeddingRequest(await request.json());
+    // Where they came from is read from our own cookie, never from the form body.
+    const wedding = { ...normalizeWeddingRequest(await request.json()), cameFrom: cameFromCookie(request.headers.get("cookie")) };
     if (wedding.website) return reply({ ok: true }, 202); // honeypot: bots fill the hidden field
     const errors = validateWeddingRequest(wedding);
     if (errors.length) return reply({ ok: false, message: errors[0] }, 400);
